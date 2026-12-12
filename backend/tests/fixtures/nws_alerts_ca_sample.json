@@ -1,0 +1,2195 @@
+{
+  "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+      "@version": "1.1",
+      "wx": "https://api.weather.gov/ontology#",
+      "@vocab": "https://api.weather.gov/ontology#"
+    }
+  ],
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fe999faed6dd634a4e750ff1fdc369f0bf645712.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fe999faed6dd634a4e750ff1fdc369f0bf645712.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.fe999faed6dd634a4e750ff1fdc369f0bf645712.001.1",
+        "areaDesc": "Mariposa Madera Foothills; Mariposa-Madera Lower Sierra; Fresno-Tulare Foothills; Fresno-Tulare Lower Sierra; South End Sierra Foothills; South End of the Lower Sierra; Kern River Valley; Piute Walker Basin; Tehachapi; Grapevine; Frazier Mountain Communities",
+        "geocode": {
+          "SAME": [
+            "006039",
+            "006043",
+            "006047",
+            "006019",
+            "006107",
+            "006029"
+          ],
+          "UGC": [
+            "CAZ317",
+            "CAZ318",
+            "CAZ319",
+            "CAZ320",
+            "CAZ321",
+            "CAZ322",
+            "CAZ332",
+            "CAZ333",
+            "CAZ334",
+            "CAZ335",
+            "CAZ336"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ317",
+          "https://api.weather.gov/zones/forecast/CAZ318",
+          "https://api.weather.gov/zones/forecast/CAZ319",
+          "https://api.weather.gov/zones/forecast/CAZ320",
+          "https://api.weather.gov/zones/forecast/CAZ321",
+          "https://api.weather.gov/zones/forecast/CAZ322",
+          "https://api.weather.gov/zones/forecast/CAZ332",
+          "https://api.weather.gov/zones/forecast/CAZ333",
+          "https://api.weather.gov/zones/forecast/CAZ334",
+          "https://api.weather.gov/zones/forecast/CAZ335",
+          "https://api.weather.gov/zones/forecast/CAZ336"
+        ],
+        "references": [],
+        "sent": "2026-12-11T15:01:00-08:00",
+        "effective": "2026-12-11T15:01:00-08:00",
+        "onset": "2026-12-11T16:00:00-08:00",
+        "expires": "2026-12-11T23:15:00-08:00",
+        "ends": "2026-12-12T11:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Dense Fog Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Hanford CA",
+        "headline": "Dense Fog Advisory issued December 11 at 3:01PM PST until December 12 at 11:00AM PST by NWS Hanford CA",
+        "description": "* WHAT...Visibility one quarter mile or less in dense fog.\n\n* WHERE...Sierra Nevada foothills and foothills of the Kern County\nMountains.\n\n* WHEN...Until 11 AM PST Saturday.\n\n* IMPACTS...Low visibility could make driving conditions hazardous.\n\n* ADDITIONAL DETAILS...Highways impacted include, but are not limited\nto, Interstate 5 through the Grapevine, as well as State Routes 41,\n58, 120, 178, 180, and 198.",
+        "instruction": "If driving, slow down, use your headlights, and leave plenty of\ndistance ahead of you.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWHNX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KHNX 112301"
+          ],
+          "NWSheadline": [
+            "DENSE FOG ADVISORY IN EFFECT UNTIL 11 AM PST SATURDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KHNX.FG.Y.0058.261212T0000Z-261212T1900Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T11:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "FGY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.001.1",
+        "areaDesc": "Santa Ynez Mountains Eastern Range; Santa Barbara County Interior Mountains",
+        "geocode": {
+          "SAME": [
+            "006083",
+            "006111"
+          ],
+          "UGC": [
+            "CAZ352",
+            "CAZ353"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ352",
+          "https://api.weather.gov/zones/forecast/CAZ353"
+        ],
+        "references": [],
+        "sent": "2026-12-11T12:15:00-08:00",
+        "effective": "2026-12-11T12:15:00-08:00",
+        "onset": "2026-12-11T12:15:00-08:00",
+        "expires": "2026-12-11T18:00:00-08:00",
+        "ends": "2026-12-12T08:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Wind Warning",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Los Angeles/Oxnard CA",
+        "headline": "High Wind Warning issued December 11 at 12:15PM PST until December 12 at 8:00AM PST by NWS Los Angeles/Oxnard CA",
+        "description": "* WHAT...Northeast winds 25 to 40 mph with gusts up to 60 mph.\n\n* WHERE...Santa Barbara County Interior Mountains and Santa Ynez\nMountains Eastern Range.\n\n* WHEN...Until 8 AM PST Saturday.\n\n* IMPACTS...Damaging winds will blow down trees and power lines.\nWidespread power outages are expected. Travel will be difficult,\nespecially for high profile vehicles.",
+        "instruction": "People are urged to secure loose objects that could be blown around\nor damaged by the wind.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWLOX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KLOX 112015"
+          ],
+          "NWSheadline": [
+            "HIGH WIND WARNING IN EFFECT UNTIL 8 AM PST SATURDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "EAS-ORG": [
+            "WXR"
+          ],
+          "VTEC": [
+            "/O.NEW.KLOX.HW.W.0012.261211T2015Z-261212T1600Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T08:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "HWW"
+          ],
+          "NationalWeatherService": [
+            "HWW"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.005.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.005.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.005.1",
+        "areaDesc": "Western Santa Monica Mountains Recreational Area; Eastern Santa Monica Mountains Recreational Area; Santa Susana Mountains; Western San Gabriel Mountains and Highway 14 Corridor; Eastern San Gabriel Mountains",
+        "geocode": {
+          "SAME": [
+            "006037",
+            "006111"
+          ],
+          "UGC": [
+            "CAZ369",
+            "CAZ370",
+            "CAZ375",
+            "CAZ379",
+            "CAZ380"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ369",
+          "https://api.weather.gov/zones/forecast/CAZ370",
+          "https://api.weather.gov/zones/forecast/CAZ375",
+          "https://api.weather.gov/zones/forecast/CAZ379",
+          "https://api.weather.gov/zones/forecast/CAZ380"
+        ],
+        "references": [],
+        "sent": "2026-12-11T12:15:00-08:00",
+        "effective": "2026-12-11T12:15:00-08:00",
+        "onset": "2026-12-12T20:00:00-08:00",
+        "expires": "2026-12-11T18:00:00-08:00",
+        "ends": "2026-12-13T14:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "High Wind Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Los Angeles/Oxnard CA",
+        "headline": "High Wind Watch issued December 11 at 12:15PM PST until December 13 at 2:00PM PST by NWS Los Angeles/Oxnard CA",
+        "description": "* WHAT...Northeast winds 30 to 45 mph with gusts up to 60 mph\npossible.\n\n* WHERE...Eastern San Gabriel Mountains, Eastern Santa Monica\nMountains Recreational Area, Santa Susana Mountains, Western San\nGabriel Mountains and Highway 14 Corridor, and Western Santa Monica\nMountains Recreational Area.\n\n* WHEN...From Saturday evening through Sunday afternoon.\n\n* IMPACTS...Damaging winds could blow down trees and power lines.\nWidespread power outages are possible. Travel could be difficult,\nespecially for high profile vehicles.",
+        "instruction": "Monitor the latest forecasts and warnings for updates.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWLOX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KLOX 112015"
+          ],
+          "NWSheadline": [
+            "HIGH WIND WATCH IN EFFECT FROM SATURDAY EVENING THROUGH SUNDAY AFTERNOON"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "EAS-ORG": [
+            "WXR"
+          ],
+          "VTEC": [
+            "/O.NEW.KLOX.HW.A.0008.261213T0400Z-261213T2200Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T14:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "HWA"
+          ],
+          "NationalWeatherService": [
+            "HWA"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.002.1",
+        "areaDesc": "Santa Clarita Valley; Ventura County Beaches; Ventura County Inland Coast; Central Ventura County Valleys; Malibu Coast; Calabasas and Agoura Hills; Western San Fernando Valley; Southeastern Ventura County Valleys",
+        "geocode": {
+          "SAME": [
+            "006037",
+            "006111"
+          ],
+          "UGC": [
+            "CAZ088",
+            "CAZ354",
+            "CAZ355",
+            "CAZ358",
+            "CAZ362",
+            "CAZ371",
+            "CAZ372",
+            "CAZ374"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ088",
+          "https://api.weather.gov/zones/forecast/CAZ354",
+          "https://api.weather.gov/zones/forecast/CAZ355",
+          "https://api.weather.gov/zones/forecast/CAZ358",
+          "https://api.weather.gov/zones/forecast/CAZ362",
+          "https://api.weather.gov/zones/forecast/CAZ371",
+          "https://api.weather.gov/zones/forecast/CAZ372",
+          "https://api.weather.gov/zones/forecast/CAZ374"
+        ],
+        "references": [],
+        "sent": "2026-12-11T12:15:00-08:00",
+        "effective": "2026-12-11T12:15:00-08:00",
+        "onset": "2026-12-12T19:00:00-08:00",
+        "expires": "2026-12-11T18:00:00-08:00",
+        "ends": "2026-12-13T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Los Angeles/Oxnard CA",
+        "headline": "Wind Advisory issued December 11 at 12:15PM PST until December 13 at 9:00AM PST by NWS Los Angeles/Oxnard CA",
+        "description": "* WHAT...Northeast winds 25 to 35 mph with gusts up to 50 mph\nexpected.\n\n* WHERE...Calabasas and Agoura Hills, Central Ventura County Valleys,\nMalibu Coast, Santa Clarita Valley, Southeastern Ventura County\nValleys, Ventura County Beaches, Ventura County Inland Coast, and\nWestern San Fernando Valley.\n\n* WHEN...From 7 PM Saturday to 9 AM PST Sunday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWLOX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KLOX 112015"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 7 PM SATURDAY TO 9 AM PST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KLOX.WI.Y.0080.261213T0300Z-261213T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T09:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.004.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.004.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.004.1",
+        "areaDesc": "Santa Lucia Mountains; Santa Barbara County Southwestern Coast; Santa Ynez Mountains Western Range",
+        "geocode": {
+          "SAME": [
+            "006079",
+            "006083"
+          ],
+          "UGC": [
+            "CAZ342",
+            "CAZ349",
+            "CAZ351"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ342",
+          "https://api.weather.gov/zones/forecast/CAZ349",
+          "https://api.weather.gov/zones/forecast/CAZ351"
+        ],
+        "references": [],
+        "sent": "2026-12-11T12:15:00-08:00",
+        "effective": "2026-12-11T12:15:00-08:00",
+        "onset": "2026-12-11T12:15:00-08:00",
+        "expires": "2026-12-11T18:00:00-08:00",
+        "ends": "2026-12-12T10:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Los Angeles/Oxnard CA",
+        "headline": "Wind Advisory issued December 11 at 12:15PM PST until December 12 at 10:00AM PST by NWS Los Angeles/Oxnard CA",
+        "description": "* WHAT...North winds 25 to 35 mph with gusts up to 50 mph.\n\n* WHERE...Santa Barbara County Southwestern Coast, Santa Lucia\nMountains, and Santa Ynez Mountains Western Range.\n\n* WHEN...Until 10 AM PST Saturday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWLOX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KLOX 112015"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY NOW IN EFFECT UNTIL 10 AM PST SATURDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.EXT.KLOX.WI.Y.0079.000000T0000Z-261212T1800Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T10:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.bba204497050fdb8f50c545b03e2e0a18c0fa7ec.001.1,2026-12-10T16:09:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.003.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.003.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5d3198634fc6dff4f68c1fdfa1a968833d1b0598.003.1",
+        "areaDesc": "Santa Barbara County Southeastern Coast",
+        "geocode": {
+          "SAME": [
+            "006083"
+          ],
+          "UGC": [
+            "CAZ350"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ350"
+        ],
+        "references": [],
+        "sent": "2026-12-11T12:15:00-08:00",
+        "effective": "2026-12-11T12:15:00-08:00",
+        "onset": "2026-12-11T17:00:00-08:00",
+        "expires": "2026-12-11T18:00:00-08:00",
+        "ends": "2026-12-12T03:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Los Angeles/Oxnard CA",
+        "headline": "Wind Advisory issued December 11 at 12:15PM PST until December 12 at 3:00AM PST by NWS Los Angeles/Oxnard CA",
+        "description": "* WHAT...North winds 20 to 30 mph with gusts up to 45 mph expected.\n\n* WHERE...Santa Barbara County Southeastern Coast.\n\n* WHEN...From 5 PM this afternoon to 3 AM PST Saturday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWLOX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KLOX 112015"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 5 PM THIS AFTERNOON TO 3 AM PST SATURDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.EXB.KLOX.WI.Y.0079.261212T0100Z-261212T1100Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T03:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5a461218f684a85084819d21e3690fd401c35bd9.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5a461218f684a85084819d21e3690fd401c35bd9.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5a461218f684a85084819d21e3690fd401c35bd9.002.1",
+        "areaDesc": "Ventura County Beaches",
+        "geocode": {
+          "SAME": [
+            "006111"
+          ],
+          "UGC": [
+            "CAZ354"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ354"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5215ab1aa20d902807735ddec7ca79f8e1da11a9.002.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.5215ab1aa20d902807735ddec7ca79f8e1da11a9.002.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-10T18:21:00-08:00"
+          },
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fc6facdb786636769cd2510f43941ce3c088434c.002.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.fc6facdb786636769cd2510f43941ce3c088434c.002.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T08:01:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T12:03:00-08:00",
+        "effective": "2026-12-11T12:03:00-08:00",
+        "onset": "2026-12-11T12:03:00-08:00",
+        "expires": "2026-12-12T09:00:00-08:00",
+        "ends": "2026-12-12T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Surf Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Los Angeles/Oxnard CA",
+        "headline": "High Surf Advisory issued December 11 at 12:03PM PST until December 12 at 9:00AM PST by NWS Los Angeles/Oxnard CA",
+        "description": "* WHAT...Large breaking waves of 5 to 8 feet with dangerous rip\ncurrents.\n\n* WHERE...Ventura County Beaches.\n\n* WHEN...Until 9 AM PST Saturday.\n\n* IMPACTS...There is an increased risk for ocean drowning. Rip\ncurrents can pull swimmers and surfers out to sea. Large\nbreaking waves can cause injury, wash people off beaches and\nrocks, and capsize small boats near shore.\n\n* ADDITIONAL DETAILS...Minor coastal flooding impacts are possible\nSaturday around morning high tide.",
+        "instruction": "Remain out of the water due to dangerous surf conditions, or stay\nnear occupied lifeguard towers. Rock jetties can be deadly in\nsuch conditions, stay off the rocks.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "CFWLOX"
+          ],
+          "WMOidentifier": [
+            "WHUS46 KLOX 112003"
+          ],
+          "NWSheadline": [
+            "HIGH SURF ADVISORY REMAINS IN EFFECT UNTIL 9 AM PST SATURDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KLOX.SU.Y.0029.000000T0000Z-261212T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T09:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.fa0846e1f9ea2abc8bb83adfa7fef97fdc934f1d.002.1,2026-12-11T01:56:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5dcaa0d3791e57dc583edb0ac924576cb7c1feb0.002.1,2026-12-10T12:24:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ab7195816042b7f474d515ad865fb4459df16b40.002.1,2026-12-10T03:20:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9ab368da0bd128e8f1701495907d654feb158d80.002.1,2026-12-09T18:32:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.46429ad683ede970ca09dc5b36decf145805e735.001.1,2026-12-09T12:45:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.58c0b8f27014ecefa4fd4e7138f7c4f9dd875a15.002.1,2026-12-07T12:21:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.76fd9d546cc2ca12bd6911081c51d96e74c0f5ed.002.1,2026-12-09T07:55:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f6a82be26042cf07548c404c5f561f1ca0c4a812.002.1,2026-12-09T01:45:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b824a450b939e5da9c795a42cd8be37055f0fc01.002.1,2026-12-08T19:00:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e1ca3e9da986887c83c61e7778f27a0f21afcc27.002.1,2026-12-08T18:48:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2aea4971eb290beb13d5edc69dd6a8622e0b0e0a.002.1,2026-12-07T07:11:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.624d8b6b0ca427efd95eebdbee738697b8570045.002.1,2026-12-06T19:12:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.67a9037ac9ed33f6b44ce0458a66944efdeecc6b.002.1,2026-12-06T13:54:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2a71cffb5fc0cfe7e3f6fb8c99d0099611149df8.001.1,2026-12-05T21:29:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.1bcb24af81113e922c034b75ae9e004437bfabc1.002.1,2026-12-05T20:34:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5e41ee86e93b7fd9b6897217da4026d2d1f56841.002.1,2026-12-05T13:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a3ea0d6813a120095785ef8f63cde8c7243438fe.002.1,2026-12-04T08:34:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5c46ec0b58b2cace2cd3cbc93c858c7432da453a.002.1,2026-12-04T18:36:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b6515d02f53ff47e3bccef5ce540b56672b965fb.002.1,2026-12-03T10:29:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "SUY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5a461218f684a85084819d21e3690fd401c35bd9.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5a461218f684a85084819d21e3690fd401c35bd9.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5a461218f684a85084819d21e3690fd401c35bd9.001.1",
+        "areaDesc": "San Luis Obispo County Beaches; Santa Barbara County Central Coast Beaches",
+        "geocode": {
+          "SAME": [
+            "006079",
+            "006083"
+          ],
+          "UGC": [
+            "CAZ340",
+            "CAZ346"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ340",
+          "https://api.weather.gov/zones/forecast/CAZ346"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5215ab1aa20d902807735ddec7ca79f8e1da11a9.001.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.5215ab1aa20d902807735ddec7ca79f8e1da11a9.001.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-10T18:21:00-08:00"
+          },
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fc6facdb786636769cd2510f43941ce3c088434c.001.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.fc6facdb786636769cd2510f43941ce3c088434c.001.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T08:01:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T12:03:00-08:00",
+        "effective": "2026-12-11T12:03:00-08:00",
+        "onset": "2026-12-11T12:03:00-08:00",
+        "expires": "2026-12-12T09:00:00-08:00",
+        "ends": "2026-12-12T21:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Surf Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Los Angeles/Oxnard CA",
+        "headline": "High Surf Advisory issued December 11 at 12:03PM PST until December 12 at 9:00PM PST by NWS Los Angeles/Oxnard CA",
+        "description": "* WHAT...Large breaking waves of 10 to 15 feet with dangerous\nrip currents.\n\n* WHERE...San Luis Obispo County Beaches and Santa Barbara\nCounty Central Coast Beaches.\n\n* WHEN...Until 9 PM PST Saturday.\n\n* IMPACTS...There is an increased risk for ocean drowning. Rip\ncurrents can pull swimmers and surfers out to sea. Large\nbreaking waves can cause injury, wash people off beaches and\nrocks, and capsize small boats near shore.\n\n* ADDITIONAL DETAILS...Minor coastal flooding impacts are possible\nSaturday around morning high tide.",
+        "instruction": "Take the necessary actions to protect flood-prone property. Do\nNOT drive around barricades or through water of unknown depth.\n\nRemain out of the water due to dangerous surf conditions, or stay\nnear occupied lifeguard towers. Rock jetties can be deadly in\nsuch conditions, stay off the rocks.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "CFWLOX"
+          ],
+          "WMOidentifier": [
+            "WHUS46 KLOX 112003"
+          ],
+          "NWSheadline": [
+            "HIGH SURF ADVISORY REMAINS IN EFFECT UNTIL 9 PM PST SATURDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KLOX.SU.Y.0029.000000T0000Z-261213T0500Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T21:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.fa0846e1f9ea2abc8bb83adfa7fef97fdc934f1d.001.1,2026-12-11T01:56:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5dcaa0d3791e57dc583edb0ac924576cb7c1feb0.001.1,2026-12-10T12:24:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ab7195816042b7f474d515ad865fb4459df16b40.001.1,2026-12-10T03:20:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9ab368da0bd128e8f1701495907d654feb158d80.001.1,2026-12-09T18:32:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.46429ad683ede970ca09dc5b36decf145805e735.002.1,2026-12-09T12:45:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f6a82be26042cf07548c404c5f561f1ca0c4a812.001.1,2026-12-09T01:45:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.58c0b8f27014ecefa4fd4e7138f7c4f9dd875a15.001.1,2026-12-07T12:21:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.76fd9d546cc2ca12bd6911081c51d96e74c0f5ed.001.1,2026-12-09T07:55:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b824a450b939e5da9c795a42cd8be37055f0fc01.001.2,2026-12-08T19:00:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e1ca3e9da986887c83c61e7778f27a0f21afcc27.001.1,2026-12-08T18:48:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2aea4971eb290beb13d5edc69dd6a8622e0b0e0a.001.1,2026-12-07T07:11:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.624d8b6b0ca427efd95eebdbee738697b8570045.001.1,2026-12-06T19:12:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.67a9037ac9ed33f6b44ce0458a66944efdeecc6b.001.1,2026-12-06T13:54:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2a71cffb5fc0cfe7e3f6fb8c99d0099611149df8.002.1,2026-12-05T21:29:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.1bcb24af81113e922c034b75ae9e004437bfabc1.001.1,2026-12-05T20:34:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5e41ee86e93b7fd9b6897217da4026d2d1f56841.001.1,2026-12-05T13:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a3ea0d6813a120095785ef8f63cde8c7243438fe.001.2,2026-12-04T08:34:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5c46ec0b58b2cace2cd3cbc93c858c7432da453a.001.2,2026-12-04T18:36:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b6515d02f53ff47e3bccef5ce540b56672b965fb.001.2,2026-12-03T10:29:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "SUY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4fd1b843c4616d8b956430aae8385f38f1ecca86.002.2",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4fd1b843c4616d8b956430aae8385f38f1ecca86.002.2",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.4fd1b843c4616d8b956430aae8385f38f1ecca86.002.2",
+        "areaDesc": "Interior Del Norte; Northern Coastal Humboldt; Southwestern Humboldt; Northeastern Interior Humboldt; Southeastern Interior Humboldt",
+        "geocode": {
+          "SAME": [
+            "006015",
+            "006023"
+          ],
+          "UGC": [
+            "CAZ102",
+            "CAZ103",
+            "CAZ104",
+            "CAZ105",
+            "CAZ106"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ102",
+          "https://api.weather.gov/zones/forecast/CAZ103",
+          "https://api.weather.gov/zones/forecast/CAZ104",
+          "https://api.weather.gov/zones/forecast/CAZ105",
+          "https://api.weather.gov/zones/forecast/CAZ106"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:59:00-08:00",
+        "effective": "2026-12-11T11:59:00-08:00",
+        "onset": "2026-12-11T21:00:00-08:00",
+        "expires": "2026-12-12T09:00:00-08:00",
+        "ends": "2026-12-12T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Freeze Warning",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Eureka CA",
+        "headline": "Freeze Warning issued December 11 at 11:59AM PST until December 12 at 9:00AM PST by NWS Eureka CA",
+        "description": "* WHAT...Sub-freezing temperatures as low as 28 expected.\n\n* WHERE...Humboldt County, and Interior Del Norte.\n\n* WHEN...From 9 PM this evening to 9 AM PST Saturday.\n\n* IMPACTS...Frost and freeze conditions could kill crops, other\nsensitive vegetation and possibly damage unprotected outdoor\nplumbing.",
+        "instruction": "Take steps now to protect tender plants from the cold.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWEKA"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KEKA 111959"
+          ],
+          "NWSheadline": [
+            "FREEZE WARNING IN EFFECT FROM 9 PM THIS EVENING TO 9 AM PST SATURDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KEKA.FZ.W.0013.261212T0500Z-261212T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T09:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "FZW"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8f4a800840e5695950055d7826eeb03056e73c2.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8f4a800840e5695950055d7826eeb03056e73c2.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.e8f4a800840e5695950055d7826eeb03056e73c2.001.1",
+        "areaDesc": "Lake Havasu and Fort Mohave; Lake Mohave - AZ side; San Bernardino County-Upper Colorado River Valley; Lake Mohave - NV side",
+        "geocode": {
+          "SAME": [
+            "004015",
+            "006071",
+            "032003"
+          ],
+          "UGC": [
+            "AZZ002",
+            "AZZ571",
+            "CAZ527",
+            "NVZ026"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/AZZ002",
+          "https://api.weather.gov/zones/forecast/AZZ571",
+          "https://api.weather.gov/zones/forecast/CAZ527",
+          "https://api.weather.gov/zones/forecast/NVZ026"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5b3e849bcc0c03cee2a8bd14710128d3792a40c6.001.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.5b3e849bcc0c03cee2a8bd14710128d3792a40c6.001.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-10T23:41:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T11:42:00-08:00",
+        "effective": "2026-12-11T11:42:00-08:00",
+        "onset": "2026-12-12T01:00:00-08:00",
+        "expires": "2026-12-12T04:00:00-08:00",
+        "ends": "2026-12-13T10:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Las Vegas NV",
+        "headline": "Wind Advisory issued December 11 at 11:42AM PST until December 13 at 10:00AM PST by NWS Las Vegas NV",
+        "description": "* WHAT...North winds 25 to 35 mph with gusts up to 50 mph expected.\n\n* WHERE...Lower Colorado River Valley including Lake Mohave and Lake\nHavasu.\n\n* WHEN...From 1 AM PST / 2 AM MST Saturday to 10 AM PST / 11 AM MST\nSunday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.\n\nStrong winds and rough waves on area lakes will create hazardous\nconditions for small craft.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWVEF"
+          ],
+          "WMOidentifier": [
+            "WWUS75 KVEF 111942"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY REMAINS IN EFFECT FROM 1 AM PST / 2 AM MST SATURDAY TO 10 AM PST / 11 AM MST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KVEF.WI.Y.0028.261212T0900Z-261213T1800Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T10:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8f4a800840e5695950055d7826eeb03056e73c2.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8f4a800840e5695950055d7826eeb03056e73c2.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.e8f4a800840e5695950055d7826eeb03056e73c2.002.1",
+        "areaDesc": "Eastern Mojave Desert, Including the Mojave National Preserve; Cadiz Basin; Southern Clark County",
+        "geocode": {
+          "SAME": [
+            "006071",
+            "032003"
+          ],
+          "UGC": [
+            "CAZ524",
+            "CAZ526",
+            "NVZ022"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ524",
+          "https://api.weather.gov/zones/forecast/CAZ526",
+          "https://api.weather.gov/zones/forecast/NVZ022"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5b3e849bcc0c03cee2a8bd14710128d3792a40c6.002.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.5b3e849bcc0c03cee2a8bd14710128d3792a40c6.002.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-10T23:41:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T11:42:00-08:00",
+        "effective": "2026-12-11T11:42:00-08:00",
+        "onset": "2026-12-12T16:00:00-08:00",
+        "expires": "2026-12-12T04:00:00-08:00",
+        "ends": "2026-12-13T10:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Las Vegas NV",
+        "headline": "Wind Advisory issued December 11 at 11:42AM PST until December 13 at 10:00AM PST by NWS Las Vegas NV",
+        "description": "* WHAT...North winds 20 to 30 mph with gusts up to 50 mph expected.\n\n* WHERE...In California, Cadiz Basin and Eastern Mojave Desert. In\nNevada, Southern Clark County.\n\n* WHEN...From 4 PM Saturday to 10 AM PST Sunday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.\n\nSecure outdoor objects.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWVEF"
+          ],
+          "WMOidentifier": [
+            "WWUS75 KVEF 111942"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY REMAINS IN EFFECT FROM 4 PM SATURDAY TO 10 AM PST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KVEF.WI.Y.0028.261213T0000Z-261213T1800Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T10:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.005.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.005.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.005.1",
+        "areaDesc": "San Diego County Inland Valleys",
+        "geocode": {
+          "SAME": [
+            "006073"
+          ],
+          "UGC": [
+            "CAZ050"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:06:00-08:00",
+        "effective": "2026-12-11T11:06:00-08:00",
+        "onset": "2026-12-12T16:00:00-08:00",
+        "expires": "2026-12-11T22:30:00-08:00",
+        "ends": "2026-12-14T12:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 11 at 11:06AM PST until December 14 at 12:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Northeast winds 20 to 30 mph with gusts 40 to 55 mph\nexpected. Strongest winds will be in the eastern portions of the\nvalleys.\n\n* WHERE...San Diego County Valleys.\n\n* WHEN...From 4 PM Saturday to noon PST Monday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Use\ncaution if driving high profile vehicles.\n\n* ADDITIONAL DETAILS...Strongest winds are expected Saturday night\ninto Sunday morning.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 111906"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 4 PM SATURDAY TO NOON PST MONDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KSGX.WI.Y.0030.261213T0000Z-261214T2000Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-14T12:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.001.1",
+        "areaDesc": "San Bernardino and Riverside County Valleys-The Inland Empire",
+        "geocode": {
+          "SAME": [
+            "006065",
+            "006071"
+          ],
+          "UGC": [
+            "CAZ048"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ048"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:06:00-08:00",
+        "effective": "2026-12-11T11:06:00-08:00",
+        "onset": "2026-12-12T07:00:00-08:00",
+        "expires": "2026-12-11T22:30:00-08:00",
+        "ends": "2026-12-14T12:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 11 at 11:06AM PST until December 14 at 12:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...North winds 15 to 25 mph with gusts 35 to 45 mph expected,\nlocally up to 50 mph directly below the Cajon Pass.\n\n* WHERE...San Bernardino and Riverside County Valleys-The Inland\nEmpire.\n\n* WHEN...From 7 AM Saturday to noon PST Monday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Use\ncaution if driving high profile vehicles.\n\n* ADDITIONAL DETAILS...Strongest winds are expected Saturday night\ninto Sunday morning.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 111906"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 7 AM SATURDAY TO NOON PST MONDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KSGX.WI.Y.0030.261212T1500Z-261214T2000Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-14T12:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.003.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.003.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.003.1",
+        "areaDesc": "Santa Ana Mountains and Foothills",
+        "geocode": {
+          "SAME": [
+            "006059",
+            "006065",
+            "006073"
+          ],
+          "UGC": [
+            "CAZ057"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ057"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:06:00-08:00",
+        "effective": "2026-12-11T11:06:00-08:00",
+        "onset": "2026-12-12T07:00:00-08:00",
+        "expires": "2026-12-11T22:30:00-08:00",
+        "ends": "2026-12-14T12:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 11 at 11:06AM PST until December 14 at 12:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Northeast winds 25 to 35 mph with gusts 45 to 60 mph\nexpected, local gusts to 65 mph. Strongest winds will be below\npasses and canyons.\n\n* WHERE...Santa Ana Mountains and Foothills.\n\n* WHEN...From 7 AM Saturday to noon PST Monday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Use\ncaution if driving high profile vehicles.\n\n* ADDITIONAL DETAILS...Strongest winds are expected Saturday night\ninto Sunday morning.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 111906"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 7 AM SATURDAY TO NOON PST MONDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KSGX.WI.Y.0030.261212T1500Z-261214T2000Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-14T12:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.004.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.004.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.004.1",
+        "areaDesc": "Orange County Inland",
+        "geocode": {
+          "SAME": [
+            "006059"
+          ],
+          "UGC": [
+            "CAZ554"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ554"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:06:00-08:00",
+        "effective": "2026-12-11T11:06:00-08:00",
+        "onset": "2026-12-12T07:00:00-08:00",
+        "expires": "2026-12-11T22:30:00-08:00",
+        "ends": "2026-12-14T12:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 11 at 11:06AM PST until December 14 at 12:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Northeast winds 25 to 35 mph with gusts 45 to 55 mph\nexpected. Strongest winds will be in places below canyons/passes in\nthe Santa Ana mountains.\n\n* WHERE...Orange County Inland Areas.\n\n* WHEN...From 7 AM Saturday to noon PST Monday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Use\ncaution if driving high profile vehicles.\n\n* ADDITIONAL DETAILS...Strongest winds are expected Saturday night\ninto Sunday morning.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 111906"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 7 AM SATURDAY TO NOON PST MONDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KSGX.WI.Y.0030.261212T1500Z-261214T2000Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-14T12:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.007.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.007.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.007.1",
+        "areaDesc": "San Gorgonio Pass Near Banning",
+        "geocode": {
+          "SAME": [
+            "006065"
+          ],
+          "UGC": [
+            "CAZ065"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ065"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:06:00-08:00",
+        "effective": "2026-12-11T11:06:00-08:00",
+        "onset": "2026-12-12T16:00:00-08:00",
+        "expires": "2026-12-11T22:30:00-08:00",
+        "ends": "2026-12-14T12:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 11 at 11:06AM PST until December 14 at 12:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Northeast winds 20 to 30 mph with gusts 40 to 50 mph\nexpected through the pass and into the Inland Empire.\n\n* WHERE...San Gorgonio Pass near Banning.\n\n* WHEN...From 4 PM Saturday to noon PST Monday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Use\ncaution if driving high profile vehicles.\n\n* ADDITIONAL DETAILS...Strongest winds are expected Saturday night\ninto Sunday morning.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 111906"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 4 PM SATURDAY TO NOON PST MONDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KSGX.WI.Y.0030.261213T0000Z-261214T2000Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-14T12:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.006.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.006.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.006.1",
+        "areaDesc": "Riverside County Mountains; San Diego County Mountains",
+        "geocode": {
+          "SAME": [
+            "006065",
+            "006073"
+          ],
+          "UGC": [
+            "CAZ056",
+            "CAZ058"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ056",
+          "https://api.weather.gov/zones/forecast/CAZ058"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:06:00-08:00",
+        "effective": "2026-12-11T11:06:00-08:00",
+        "onset": "2026-12-12T16:00:00-08:00",
+        "expires": "2026-12-11T22:30:00-08:00",
+        "ends": "2026-12-14T12:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 11 at 11:06AM PST until December 14 at 12:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Northeast winds 25 to 35 mph with gusts 50 to 60 mph\nexpected, local gusts up to 65 mph.\n\n* WHERE...Riverside County Mountains and San Diego County Mountains.\n\n* WHEN...From 4 PM Saturday to noon PST Monday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Use\ncaution if driving high profile vehicles.\n\n* ADDITIONAL DETAILS...Strongest winds are expected Saturday night\ninto Sunday morning.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 111906"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 4 PM SATURDAY TO NOON PST MONDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KSGX.WI.Y.0030.261213T0000Z-261214T2000Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-14T12:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.d5bd8aaa5a4c7abdd0e2fc81b120ebd621afd02e.002.1",
+        "areaDesc": "San Bernardino County Mountains",
+        "geocode": {
+          "SAME": [
+            "006071"
+          ],
+          "UGC": [
+            "CAZ055"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ055"
+        ],
+        "references": [],
+        "sent": "2026-12-11T11:06:00-08:00",
+        "effective": "2026-12-11T11:06:00-08:00",
+        "onset": "2026-12-12T07:00:00-08:00",
+        "expires": "2026-12-11T22:30:00-08:00",
+        "ends": "2026-12-14T12:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 11 at 11:06AM PST until December 14 at 12:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...North winds 20 to 30 mph with gusts 45 to 55 mph expected,\nlocal gusts to 65 mph on the foothills near the Cajon Pass.\n\n* WHERE...San Bernardino County Mountains.\n\n* WHEN...From 7 AM Saturday to noon PST Monday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Use\ncaution if driving high profile vehicles.\n\n* ADDITIONAL DETAILS...Strongest winds are expected Saturday night\ninto Sunday morning.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 111906"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY IN EFFECT FROM 7 AM SATURDAY TO NOON PST MONDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.NEW.KSGX.WI.Y.0030.261212T1500Z-261214T2000Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-14T12:00:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.61ae1da5de684106d0ad561197d74757d569b31d.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.61ae1da5de684106d0ad561197d74757d569b31d.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.61ae1da5de684106d0ad561197d74757d569b31d.001.1",
+        "areaDesc": "Parker Valley; Kofa; Yuma; Chuckwalla Mountains; Imperial County Southeast; Chiriaco Summit; Palo Verde Valley; Chuckwalla Valley",
+        "geocode": {
+          "SAME": [
+            "004012",
+            "004027",
+            "006025",
+            "006065"
+          ],
+          "UGC": [
+            "AZZ530",
+            "AZZ531",
+            "AZZ532",
+            "CAZ564",
+            "CAZ565",
+            "CAZ568",
+            "CAZ569",
+            "CAZ570"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/AZZ530",
+          "https://api.weather.gov/zones/forecast/AZZ531",
+          "https://api.weather.gov/zones/forecast/AZZ532",
+          "https://api.weather.gov/zones/forecast/CAZ564",
+          "https://api.weather.gov/zones/forecast/CAZ565",
+          "https://api.weather.gov/zones/forecast/CAZ568",
+          "https://api.weather.gov/zones/forecast/CAZ569",
+          "https://api.weather.gov/zones/forecast/CAZ570"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9d7dade31122f9a2dfbc86cb97e0e1f2b9cf5f7a.001.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.9d7dade31122f9a2dfbc86cb97e0e1f2b9cf5f7a.001.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T00:49:00-07:00"
+          }
+        ],
+        "sent": "2026-12-11T11:57:00-07:00",
+        "effective": "2026-12-11T11:57:00-07:00",
+        "onset": "2026-12-12T21:00:00-07:00",
+        "expires": "2026-12-12T04:00:00-07:00",
+        "ends": "2026-12-13T11:00:00-07:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Phoenix AZ",
+        "headline": "Wind Advisory issued December 11 at 11:57AM MST until December 13 at 11:00AM MST by NWS Phoenix AZ",
+        "description": "* WHAT...North winds 20 to 30 mph with gusts up to 40 to 50 mph\nexpected.\n\n* WHERE...In Arizona, Kofa, Parker Valley, and Yuma. In California,\nChuckwalla Mountains, Chuckwalla Valley, Eastern Imperial County,\nPalo Verde Valley, and Chiriaco Summit.\n\n* WHEN...From 9 PM MST /8 PM PST/ Saturday to 11 AM MST /10 AM PST/\nSunday.\n\n* IMPACTS...Difficult driving conditions, especially for larger\nvehicles traveling along roads with crosswinds. Light, unsecured\nobjects may become airborne.",
+        "instruction": "A Wind Advisory means that sustained wind speeds of between 30 and 40\nmph are expected, or wind gusts of between 40 and 58 mph. Winds this\nstrong can make driving difficult, especially for high profile\nvehicles.\n\nIn addition, strong winds over desert areas could result in briefly\nlowered visibilities to well under a mile at times in blowing dust or\nblowing sand. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWPSR"
+          ],
+          "WMOidentifier": [
+            "WWUS75 KPSR 111857"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY REMAINS IN EFFECT FROM 9 PM MST /8 PM PST/ SATURDAY TO 11 AM MST /10 AM PST/ SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KPSR.WI.Y.0026.261213T0400Z-261213T1800Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T11:00:00-07:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7603b00a73ea6d9fdc2e3f6589c7fe40bd24abee.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7603b00a73ea6d9fdc2e3f6589c7fe40bd24abee.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.7603b00a73ea6d9fdc2e3f6589c7fe40bd24abee.001.1",
+        "areaDesc": "San Francisco; Coastal North Bay Including Point Reyes National Seashore; San Francisco Peninsula Coast; Northern Monterey Bay; Southern Monterey Bay and Big Sur Coast",
+        "geocode": {
+          "SAME": [
+            "006075",
+            "006041",
+            "006097",
+            "006081",
+            "006087",
+            "006053"
+          ],
+          "UGC": [
+            "CAZ006",
+            "CAZ505",
+            "CAZ509",
+            "CAZ529",
+            "CAZ530"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ006",
+          "https://api.weather.gov/zones/forecast/CAZ505",
+          "https://api.weather.gov/zones/forecast/CAZ509",
+          "https://api.weather.gov/zones/forecast/CAZ529",
+          "https://api.weather.gov/zones/forecast/CAZ530"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fc2f5056d410408471696af892ccd8171733a58c.001.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.fc2f5056d410408471696af892ccd8171733a58c.001.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-10T18:38:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T08:56:00-08:00",
+        "effective": "2026-12-11T08:56:00-08:00",
+        "onset": "2026-12-11T08:56:00-08:00",
+        "expires": "2026-12-11T22:00:00-08:00",
+        "ends": "2026-12-12T21:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Beach Hazards Statement",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Francisco CA",
+        "headline": "Beach Hazards Statement issued December 11 at 8:56AM PST until December 12 at 9:00PM PST by NWS San Francisco CA",
+        "description": "* WHAT...An increased risk for sneaker waves and strong rip\ncurrents with breaking waves of 15 to 20 ft.\n\n* WHERE...Pacific Coast Beaches.\n\n* WHEN...Through Saturday evening.\n\n* IMPACTS...Waves can sweep across the shoreline without\nwarning, pulling people into the sea from beaches, jetties,\nand rocks.",
+        "instruction": "Stay off of jetties, piers, rocks, and other waterside\ninfrastructure. Remain out of the water to avoid hazardous surf\nand NEVER turn your back on the ocean. Monitor local weather,\nsurf and tide forecasts at www.weather.gov/mtr.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "CFWMTR"
+          ],
+          "WMOidentifier": [
+            "WHUS46 KMTR 111656"
+          ],
+          "NWSheadline": [
+            "BEACH HAZARDS STATEMENT REMAINS IN EFFECT THROUGH SATURDAY EVENING"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KMTR.BH.S.0029.000000T0000Z-261213T0500Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T21:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ff709791e900b366e17cf00c4248d0c427a886f1.002.1,2026-12-10T13:47:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8eff40b2a204fb1a3070e89373bf862c802849d9.002.1,2026-12-09T21:48:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b122bae1f8b813f36bb2bf8bf3b71c8540dce463.004.1,2026-12-09T13:39:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b122bae1f8b813f36bb2bf8bf3b71c8540dce463.001.2,2026-12-09T13:39:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d6780b85ea83352668d08e4316aa66367d3b5e08.004.1,2026-12-08T13:05:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d6780b85ea83352668d08e4316aa66367d3b5e08.001.2,2026-12-08T13:05:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.6fd761c71533d35f4744b4aef3c0d47c1aa8aba2.002.2,2026-12-07T21:53:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.6fd761c71533d35f4744b4aef3c0d47c1aa8aba2.001.2,2026-12-07T21:53:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "BHS"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.002.2",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.002.2",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.002.2",
+        "areaDesc": "San Francisco Bay Shoreline; Santa Clara Valley Including San Jose; Southern Salinas Valley/Arroyo Seco and Lake San Antonio; Northern Salinas Valley/Hollister Valley and Carmel Valley; Northern Monterey Bay",
+        "geocode": {
+          "SAME": [
+            "006001",
+            "006013",
+            "006081",
+            "006085",
+            "006053",
+            "006069",
+            "006087"
+          ],
+          "UGC": [
+            "CAZ508",
+            "CAZ513",
+            "CAZ516",
+            "CAZ528",
+            "CAZ529"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ508",
+          "https://api.weather.gov/zones/forecast/CAZ513",
+          "https://api.weather.gov/zones/forecast/CAZ516",
+          "https://api.weather.gov/zones/forecast/CAZ528",
+          "https://api.weather.gov/zones/forecast/CAZ529"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.002.2",
+            "identifier": "urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.002.2",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T02:24:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T06:39:00-08:00",
+        "effective": "2026-12-11T06:39:00-08:00",
+        "onset": "2026-12-12T23:00:00-08:00",
+        "expires": "2026-12-11T16:00:00-08:00",
+        "ends": "2026-12-13T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Francisco CA",
+        "headline": "Cold Weather Advisory issued December 11 at 6:39AM PST until December 13 at 9:00AM PST by NWS San Francisco CA",
+        "description": "* WHAT...For Friday Night into Saturday Morning, cold conditions with\ntemperatures generally in the low to mid 30s. Even colder\nconditions are expected Saturday Night into Sunday, where\ntemperatures fall into the upper 20s to mid 30s.\n\n* WHERE...Interior Bay Area Valleys, the Salinas and Carmel Valleys\nand Hollister Area, Northern Monterey Bay, and the San Francisco\nBay Shoreline.\n\n* WHEN...For the first Cold Weather Advisory, from 11 PM this evening\nto 9 AM PST Saturday. For the second Cold Weather Advisory, from 11\nPM Saturday to 9 AM PST Sunday.\n\n* IMPACTS...Cold conditions will be hazardous, especially for\nvulnerable populations. Prolonged exposure will lead to hypothermia\nfor people and animals.\n\n* ADDITIONAL DETAILS...Cold temperatures continue Sunday night into\nMonday morning.",
+        "instruction": "Ensure portable heaters are working properly and are used correctly\nto avoid sparking a fire indoors. Do not use generators or grills\ninside as carbon monoxide poisoning can result.\n\nCheck with your local, city, or county officials for information on\navailable warming centers.\n\nBe sure to dress in layers if outdoors. Make sure that pets and\nlivestock have adequate food, unfrozen water, and warmth. Cover or\ntend to sensitive crops, plants, and vegetation.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWMTR"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KMTR 111439"
+          ],
+          "NWSheadline": [
+            "COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM THIS EVENING TO 9 AM PST SATURDAY... ...COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM SATURDAY TO 9 AM PST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KMTR.CW.Y.0017.261213T0700Z-261213T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T09:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ed5661a6ea328bd93c6432ae42e62d9ce3e7432c.001.2,2026-12-10T16:04:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "CWY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.003.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.003.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.003.1",
+        "areaDesc": "Southern Monterey Bay and Big Sur Coast",
+        "geocode": {
+          "SAME": [
+            "006053"
+          ],
+          "UGC": [
+            "CAZ530"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ530"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.003.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.003.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T02:24:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T06:39:00-08:00",
+        "effective": "2026-12-11T06:39:00-08:00",
+        "onset": "2026-12-12T23:00:00-08:00",
+        "expires": "2026-12-11T16:00:00-08:00",
+        "ends": "2026-12-13T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Francisco CA",
+        "headline": "Cold Weather Advisory issued December 11 at 6:39AM PST until December 13 at 9:00AM PST by NWS San Francisco CA",
+        "description": "* WHAT...Cold conditions with temperatures in the mid to upper 30s.\n\n* WHERE...Southern Monterey Bay and the Big Sur Coast.\n\n* WHEN...From 11 PM Saturday to 9 AM PST Sunday.\n\n* IMPACTS...Cold conditions will be hazardous, especially for\nvulnerable populations. Prolonged exposure will lead to hypothermia\nfor people and animals.\n\n* ADDITIONAL DETAILS...Cold temperatures continue Sunday night into\nMonday morning.",
+        "instruction": "Ensure portable heaters are working properly and are used correctly\nto avoid sparking a fire indoors. Do not use generators or grills\ninside as carbon monoxide poisoning can result.\n\nCheck with your local, city, or county officials for information on\navailable warming centers.\n\nBe sure to dress in layers if outdoors. Make sure that pets and\nlivestock have adequate food, unfrozen water, and warmth. Cover or\ntend to sensitive crops, plants, and vegetation.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWMTR"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KMTR 111439"
+          ],
+          "NWSheadline": [
+            "COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM SATURDAY TO 9 AM PST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KMTR.CW.Y.0017.261213T0700Z-261213T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T09:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ed5661a6ea328bd93c6432ae42e62d9ce3e7432c.002.1,2026-12-10T16:04:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "CWY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.001.3",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.001.3",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.001.3",
+        "areaDesc": "North Bay Interior Valleys; East Bay Interior Valleys",
+        "geocode": {
+          "SAME": [
+            "006041",
+            "006055",
+            "006097",
+            "006001",
+            "006013"
+          ],
+          "UGC": [
+            "CAZ506",
+            "CAZ510"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ506",
+          "https://api.weather.gov/zones/forecast/CAZ510"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.001.3",
+            "identifier": "urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.001.3",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T02:24:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T06:39:00-08:00",
+        "effective": "2026-12-11T06:39:00-08:00",
+        "onset": "2026-12-12T23:00:00-08:00",
+        "expires": "2026-12-11T16:00:00-08:00",
+        "ends": "2026-12-13T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Francisco CA",
+        "headline": "Cold Weather Advisory issued December 11 at 6:39AM PST until December 13 at 9:00AM PST by NWS San Francisco CA",
+        "description": "* WHAT...For Friday Night into Saturday Morning, cold conditions with\ntemperatures generally in the low to mid 30s. Even colder\nconditions are expected Saturday Night into Sunday, where\ntemperatures fall into the upper 20s to mid 30s.\n\n* WHERE...East Bay Interior Valleys and North Bay Interior Valleys.\n\n* WHEN...For the first Cold Weather Advisory, from 11 PM this evening\nto 9 AM PST Saturday. For the second Cold Weather Advisory, from 11\nPM Saturday to 9 AM PST Sunday.\n\n* IMPACTS...Cold conditions will be hazardous, especially for\nvulnerable populations. Prolonged exposure will lead to hypothermia\nfor people and animals.\n\n* ADDITIONAL DETAILS...Cold temperatures continue Sunday night into\nMonday morning.",
+        "instruction": "Ensure portable heaters are working properly and are used correctly\nto avoid sparking a fire indoors. Do not use generators or grills\ninside as carbon monoxide poisoning can result.\n\nCheck with your local, city, or county officials for information on\navailable warming centers.\n\nBe sure to dress in layers if outdoors. Make sure that pets and\nlivestock have adequate food, unfrozen water, and warmth. Cover or\ntend to sensitive crops, plants, and vegetation.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWMTR"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KMTR 111439"
+          ],
+          "NWSheadline": [
+            "DENSE FOG ADVISORY IS CANCELLED... ...COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM THIS EVENING TO 9 AM PST SATURDAY... ...COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM SATURDAY TO 9 AM PST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KMTR.CW.Y.0017.261213T0700Z-261213T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-13T09:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ed5661a6ea328bd93c6432ae42e62d9ce3e7432c.001.2,2026-12-10T16:04:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "CWY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.001.2",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.001.2",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.001.2",
+        "areaDesc": "North Bay Interior Valleys; East Bay Interior Valleys",
+        "geocode": {
+          "SAME": [
+            "006041",
+            "006055",
+            "006097",
+            "006001",
+            "006013"
+          ],
+          "UGC": [
+            "CAZ506",
+            "CAZ510"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ506",
+          "https://api.weather.gov/zones/forecast/CAZ510"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.001.2",
+            "identifier": "urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.001.2",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T02:24:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T06:39:00-08:00",
+        "effective": "2026-12-11T06:39:00-08:00",
+        "onset": "2026-12-11T23:00:00-08:00",
+        "expires": "2026-12-11T16:00:00-08:00",
+        "ends": "2026-12-12T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Francisco CA",
+        "headline": "Cold Weather Advisory issued December 11 at 6:39AM PST until December 12 at 9:00AM PST by NWS San Francisco CA",
+        "description": "* WHAT...For Friday Night into Saturday Morning, cold conditions with\ntemperatures generally in the low to mid 30s. Even colder\nconditions are expected Saturday Night into Sunday, where\ntemperatures fall into the upper 20s to mid 30s.\n\n* WHERE...East Bay Interior Valleys and North Bay Interior Valleys.\n\n* WHEN...For the first Cold Weather Advisory, from 11 PM this evening\nto 9 AM PST Saturday. For the second Cold Weather Advisory, from 11\nPM Saturday to 9 AM PST Sunday.\n\n* IMPACTS...Cold conditions will be hazardous, especially for\nvulnerable populations. Prolonged exposure will lead to hypothermia\nfor people and animals.\n\n* ADDITIONAL DETAILS...Cold temperatures continue Sunday night into\nMonday morning.",
+        "instruction": "Ensure portable heaters are working properly and are used correctly\nto avoid sparking a fire indoors. Do not use generators or grills\ninside as carbon monoxide poisoning can result.\n\nCheck with your local, city, or county officials for information on\navailable warming centers.\n\nBe sure to dress in layers if outdoors. Make sure that pets and\nlivestock have adequate food, unfrozen water, and warmth. Cover or\ntend to sensitive crops, plants, and vegetation.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWMTR"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KMTR 111439"
+          ],
+          "NWSheadline": [
+            "DENSE FOG ADVISORY IS CANCELLED... ...COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM THIS EVENING TO 9 AM PST SATURDAY... ...COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM SATURDAY TO 9 AM PST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KMTR.CW.Y.0016.261212T0700Z-261212T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T09:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ed5661a6ea328bd93c6432ae42e62d9ce3e7432c.001.1,2026-12-10T16:04:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "CWY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.40217615c342806370c71ff29cf4be989fdb3d51.002.1",
+        "areaDesc": "San Francisco Bay Shoreline; Santa Clara Valley Including San Jose; Southern Salinas Valley/Arroyo Seco and Lake San Antonio; Northern Salinas Valley/Hollister Valley and Carmel Valley; Northern Monterey Bay",
+        "geocode": {
+          "SAME": [
+            "006001",
+            "006013",
+            "006081",
+            "006085",
+            "006053",
+            "006069",
+            "006087"
+          ],
+          "UGC": [
+            "CAZ508",
+            "CAZ513",
+            "CAZ516",
+            "CAZ528",
+            "CAZ529"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ508",
+          "https://api.weather.gov/zones/forecast/CAZ513",
+          "https://api.weather.gov/zones/forecast/CAZ516",
+          "https://api.weather.gov/zones/forecast/CAZ528",
+          "https://api.weather.gov/zones/forecast/CAZ529"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.002.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.c7ac5d8b61be0e3a6116602c62aadaf45668ae42.002.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-11T02:24:00-08:00"
+          }
+        ],
+        "sent": "2026-12-11T06:39:00-08:00",
+        "effective": "2026-12-11T06:39:00-08:00",
+        "onset": "2026-12-11T23:00:00-08:00",
+        "expires": "2026-12-11T16:00:00-08:00",
+        "ends": "2026-12-12T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Francisco CA",
+        "headline": "Cold Weather Advisory issued December 11 at 6:39AM PST until December 12 at 9:00AM PST by NWS San Francisco CA",
+        "description": "* WHAT...For Friday Night into Saturday Morning, cold conditions with\ntemperatures generally in the low to mid 30s. Even colder\nconditions are expected Saturday Night into Sunday, where\ntemperatures fall into the upper 20s to mid 30s.\n\n* WHERE...Interior Bay Area Valleys, the Salinas and Carmel Valleys\nand Hollister Area, Northern Monterey Bay, and the San Francisco\nBay Shoreline.\n\n* WHEN...For the first Cold Weather Advisory, from 11 PM this evening\nto 9 AM PST Saturday. For the second Cold Weather Advisory, from 11\nPM Saturday to 9 AM PST Sunday.\n\n* IMPACTS...Cold conditions will be hazardous, especially for\nvulnerable populations. Prolonged exposure will lead to hypothermia\nfor people and animals.\n\n* ADDITIONAL DETAILS...Cold temperatures continue Sunday night into\nMonday morning.",
+        "instruction": "Ensure portable heaters are working properly and are used correctly\nto avoid sparking a fire indoors. Do not use generators or grills\ninside as carbon monoxide poisoning can result.\n\nCheck with your local, city, or county officials for information on\navailable warming centers.\n\nBe sure to dress in layers if outdoors. Make sure that pets and\nlivestock have adequate food, unfrozen water, and warmth. Cover or\ntend to sensitive crops, plants, and vegetation.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWMTR"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KMTR 111439"
+          ],
+          "NWSheadline": [
+            "COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM THIS EVENING TO 9 AM PST SATURDAY... ...COLD WEATHER ADVISORY REMAINS IN EFFECT FROM 11 PM SATURDAY TO 9 AM PST SUNDAY"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KMTR.CW.Y.0016.261212T0700Z-261212T1700Z/"
+          ],
+          "eventEndingTime": [
+            "2026-12-12T09:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ed5661a6ea328bd93c6432ae42e62d9ce3e7432c.001.1,2026-12-10T16:04:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "CWY"
+          ]
+        }
+      }
+    }
+  ],
+  "title": "Current watches, warnings, and advisories for California",
+  "updated": "2026-12-12T00:03:40+00:00"
+}

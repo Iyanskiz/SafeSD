@@ -1,0 +1,27 @@
+{
+  "latitude": 33.0,
+  "longitude": -116.899994,
+  "generationtime_ms": 0.45609474182128906,
+  "utc_offset_seconds": -28800,
+  "timezone": "America/Los_Angeles",
+  "timezone_abbreviation": "GMT-8",
+  "elevation": 438.0,
+  "current_units": {
+    "time": "iso8601",
+    "interval": "seconds",
+    "us_aqi": "USAQI",
+    "us_aqi_pm2_5": "USAQI",
+    "us_aqi_ozone": "USAQI",
+    "pm2_5": "\u03bcg/m\u00b3",
+    "ozone": "\u03bcg/m\u00b3"
+  },
+  "current": {
+    "time": "2026-12-11T16:00",
+    "interval": 3600,
+    "us_aqi": 36,
+    "us_aqi_pm2_5": 23,
+    "us_aqi_ozone": 36,
+    "pm2_5": 8.5,
+    "ozone": 75.0
+  }
+}
