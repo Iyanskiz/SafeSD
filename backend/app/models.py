@@ -30,6 +30,10 @@ class Hazard(BaseModel):
     fetched_at: datetime
     is_stale: bool = False
     is_official_alert: bool = False
+    # what produced it: nws_alert, forecast_temp, aqi, king_tide, low_tide, tide_summary,
+    # beach_closure, beach_advisory, beach_warning, beach_clear. the rules engine uses this to pick advice
+    kind: str | None = None
+    details: dict = {}  # extra structured stuff like beach site names
 
 
 class Place(BaseModel):

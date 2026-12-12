@@ -29,6 +29,7 @@ Each one prints what it got and saves raw responses to `backend/tests/fixtures/`
 * User-Agent: `SafeSD/0.1 (github.com/Iyanskiz/SafeSD)`. NWS just wants some way to contact us, the repo link counts.
 * Hourly gives ~156 periods (6.5 days). Fixtures only keep the first 48 so they stay small.
 * **Imperial Beach coords from the handoff (32.5795, -117.1336) are in the ocean as far as NWS is concerned.** It returns marine zone PZZ740 and no county, so heat and other land alerts would get missed. Moved it to -117.1300, which gives CAZ043 / San Diego County and still says Imperial Beach.
+* Same thing happens when coords get rounded to 2 decimals (Mission Beach 32.77, -117.25 is "ocean"). The NWS adapter checks for a county in the points response and nudges the point 0.01 east until it gets one. Mission Beach ends up at -117.24.
 * Day I probed: Wind Advisory in Rancho Bernardo and Ramona (zone CAZ050), nothing at the coast. San Diego is usually quiet, so `nws_alerts_ca_sample.json` has 25 real CA alerts (High Surf Advisory, Beach Hazards Statement, Wind Advisory, High Wind Warning, Freeze Warning, etc.) to test the event mapping with.
 
 ## Air quality
@@ -46,7 +47,8 @@ Each one prints what it got and saves raw responses to `backend/tests/fixtures/`
 * **King tide threshold.** Next 12 months of high tides:
   * La Jolla: top ~7.16 ft. 23 days at or above 6.5 ft, 6 days at or above 7.0 ft.
   * San Diego Bay: top ~7.56 ft. 58 days at or above 6.5 ft, 21 days at or above 7.0 ft.
-  * The bay runs about 0.3 to 0.4 ft higher than La Jolla, so one 6.5 ft number flags the bay way more often. Probably make `KING_TIDE_FT` per station (around 7.0 for La Jolla and 7.3 for the bay?). Need to decide in thresholds.py.
+  * The bay runs about 0.3 to 0.4 ft higher than La Jolla, so one 6.5 ft number flags the bay way more often.
+  * **Decided:** per station, 7.0 ft for La Jolla and 7.3 ft for the bay (`app/rules/thresholds.py`). That flags 6 and 10 days in the next year, and both catch the Dec 23 to 25 king tides. `KING_TIDE_FT` in .env overrides both if needed.
 * Low tides at or below -1.0 ft happen 36 times this year at La Jolla, which is good for the tide pooling info line.
 
 ## County beach water quality (the main one)
@@ -79,6 +81,7 @@ Risks:
 * Postings resource `d5cd6a23-829c-426d-a63e-689a55a3db9c`, filter `{"CountyName": "San Diego"}`, sort `DateofAdvisory desc`.
 * Bacteria results resource is `7bd961cf-abe4-433b-8033-378161237ff3` (2.3M rows).
 * **Newest San Diego record is 2026-03-03**, so it's about 9 months behind. Only use it as a last resort and always show its age. The County source is what matters.
+* **Decided:** the backend doesn't use it for live status at all. If the County is down we show the last good County data (marked stale) instead of 9 month old state postings.
 
 ## Tijuana River sewage
 

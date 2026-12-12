@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -33,6 +34,9 @@ def save(name: str, data) -> Path:
     path = FIXTURES / name
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(f"  saved {path.relative_to(BACKEND)}")
+    # the app shows this as the "last updated" time when it falls back to fixtures
+    (FIXTURES / "manifest.json").write_text(
+        json.dumps({"captured_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=2) + "\n", encoding="utf-8")
     return path
 
 
