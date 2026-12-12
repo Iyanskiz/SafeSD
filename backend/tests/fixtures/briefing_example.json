@@ -1,0 +1,59 @@
+{
+  "place_label": "Imperial Beach",
+  "overall": "red",
+  "headline": "Take care in Imperial Beach today: heat advisory and beach closed.",
+  "items": [
+    {
+      "hazard_id": "nws-ccd241934dce",
+      "type": "heat",
+      "severity": "high",
+      "advice_code": "HEAT_ALERT_STAY_COOL",
+      "text": "Heat Advisory until 8 PM. Stay out of the midday sun, drink water, and check on older neighbors."
+    },
+    {
+      "hazard_id": "county-6505517f182c",
+      "type": "water_quality",
+      "severity": "high",
+      "advice_code": "BEACH_CLOSED_NO_SWIM",
+      "text": "Beach closed at Imperial Beach Pier, Carnation Ave and 4 more because of polluted water. Stay out of the water, including surfing and dogs."
+    },
+    {
+      "hazard_id": "aqi-540a73155ed5",
+      "type": "air_quality",
+      "severity": "moderate",
+      "advice_code": "AQI_SENSITIVE_LIMIT_OUTDOOR",
+      "text": "Air quality is unhealthy for sensitive groups (AQI 132). If you have asthma or heart or lung problems, take it easier outside."
+    }
+  ],
+  "sources": [
+    {
+      "name": "NWS",
+      "url": "https://forecast.weather.gov/MapClick.php?lat=32.58&lon=-117.13",
+      "fetched_at": "2026-12-11T11:00:00-08:00",
+      "is_stale": false
+    },
+    {
+      "name": "Open-Meteo",
+      "url": "https://open-meteo.com/en/docs/air-quality-api",
+      "fetched_at": "2026-12-11T11:00:00-08:00",
+      "is_stale": false
+    },
+    {
+      "name": "NOAA CO-OPS",
+      "url": "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=9410170",
+      "fetched_at": "2026-12-11T11:00:00-08:00",
+      "is_stale": false
+    },
+    {
+      "name": "SD County DEH",
+      "url": "https://cosdapps.sandiegocounty.gov/sdbeachinfo/",
+      "fetched_at": "2026-12-11T11:00:00-08:00",
+      "is_stale": false
+    }
+  ],
+  "generated_at": "2026-12-12T00:20:59.754360Z",
+  "language": "en",
+  "any_stale": false,
+  "demo_mode": true,
+  "disclaimer": "SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911."
+}
