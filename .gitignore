@@ -15,3 +15,6 @@ web-build/
 
 # OS
 .DS_Store
+
+# design tooling output
+.taste-skill/

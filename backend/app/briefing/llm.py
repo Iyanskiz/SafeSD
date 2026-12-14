@@ -81,6 +81,63 @@ class AnthropicProvider:
             raise LLMError("bad json") from e
 
 
+class OpenAICompatProvider:
+    """any openai style /chat/completions api. covers the free tiers (groq, gemini) with no extra package"""
+
+    def __init__(self, name: str, api_key: str, model: str, base_url: str):
+        self.name, self.api_key, self.model = name, api_key, model
+        self.base_url = base_url.rstrip("/")
+
+    async def json(self, system: str, user: str, schema: dict, *, max_tokens: int, timeout: float) -> dict:
+        import httpx
+
+        # json mode plus the schema spelled out. the code checks every field afterwards anyway
+        body = {
+            "model": self.model, "max_tokens": max_tokens, "temperature": 0.2,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": f"{system}\n\nReply with one JSON object only, matching this JSON schema:\n{json.dumps(schema)}"},
+                {"role": "user", "content": user},
+            ],
+        }
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as c:
+                r = await c.post(f"{self.base_url}/chat/completions", json=body,
+                                 headers={"Authorization": f"Bearer {self.api_key}"})
+        except httpx.HTTPError as e:
+            raise LLMError(type(e).__name__) from e
+        if r.status_code != 200:
+            raise LLMError(f"HTTP {r.status_code}")
+        try:
+            choice = r.json()["choices"][0]
+            if choice.get("finish_reason") not in (None, "stop"):
+                raise LLMError(f"finish_reason {choice.get('finish_reason')}")
+            text = choice["message"]["content"] or ""
+            text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+            return json.loads(text)
+        except (KeyError, IndexError, TypeError, ValueError) as e:
+            raise LLMError("bad json") from e
+
+
+# free tiers first: whichever key is set wins, in this order, when LLM_PROVIDER=auto
+OPENAI_COMPAT = {
+    "groq": ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+}
+DEFAULT_MODELS = {"anthropic": "claude-haiku-5-5", **{k: v[1] for k, v in OPENAI_COMPAT.items()}}
+
+
+def _pick(s) -> tuple[str, str] | None:
+    """(provider name, api key) from settings, or None"""
+    keys = {"groq": s.groq_api_key, "gemini": s.gemini_api_key, "anthropic": s.anthropic_api_key}
+    if s.llm_provider == "none":
+        return None
+    if s.llm_provider == "auto":
+        return next(((n, k) for n, k in keys.items() if k), None)
+    k = keys.get(s.llm_provider)
+    return (s.llm_provider, k) if k else None
+
+
 _provider: LLMProvider | None = None
 _provider_key: tuple | None = None
 _override: LLMProvider | None = None
@@ -92,11 +149,18 @@ def get_provider() -> LLMProvider | None:
     if _override is not None:
         return _override
     s = get_settings()
-    if s.llm_provider != "anthropic" or not s.anthropic_api_key:
+    picked = _pick(s)
+    if picked is None:
         return None
-    key = (s.anthropic_api_key, s.llm_model)
+    name, api_key = picked
+    model = s.llm_model or DEFAULT_MODELS[name]
+    key = (name, api_key, model)
     if _provider is None or _provider_key != key:
-        _provider, _provider_key = AnthropicProvider(s.anthropic_api_key, s.llm_model), key
+        if name == "anthropic":
+            _provider = AnthropicProvider(api_key, model)
+        else:
+            _provider = OpenAICompatProvider(name, api_key, model, OPENAI_COMPAT[name][0])
+        _provider_key = key
     return _provider
 
 
