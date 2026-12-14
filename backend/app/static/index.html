@@ -4,171 +4,424 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SafeSD</title>
+<meta name="description" content="Today's beach water, heat, air, tide and weather alerts for San Diego in one briefing">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<!-- design pass follows "unslop" by Damir Sokolovsky (@heydamir), CC BY 4.0 -->
 <style>
-  :root { --ink:#15202b; --muted:#5b6b7a; --line:#e3e8ee; --bg:#eef2f5;
-          --green:#1f8a4c; --yellow:#b7791f; --red:#c0392b; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink);
-         background:var(--bg); display:flex; justify-content:center; padding:24px 12px; }
-  .phone { width:390px; background:#fff; border-radius:28px; box-shadow:0 10px 40px #0002; overflow:hidden; }
-  .top { padding:18px 18px 10px; }
-  .brand { display:flex; justify-content:space-between; align-items:center; }
-  .brand b { font-size:20px; letter-spacing:-.3px; }
-  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
-  .seg button { border:0; background:none; padding:4px 10px; font:inherit; font-size:13px; cursor:pointer; color:var(--muted); }
-  .seg button.on { background:var(--ink); color:#fff; }
-  select { width:100%; margin-top:12px; padding:9px 10px; border:1px solid var(--line); border-radius:10px; font:inherit; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .chip { border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:13px; cursor:pointer; background:#fff; color:var(--muted); }
-  .chip.on { border-color:var(--ink); color:var(--ink); background:#f3f6f9; }
-  .status { margin:8px 18px 0; border-radius:18px; padding:18px; color:#fff; }
-  .status.green { background:var(--green); } .status.yellow { background:var(--yellow); } .status.red { background:var(--red); }
-  .status .lvl { text-transform:uppercase; font-size:12px; letter-spacing:1px; opacity:.85; }
-  .status h1 { margin:4px 0 0; font-size:19px; line-height:1.3; font-weight:650; }
-  .items { padding:6px 18px; }
-  .item { display:flex; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
-  .item:last-child { border-bottom:0; }
-  .dot { flex:none; width:10px; height:10px; border-radius:50%; margin-top:6px; }
-  .sev-extreme,.sev-high { background:var(--red); } .sev-moderate { background:var(--yellow); }
-  .sev-low { background:#7aa7c7; } .sev-info { background:#b8c4cf; }
-  .item small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
-  .foot { padding:10px 18px 18px; font-size:12px; color:var(--muted); background:#f8fafb; border-top:1px solid var(--line); }
-  .foot a { color:var(--muted); }
-  .src { margin:4px 0; }
-  .stale { color:var(--yellow); font-weight:600; }
-  .demo { display:inline-block; background:#ffe9a8; color:#6b4e00; font-size:11px; padding:2px 6px; border-radius:6px; margin-left:6px; }
-  .err { padding:18px; color:var(--red); }
-  .loading { opacity:.5; }
-  .ai { font-size:10px; border:1px solid var(--line); border-radius:4px; padding:0 4px; margin-left:4px; }
-  .ask { padding:14px 18px 18px; border-top:1px solid var(--line); }
-  .ask h2 { font-size:15px; margin:0 0 8px; }
-  .ask form { display:flex; gap:6px; }
-  .ask input { flex:1; padding:9px 10px; border:1px solid var(--line); border-radius:10px; font:inherit; min-height:44px; }
-  .ask button[type=submit] { border:0; border-radius:10px; background:var(--ink); color:#fff; padding:0 14px; font:inherit; min-height:44px; cursor:pointer; }
-  .sugg { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .answer { margin-top:10px; padding:12px; border-radius:12px; background:#f3f6f9; }
-  .answer .alert { color:var(--red); font-weight:600; margin-bottom:6px; }
-  .answer small { display:block; color:var(--muted); margin-top:6px; font-size:12px; }
+  :root {
+    /* ink ramp, light: a pacific morning */
+    --bg: #f5f7fa; --card: #ffffff; --raised: #eceff4;
+    --ink: #111827; --ink-2: #4b5565; --ink-3: #6b7487;
+    --line: rgba(17, 24, 39, .08); --line-2: rgba(17, 24, 39, .14);
+    --accent: #0e6e74; --accent-ink: #0b5a5f; --accent-soft: rgba(14, 110, 116, .10);
+    /* lifeguard flags */
+    --flag-green: #2f8f5b; --flag-yellow: #c98a12; --flag-red: #c8433a;
+    --sev-extreme: #c8433a; --sev-high: #c8433a; --sev-moderate: #c98a12; --sev-low: #5d8fb3; --sev-info: #a3acba;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --r-control: 10px; --r-card: 16px;
+    --pad: clamp(16px, 3vw, 32px);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/22px var(--sans); }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); font-size: 12px; line-height: 16px; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
+
+  /* header */
+  header.top { position: sticky; top: 0; z-index: 5; background: rgba(245, 247, 250, .9);
+               backdrop-filter: saturate(1.2) blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 16px; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; letter-spacing: 0; }
+  .logo svg { display: block; }
+  .bar .spacer { flex: 1; }
+  .seg { display: inline-flex; padding: 2px; gap: 2px; background: var(--raised); border-radius: var(--r-control); }
+  .seg button { border: 0; background: transparent; height: 32px; padding: 0 12px; border-radius: 8px; cursor: pointer;
+                color: var(--ink-2); font-size: 14px; transition: background-color .15s var(--ease), color .15s var(--ease); }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .demo-tag { font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 6px; background: #fbf1d9; color: #6b4e00; }
+
+  /* controls */
+  .controls { display: grid; gap: 12px; padding: 24px 0 8px; }
+  .controls > *, .acts, .places, main.grid > * { min-width: 0; }
+  .places, .acts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .places::-webkit-scrollbar, .acts::-webkit-scrollbar { display: none; }
+  .place { flex: none; border: 1px solid var(--line-2); background: var(--card); height: 40px; padding: 0 16px;
+           border-radius: var(--r-control); cursor: pointer; color: var(--ink-2);
+           transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease); }
+  .place:hover { color: var(--ink); border-color: rgba(17,24,39,.24); }
+  .place[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .acts-row { display: flex; align-items: center; gap: 12px; }
+  .acts-row > span { flex: none; color: var(--ink-3); font-size: 13px; }
+  .act { flex: none; border: 1px solid var(--line-2); background: transparent; height: 32px; padding: 0 12px;
+         border-radius: 8px; cursor: pointer; color: var(--ink-2); font-size: 14px;
+         transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease); }
+  .act:hover { color: var(--ink); }
+  .act[aria-pressed="true"] { background: var(--accent-soft); border-color: rgba(14,110,116,.35); color: var(--accent-ink); }
+
+  /* layout */
+  main.grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; padding: 16px 0 64px; align-items: start; }
+  @media (max-width: 900px) { main.grid { grid-template-columns: 1fr; } }
+  .stack { display: grid; gap: 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+
+  /* status, the moment */
+  .status { padding: clamp(20px, 3vw, 32px); overflow: hidden; position: relative; }
+  .flagline { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 14px; }
+  .flag { width: 20px; height: 20px; flex: none; }
+  .flag .cloth { transition: fill .3s var(--ease); }
+  .flagline b { font-weight: 500; color: var(--ink); }
+  .status h1 { font: 400 clamp(32px, 4.4vw, 52px)/1.06 var(--serif); letter-spacing: -0.01em; margin: 16px 0 0; max-width: 18ch; text-wrap: balance; }
+  .meta { margin-top: 16px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .tide { margin: 24px calc(-1 * clamp(20px, 3vw, 32px)) calc(-1 * clamp(20px, 3vw, 32px)); border-top: 1px solid var(--line);
+          background: linear-gradient(#ffffff, #f3f7f8); }
+  .tide-head { display: flex; justify-content: space-between; padding: 16px clamp(20px, 3vw, 32px) 0; color: var(--ink-2); font-size: 14px; }
+  .tide svg { display: block; width: 100%; height: auto; }
+
+  /* items */
+  .items { padding: 8px 0; }
+  .item { display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: start; padding: 16px 20px; }
+  .item + .item { border-top: 1px solid var(--line); }
+  .ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--raised); color: var(--ink-2); }
+  .ico svg { width: 18px; height: 18px; }
+  .item p { margin: 0; }
+  .item .sub { color: var(--ink-3); font-size: 13px; line-height: 20px; margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .sev { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); white-space: nowrap; padding-top: 2px; }
+  .sev i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .ai-tag { color: var(--ink-3); }
+
+  .foot { padding: 16px 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 20px; }
+  .foot a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+  .foot a:hover { color: var(--ink); }
+  .stale { color: #8a5a00; }
+
+  /* ask */
+  .ask { padding: 20px; }
+  .ask h2, .sources h2 { margin: 0; font-size: 15px; font-weight: 500; }
+  .ask p.lead { margin: 4px 0 16px; color: var(--ink-3); font-size: 14px; }
+  .ask form { display: flex; gap: 8px; }
+  .ask input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-control);
+               background: var(--card); transition: border-color .15s var(--ease); }
+  .ask input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn { height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-control); background: var(--ink); color: #fff; cursor: pointer;
+         transition: background-color .15s var(--ease), transform .12s var(--ease); }
+  .btn:hover { background: #1f2937; }
+  .btn:active { transform: scale(.98); }
+  .sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .sugg button { border: 1px solid var(--line-2); background: transparent; height: 32px; padding: 0 12px; border-radius: 8px;
+                 cursor: pointer; color: var(--ink-2); font-size: 13px; transition: color .15s var(--ease), border-color .15s var(--ease); }
+  .sugg button:hover { color: var(--ink); border-color: rgba(17,24,39,.24); }
+  .answer { margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--raised); }
+  .answer .alert { display: flex; gap: 8px; color: #8f2a22; margin-bottom: 12px; font-size: 14px; line-height: 20px; }
+  .answer .alert svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+  .answer .cites { margin-top: 12px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .answer .cites a { color: var(--ink-2); text-decoration: none; }
+
+  .sources { padding: 20px; }
+  .src { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; }
+  .src + .src { border-top: 1px solid var(--line); }
+  .src a { color: var(--ink); text-decoration: none; }
+  .src a:hover { color: var(--accent-ink); }
+  .disclaimer { color: var(--ink-3); font-size: 13px; line-height: 20px; margin: 12px 0 0; }
+
+  .err { padding: 24px; color: #8f2a22; }
+  .skel { height: 14px; border-radius: 6px; background: var(--raised); margin: 8px 0; }
+
+  /* motion: one entrance, content crossfades on change */
+  .enter > * { animation: rise .4s var(--ease) both; }
+  .enter > *:nth-child(2) { animation-delay: 50ms; } .enter > *:nth-child(3) { animation-delay: 100ms; }
+  .enter > *:nth-child(4) { animation-delay: 150ms; } .enter > *:nth-child(5) { animation-delay: 200ms; }
+  .enter > *:nth-child(6) { animation-delay: 250ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .busy { opacity: .55; transition: opacity .2s var(--ease); }
+  #briefing, #answer { transition: opacity .25s var(--ease); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 560px) {
+    .bar { gap: 8px; } .logo span.name { display: none; }
+    .item { grid-template-columns: 32px 1fr; padding: 14px 16px; } .ico { width: 32px; height: 32px; }
+    .item .sev { grid-column: 2; padding-top: 0; }
+  }
 </style>
 </head>
 <body>
-<div class="phone">
-  <div class="top">
-    <div class="brand">
-      <b>SafeSD<span id="demoTag"></span></b>
-      <span class="seg" id="lang"><button data-v="en" class="on">EN</button><button data-v="es">ES</button></span>
+<header class="top">
+  <div class="wrap bar">
+    <div class="logo" aria-label="SafeSD">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16" stroke="#111827" stroke-width="1.6" stroke-linecap="round"/><path d="M4.8 3h10.4l-2.6 3.75 2.6 3.75H4.8z" fill="#0e6e74"/></svg>
+      <span class="name">SafeSD</span><span id="demoTag"></span>
     </div>
-    <select id="place"></select>
-    <div class="chips" id="acts"></div>
-    <div style="margin-top:10px"><span class="seg" id="mode"><button data-v="live" class="on">Live data</button><button data-v="demo">Demo scenario</button></span></div>
+    <div class="spacer"></div>
+    <div class="seg" id="mode" role="group" aria-label="Data"><button data-v="live" aria-pressed="true">Live</button><button data-v="demo" aria-pressed="false">Demo</button></div>
+    <div class="seg" id="lang" role="group" aria-label="Language"><button data-v="en" aria-pressed="true">EN</button><button data-v="es" aria-pressed="false">ES</button></div>
   </div>
-  <div id="out"></div>
-  <div class="ask">
-    <h2 id="askTitle">Ask SD</h2>
-    <form id="askForm"><input id="q" maxlength="300" aria-label="Your question" placeholder="Is it safe to swim today?"><button type="submit" id="askBtn">Ask</button></form>
-    <div class="sugg" id="sugg"></div>
-    <div id="answer" aria-live="polite"></div>
-  </div>
-</div>
-<script>
-const ACTS = ["beach","surf","dog","exercise","kids","sensitive"];
-const state = { lang:"en", mode:"live", acts:new Set(), place:null };
+</header>
 
+<div class="wrap">
+  <section class="controls" aria-label="Place and activities">
+    <div class="places" id="places" role="group" aria-label="Place"></div>
+    <div class="acts-row"><span id="actsLabel">I care about</span><div class="acts" id="acts" role="group" aria-label="Activities"></div></div>
+  </section>
+
+  <main class="grid">
+    <div class="stack" id="briefing" aria-live="polite">
+      <div class="card status"><div class="skel" style="width:30%"></div><div class="skel" style="height:40px;width:80%"></div></div>
+    </div>
+    <aside class="stack">
+      <section class="card ask" aria-labelledby="askTitle">
+        <h2 id="askTitle">Ask SD</h2>
+        <p class="lead" id="askLead">Questions about today, answered from the same official data</p>
+        <form id="askForm"><input id="q" maxlength="300" aria-label="Your question" autocomplete="off"><button class="btn" type="submit" id="askBtn">Ask</button></form>
+        <div class="sugg" id="sugg"></div>
+        <div id="answer" aria-live="polite"></div>
+      </section>
+      <section class="card sources" id="sources" aria-labelledby="srcTitle"></section>
+    </aside>
+  </main>
+</div>
+
+<script>
+const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
+const state = { lang: "en", mode: "live", acts: new Set(), place: null, places: [] };
+
+const T = {
+  en: {
+    acts: { beach: "Beach and swimming", surf: "Surfing", dog: "Dog walks", exercise: "Running", kids: "Young kids", sensitive: "Senior or health sensitive" },
+    actsLabel: "I care about", status: { green: "Good day", yellow: "Heads up", red: "Red flag day" },
+    flagNote: { green: "green flag", yellow: "yellow flag", red: "red flag" },
+    sev: { extreme: "Extreme", high: "High", moderate: "Moderate", low: "Low", info: "Info" },
+    updated: "Updated", sources: "Sources", stale: "old data", tide: "Tides today", demo: "Demo data", aiWording: "AI wording",
+    ask: "Ask SD", askBtn: "Ask", askLead: "Questions about today, answered from the same official data",
+    ph: "Is it safe to swim today?", aiAnswer: "AI answer", err: "Couldn't get an answer", loadErr: "Couldn't load the briefing",
+    sugg: ["Is it safe to swim today?", "Can I walk my dog?", "How's the air?"], high: "High", low: "Low", now: "Now",
+    types: { heat: "Heat", flood: "Flood", fire_weather: "Fire weather", surf: "Surf", rip_current: "Rip currents", beach_hazard: "Beach hazards",
+             wind: "Wind", air_quality: "Air quality", tide: "Tide", water_quality: "Beach water", other: "Alert" },
+  },
+  es: {
+    acts: { beach: "Playa y nadar", surf: "Surf", dog: "Pasear al perro", exercise: "Correr", kids: "Niños pequeños", sensitive: "Mayor o sensible" },
+    actsLabel: "Me importa", status: { green: "Buen día", yellow: "Atención", red: "Día de bandera roja" },
+    flagNote: { green: "bandera verde", yellow: "bandera amarilla", red: "bandera roja" },
+    sev: { extreme: "Extremo", high: "Alto", moderate: "Moderado", low: "Bajo", info: "Info" },
+    updated: "Actualizado", sources: "Fuentes", stale: "datos viejos", tide: "Mareas de hoy", demo: "Datos de demostración", aiWording: "Redactado con IA",
+    ask: "Pregúntale a SD", askBtn: "Preguntar", askLead: "Preguntas sobre hoy, respondidas con los mismos datos oficiales",
+    ph: "¿Es seguro nadar hoy?", aiAnswer: "Respuesta con IA", err: "No se pudo obtener una respuesta", loadErr: "No se pudo cargar el resumen",
+    sugg: ["¿Es seguro nadar hoy?", "¿Puedo pasear a mi perro?", "¿Cómo está el aire?"], high: "Alta", low: "Baja", now: "Ahora",
+    types: { heat: "Calor", flood: "Inundación", fire_weather: "Riesgo de incendio", surf: "Oleaje", rip_current: "Corrientes", beach_hazard: "Peligros de playa",
+             wind: "Viento", air_quality: "Calidad del aire", tide: "Marea", water_quality: "Agua de playa", other: "Alerta" },
+  },
+};
+const t = () => T[state.lang];
+const LOCALE = { en: "en-US", es: "es-MX" };
+const TZ = "America/Los_Angeles";
+
+/* lucide icons, 18px, stroke 1.5 */
+const P = {
+  heat: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+  wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+  waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  rain: '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+  air: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+};
+const TYPE_ICON = { heat: "heat", flood: "rain", fire_weather: "flame", surf: "waves", rip_current: "waves", beach_hazard: "waves",
+                    wind: "wind", air_quality: "air", tide: "waves", water_quality: "droplet", other: "info" };
+const icon = (name, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.info}</svg>`;
+const FLAG = { green: "var(--flag-green)", yellow: "var(--flag-yellow)", red: "var(--flag-red)" };
+const flag = lvl => `<svg class="flag" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16" stroke="#111827" stroke-width="1.6" stroke-linecap="round"/><path class="cloth" d="M4.8 3h10.4l-2.6 3.75 2.6 3.75H4.8z" style="fill:${FLAG[lvl]}"/></svg>`;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const time = iso => new Date(iso).toLocaleTimeString(LOCALE[state.lang], { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+const stamp = iso => new Date(iso).toLocaleString(LOCALE[state.lang], { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/* ---- controls ---- */
 function seg(id, key) {
   document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
-    document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b));
-    state[key] = b.dataset.v; load();
+    if (state[key] === b.dataset.v) return;
+    document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    state[key] = b.dataset.v;
+    if (key === "lang") { document.documentElement.lang = state.lang; renderStatic(); }
+    load();
   });
 }
-seg("lang","lang"); seg("mode","mode");
+seg("lang", "lang"); seg("mode", "mode");
 
-const acts = document.getElementById("acts");
-ACTS.forEach(a => {
-  const c = document.createElement("span"); c.className = "chip"; c.textContent = a;
-  c.onclick = () => { state.acts.has(a) ? state.acts.delete(a) : state.acts.add(a); c.classList.toggle("on"); load(); };
-  acts.appendChild(c);
-});
-
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m/60)} h ago` : `${Math.round(m/1440)} d ago`; };
-
-async function init() {
-  const sel = document.getElementById("place");
-  const places = await (await fetch("/places/presets")).json();
-  sel.innerHTML = places.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join("");
-  sel.onchange = () => { state.place = sel.value; load(); };
-  state.place = places[0].id; load();
+function renderPlaces() {
+  const el = document.getElementById("places");
+  el.innerHTML = state.places.map(p => `<button class="place" data-id="${esc(p.id)}" aria-pressed="${p.id === state.place}">${esc(p.label)}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (state.place === b.dataset.id) return;
+    state.place = b.dataset.id; renderPlaces(); load(); clearAnswer();
+  });
 }
 
+function renderStatic() {
+  const L = t();
+  document.getElementById("actsLabel").textContent = L.actsLabel;
+  const acts = document.getElementById("acts");
+  acts.innerHTML = ACTS.map(a => `<button class="act" data-a="${a}" aria-pressed="${state.acts.has(a)}">${esc(L.acts[a])}</button>`).join("");
+  acts.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    state.acts.has(a) ? state.acts.delete(a) : state.acts.add(a);
+    b.setAttribute("aria-pressed", String(state.acts.has(a))); load();
+  });
+  document.getElementById("askTitle").textContent = L.ask;
+  document.getElementById("askLead").textContent = L.askLead;
+  document.getElementById("askBtn").textContent = L.askBtn;
+  document.getElementById("q").placeholder = L.ph;
+  document.getElementById("q").value = "";
+  const sugg = document.getElementById("sugg");
+  sugg.innerHTML = L.sugg.map(x => `<button type="button">${esc(x)}</button>`).join("");
+  sugg.querySelectorAll("button").forEach(c => c.onclick = () => { document.getElementById("q").value = c.textContent; askSd(); });
+  clearAnswer();
+}
+
+/* ---- tide curve, the moment ---- */
+function tideSvg(preds) {
+  if (!preds || preds.length < 2) return "";
+  const pts = preds.map(p => ({ t: new Date(p.t).getTime(), ft: p.ft, type: p.type }));
+  // draw at the real width so the labels stay 11px on a phone
+  const W = Math.max(320, Math.min(820, Math.round(document.getElementById("briefing").clientWidth || 640)));
+  const H = W < 480 ? 170 : 150, padX = 24, top = 28, bottom = 30;
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const lo = Math.min(...pts.map(p => p.ft)), hi = Math.max(...pts.map(p => p.ft));
+  const x = tt => padX + (tt - t0) / (t1 - t0) * (W - 2 * padX);
+  const y = ft => top + (hi - ft) / ((hi - lo) || 1) * (H - top - bottom);
+  // tides between a high and a low follow a half cosine
+  const curve = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    for (let s = 0; s <= 24; s++) {
+      const f = s / 24, ft = a.ft + (b.ft - a.ft) * (1 - Math.cos(Math.PI * f)) / 2;
+      curve.push([x(a.t + (b.t - a.t) * f), y(ft)]);
+    }
+  }
+  const line = curve.map(([cx, cy], i) => `${i ? "L" : "M"}${cx.toFixed(1)} ${cy.toFixed(1)}`).join(" ");
+  const area = `${line} L${(W - padX).toFixed(1)} ${H} L${padX} ${H} Z`;
+  const zero = lo < 0 && hi > 0 ? `<line x1="${padX}" x2="${W - padX}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="rgba(17,24,39,.12)" stroke-dasharray="2 4"/>` : "";
+  const labels = pts.map(p => {
+    const cx = x(p.t), cy = y(p.ft), up = p.type === "H";
+    const anchor = cx < 60 ? "start" : cx > W - 60 ? "end" : "middle";
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5" fill="#fff" stroke="#0e6e74" stroke-width="1.5"/>
+      <text x="${cx.toFixed(1)}" y="${(up ? cy - 10 : cy + 20).toFixed(1)}" text-anchor="${anchor}" font-family="JetBrains Mono, monospace" font-size="11" fill="#4b5565">${esc(time(new Date(p.t).toISOString()))} · ${p.ft.toFixed(1)} ft</text>`;
+  }).join("");
+  const now = Date.now();
+  const nowMark = now > t0 && now < t1 ? `<line x1="${x(now).toFixed(1)}" x2="${x(now).toFixed(1)}" y1="${top - 8}" y2="${H - 8}" stroke="#111827" stroke-opacity=".35"/>
+      <text x="${(x(now) + 4).toFixed(1)}" y="${top - 12}" font-family="JetBrains Mono, monospace" font-size="11" fill="#6b7487">${t().now}</text>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t().tide)}">
+    <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e6e74" stop-opacity=".22"/><stop offset="1" stop-color="#0e6e74" stop-opacity=".02"/></linearGradient></defs>
+    <path d="${area}" fill="url(#sea)"/>${zero}
+    <path d="${line}" fill="none" stroke="#0e6e74" stroke-width="2" stroke-linejoin="round"/>${nowMark}${labels}</svg>`;
+}
+
+/* ---- briefing ---- */
 let loadSeq = 0;  // a slow earlier request must not overwrite a newer one
 async function load() {
-  const my = ++loadSeq;
-  const out = document.getElementById("out"); out.classList.add("loading");
+  const my = ++loadSeq, L = t();
+  const out = document.getElementById("briefing"); out.classList.add("busy");
   const q = new URLSearchParams({ place_id: state.place, lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
+  const hq = new URLSearchParams({ place_id: state.place });
+  if (state.mode === "demo") hq.set("demo", "true");
   try {
-    const r = await fetch(`/briefing?${q}`);
+    const [r, hr] = await Promise.all([fetch(`/briefing?${q}`), fetch(`/hazards?${hq}`).catch(() => null)]);
     if (!r.ok) throw new Error(`API ${r.status}`);
     const b = await r.json();
+    const hz = hr && hr.ok ? await hr.json() : null;
     if (my !== loadSeq) return;
-    document.getElementById("demoTag").innerHTML = b.demo_mode ? '<span class="demo">DEMO DATA</span>' : "";
+    const tide = hz && hz.hazards.find(h => h.kind === "tide_summary");
+    document.getElementById("demoTag").innerHTML = b.demo_mode ? ` <span class="demo-tag">${L.demo}</span>` : "";
+    const newest = b.sources.length ? b.sources.map(s => s.fetched_at).sort().slice(-1)[0] : b.generated_at;
     out.innerHTML = `
-      <div class="status ${b.overall}"><div class="lvl">${b.overall}</div><h1>${esc(b.headline)}</h1></div>
-      <div class="items">${b.items.map(i => `
-        <div class="item"><span class="dot sev-${i.severity}"></span>
-          <div>${esc(i.text)}<small>${esc(i.type.replace("_"," "))} · ${esc(i.severity)}${i.text_source === "ai" ? ' <span class="ai" title="Reworded by AI from the same data">AI wording</span>' : ""}</small></div></div>`).join("")}</div>
-      <div class="foot">
-        ${b.sources.map(s => `<div class="src"><a href="${esc(s.url)}" target="_blank">${esc(s.name)}</a> · ${ago(s.fetched_at)}${s.is_stale ? ' <span class="stale">stale</span>' : ""}</div>`).join("")}
-        <div style="margin-top:8px">${esc(b.disclaimer)}</div>
-      </div>`;
+      <section class="card status">
+        <div class="flagline">${flag(b.overall)}<b>${L.status[b.overall]}</b><span>· ${esc(b.place_label)}</span></div>
+        <h1>${esc(b.headline)}</h1>
+        <div class="meta mono num"><span>${L.updated} ${esc(stamp(newest))}</span>${b.any_stale ? `<span class="stale">${L.stale}</span>` : ""}</div>
+        ${tide ? `<div class="tide"><div class="tide-head"><span>${L.tide}</span><span class="mono">NOAA ${esc(tide.details.station)}</span></div>${tideSvg(tide.details.predictions)}</div>` : ""}
+      </section>
+      <section class="card">
+        <div class="items enter">${b.items.map(i => `
+          <div class="item">
+            <span class="ico">${icon(i.advice_code === "ALL_CLEAR" ? "sun" : TYPE_ICON[i.type])}</span>
+            <div><p>${esc(i.text)}</p>
+              <div class="sub">${i.advice_code === "ALL_CLEAR" ? "" : `<span>${esc(L.types[i.type] || i.type)}</span>`}${i.text_source === "ai" ? `<span class="ai-tag" title="Reworded by AI from the same data">· ${L.aiWording}</span>` : ""}</div></div>
+            ${i.advice_code === "ALL_CLEAR" ? "<span></span>" : `<span class="sev"><i style="background:var(--sev-${i.severity})"></i>${L.sev[i.severity]}</span>`}
+          </div>`).join("")}</div>
+      </section>`;
+    out.classList.remove("busy");
+    renderSources(b);
   } catch (e) {
     if (my !== loadSeq) return;
-    out.innerHTML = `<div class="err">Couldn't load the briefing (${esc(e.message)}).</div>`;
+    out.innerHTML = `<div class="card err">${L.loadErr} (${esc(e.message)})</div>`;
+    out.classList.remove("busy");
   }
-  out.classList.remove("loading");
-}
-const SUGG = {
-  en: ["Is it safe to swim today?", "Can I walk my dog?", "How's the air?"],
-  es: ["¿Es seguro nadar hoy?", "¿Puedo pasear a mi perro?", "¿Cómo está el aire?"],
-};
-const UI = { en: { title: "Ask SD", btn: "Ask", ph: "Is it safe to swim today?", err: "Couldn't get an answer" },
-             es: { title: "Pregúntale a SD", btn: "Preguntar", ph: "¿Es seguro nadar hoy?", err: "No se pudo obtener una respuesta" } };
-
-function renderAskUi() {
-  const t = UI[state.lang];
-  document.getElementById("askTitle").textContent = t.title;
-  document.getElementById("askBtn").textContent = t.btn;
-  document.getElementById("q").placeholder = t.ph;
-  document.getElementById("sugg").innerHTML = SUGG[state.lang].map(x => `<button type="button" class="chip">${esc(x)}</button>`).join("");
-  document.querySelectorAll("#sugg .chip").forEach(c => c.onclick = () => { document.getElementById("q").value = c.textContent; askSd(); });
-  document.getElementById("answer").innerHTML = "";
 }
 
+function renderSources(b) {
+  const L = t();
+  document.getElementById("sources").innerHTML = `
+    <h2 id="srcTitle">${L.sources}</h2>
+    ${b.sources.map(s => `<div class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>
+      <span class="mono num" style="color:var(--ink-3)">${esc(stamp(s.fetched_at))}${s.is_stale ? ` · <span class="stale">${L.stale}</span>` : ""}</span></div>`).join("")}
+    <p class="disclaimer">${esc(b.disclaimer)}</p>`;
+}
+
+/* ---- ask sd ---- */
+function clearAnswer() { document.getElementById("answer").innerHTML = ""; }
 let askSeq = 0;
 async function askSd() {
-  const my = ++askSeq;
+  const my = ++askSeq, L = t();
   const box = document.getElementById("answer"), question = document.getElementById("q").value.trim();
   if (question.length < 2) return;
-  box.innerHTML = '<div class="answer loading">…</div>';
+  box.innerHTML = `<div class="answer"><div class="skel" style="width:90%"></div><div class="skel" style="width:60%"></div></div>`;
   try {
     const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, place_id: state.place, lang: state.lang, demo: state.mode === "demo" }) });
     const a = await r.json();
     if (my !== askSeq) return;
     if (!r.ok) throw new Error(typeof a.detail === "string" ? a.detail : `API ${r.status}`);
-    box.innerHTML = `<div class="answer">
-      ${a.alerts.map(x => `<div class="alert">⚠ ${esc(x)}</div>`).join("")}
+    box.innerHTML = `<div class="answer enter">
+      ${a.alerts.map(x => `<div class="alert">${icon("alert", 16)}<span>${esc(x)}</span></div>`).join("")}
       <div>${esc(a.answer)}</div>
-      <small>${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank">${esc(s.name)}</a> · ${ago(s.fetched_at)}`).join(" · ")}
-      ${a.answered_by === "ai" ? ' · <span class="ai">AI answer</span>' : ""}</small></div>`;
+      ${a.sources.length || a.answered_by === "ai" ? `<div class="cites mono">${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("")}${a.answered_by === "ai" ? `<span>${L.aiAnswer}</span>` : ""}</div>` : ""}
+    </div>`;
   } catch (e) {
-    box.innerHTML = `<div class="answer err">${UI[state.lang].err} (${esc(e.message)}).</div>`;
+    if (my !== askSeq) return;
+    box.innerHTML = `<div class="answer err">${L.err} (${esc(e.message)})</div>`;
   }
 }
 document.getElementById("askForm").onsubmit = e => { e.preventDefault(); askSd(); };
-document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", renderAskUi));
-renderAskUi();
+
+async function init() {
+  renderStatic();
+  try {
+    state.places = await (await fetch("/places/presets")).json();
+  } catch (e) {
+    document.getElementById("briefing").innerHTML = `<div class="card err">${t().loadErr}</div>`;
+    return;
+  }
+  state.place = state.places[0].id;
+  renderPlaces(); load();
+}
+let lastW = 0, resizeT;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    const w = document.getElementById("briefing").clientWidth;
+    if (Math.abs(w - lastW) > 80 && state.place) { lastW = w; load(); }
+  }, 250);
+});
 init();
 </script>
 </body>
