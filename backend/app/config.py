@@ -28,8 +28,11 @@ class Settings(BaseSettings):
     scheduler_enabled: bool = Field(default_factory=lambda: not on_vercel())
     http_timeout: float = 5.0
     # llm layer. no key = templates only, which is fine for the demo and costs nothing
-    llm_provider: str = "anthropic"  # "anthropic" or "none"
-    llm_model: str = "claude-haiku-5-5"
+    # auto = first key that is set: groq (free), gemini (free), anthropic. or name one, or "none"
+    llm_provider: str = "auto"
+    llm_model: str = ""  # empty = that provider's default (app/briefing/llm.py DEFAULT_MODELS)
+    groq_api_key: str = ""
+    gemini_api_key: str = ""
     anthropic_api_key: str = ""
     llm_timeout: float = 3.0  # briefing text, then templates take over
     ask_timeout: float = 8.0  # ask sd answers, then the rules answer takes over
