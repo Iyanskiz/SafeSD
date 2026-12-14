@@ -56,6 +56,7 @@ class BriefingItem(BaseModel):
     severity: Severity
     advice_code: str  # e.g. "AQI_SENSITIVE_LIMIT_OUTDOOR"
     text: str  # final line, from template or llm
+    text_source: Literal["template", "ai"] = "template"  # "ai" only ever on info/low/moderate lines
 
 
 class SourceRef(BaseModel):
@@ -75,4 +76,5 @@ class Briefing(BaseModel):
     language: Literal["en", "es"]
     any_stale: bool
     demo_mode: bool = False  # app shows a "Demo data" tag when true
+    ai_written: bool = False  # some lines were reworded by the llm (high/extreme never are)
     disclaimer: str
