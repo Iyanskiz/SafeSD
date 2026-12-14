@@ -1,0 +1,143 @@
+{
+  "last_update": "2026-12-11T18:09:23Z",
+  "counts": {
+    "Closures": 13,
+    "AdvisoriesCount": 6,
+    "Warnings": 0
+  },
+  "statuses": [
+    {
+      "status": "advisory",
+      "lat": 32.8475,
+      "lon": -117.2782,
+      "site_id": "51",
+      "name": "Children's Pool"
+    },
+    {
+      "status": "advisory",
+      "lat": 32.85045,
+      "lon": -117.2727,
+      "site_id": "105",
+      "name": "La Jolla Cove"
+    },
+    {
+      "status": "advisory",
+      "lat": 32.7732,
+      "lon": -117.21,
+      "site_id": "129",
+      "name": "Tecolote Shores Swim Area"
+    },
+    {
+      "status": "advisory",
+      "lat": 32.69012298,
+      "lon": -117.16440375,
+      "site_id": "13",
+      "name": "Tidelands Park"
+    },
+    {
+      "status": "advisory",
+      "lat": 32.7949,
+      "lon": -117.2213,
+      "site_id": "139",
+      "name": "Campland Swim Area"
+    },
+    {
+      "status": "advisory",
+      "lat": 32.67521446,
+      "lon": -117.16818134,
+      "site_id": "14",
+      "name": "Glorietta Bay"
+    },
+    {
+      "status": "closure",
+      "lat": 32.53595,
+      "lon": -117.1243,
+      "site_id": "110",
+      "name": "Border Fence N Side"
+    },
+    {
+      "status": "closure",
+      "lat": 32.54340957,
+      "lon": -117.12522781,
+      "site_id": "111",
+      "name": "Monument Road"
+    },
+    {
+      "status": "closure",
+      "lat": 32.555139,
+      "lon": -117.129323,
+      "site_id": "112",
+      "name": "Tijuana Estuary mouth"
+    },
+    {
+      "status": "closure",
+      "lat": 32.56286903,
+      "lon": -117.13259046,
+      "site_id": "113",
+      "name": "3/4 mi. N of TJ River"
+    },
+    {
+      "status": "closure",
+      "lat": 32.5665773,
+      "lon": -117.13320503,
+      "site_id": "115",
+      "name": "End of Seacoast Dr"
+    },
+    {
+      "status": "closure",
+      "lat": 32.57266523,
+      "lon": -117.13320101,
+      "site_id": "1",
+      "name": "Cortez Ave"
+    },
+    {
+      "status": "closure",
+      "lat": 32.57875,
+      "lon": -117.133186,
+      "site_id": "4",
+      "name": "Imperial Beach Pier"
+    },
+    {
+      "status": "closure",
+      "lat": 32.58567857,
+      "lon": -117.13304937,
+      "site_id": "116",
+      "name": "Carnation Ave"
+    },
+    {
+      "status": "closure",
+      "lat": 32.626401,
+      "lon": -117.139424,
+      "site_id": "118",
+      "name": "Silver Strand - Guard Shack"
+    },
+    {
+      "status": "closure",
+      "lat": 32.6358,
+      "lon": -117.14317,
+      "site_id": "120",
+      "name": "Silver Strand N End (Ocean)"
+    },
+    {
+      "status": "closure",
+      "lat": 32.674066,
+      "lon": -117.1723,
+      "site_id": "121",
+      "name": "Avenida Lunar"
+    },
+    {
+      "status": "closure",
+      "lat": 32.68184,
+      "lon": -117.18526,
+      "site_id": "7",
+      "name": "Coronado Main Lifeguard Tower"
+    },
+    {
+      "status": "closure",
+      "lat": 32.685586,
+      "lon": -117.194319,
+      "site_id": "10",
+      "name": "Coronado North Beach"
+    }
+  ]
+}

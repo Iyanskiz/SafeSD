@@ -1,0 +1,583 @@
+[
+  {
+    "id": "177",
+    "name": "500 ft N of Loma Alta Outlet",
+    "region": "North",
+    "lat": 33.17781407,
+    "lon": -117.3708564
+  },
+  {
+    "id": "78",
+    "name": "Batiquitos Lagoon Outlet",
+    "region": "North",
+    "lat": 33.0866,
+    "lon": -117.3134332
+  },
+  {
+    "id": "88",
+    "name": "Buena Vista Lagoon Outlet",
+    "region": "North",
+    "lat": 33.1644,
+    "lon": -117.3591
+  },
+  {
+    "id": "174",
+    "name": "Cassidy Street",
+    "region": "North",
+    "lat": 33.17292851,
+    "lon": -117.36605116
+  },
+  {
+    "id": "98",
+    "name": "Cerezo Drive",
+    "region": "North",
+    "lat": 33.1285,
+    "lon": -117.333806
+  },
+  {
+    "id": "203",
+    "name": "Charthouse Parking",
+    "region": "North",
+    "lat": 33.0118911,
+    "lon": -117.2803
+  },
+  {
+    "id": "92",
+    "name": "Church's San Onofre Creek",
+    "region": "North",
+    "lat": 33.3805,
+    "lon": -117.5785
+  },
+  {
+    "id": "72",
+    "name": "Cottonwood Creek Outlet",
+    "region": "North",
+    "lat": 33.0481,
+    "lon": -117.2989
+  },
+  {
+    "id": "96",
+    "name": "Encina Creek outlet",
+    "region": "North",
+    "lat": 33.11572,
+    "lon": -117.3255
+  },
+  {
+    "id": "179",
+    "name": "Forster Street",
+    "region": "North",
+    "lat": 33.18238609,
+    "lon": -117.37457115
+  },
+  {
+    "id": "184",
+    "name": "Harbor Beach",
+    "region": "North",
+    "lat": 33.2044,
+    "lon": -117.3941
+  },
+  {
+    "id": "202",
+    "name": "Las Olas (Georges)",
+    "region": "North",
+    "lat": 33.005833,
+    "lon": -117.278472
+  },
+  {
+    "id": "175",
+    "name": "Loma Alta Creek Outlet",
+    "region": "North",
+    "lat": 33.1765,
+    "lon": -117.3696
+  },
+  {
+    "id": "181",
+    "name": "Oceanside Pier",
+    "region": "North",
+    "lat": 33.1937,
+    "lon": -117.3843
+  },
+  {
+    "id": "97",
+    "name": "Palomar Airport",
+    "region": "North",
+    "lat": 33.119222,
+    "lon": -117.327111
+  },
+  {
+    "id": "68",
+    "name": "Pipes",
+    "region": "North",
+    "lat": 33.0283,
+    "lon": -117.2889
+  },
+  {
+    "id": "94",
+    "name": "Poinsettia Lane",
+    "region": "North",
+    "lat": 33.10061,
+    "lon": -117.3194
+  },
+  {
+    "id": "95",
+    "name": "Ponto Drive",
+    "region": "North",
+    "lat": 33.106306,
+    "lon": -117.321583
+  },
+  {
+    "id": "204",
+    "name": "San Elijo Lagoon Outlet",
+    "region": "North",
+    "lat": 33.0157,
+    "lon": -117.28191247
+  },
+  {
+    "id": "183",
+    "name": "San Luis Rey River Outlet",
+    "region": "North",
+    "lat": 33.20155952,
+    "lon": -117.39220274
+  },
+  {
+    "id": "201",
+    "name": "Seaside State Park",
+    "region": "North",
+    "lat": 33.001319,
+    "lon": -117.278388
+  },
+  {
+    "id": "173",
+    "name": "St. Malo Beach",
+    "region": "North",
+    "lat": 33.165614,
+    "lon": -117.359991
+  },
+  {
+    "id": "205",
+    "name": "Stairs Near Main Entrance",
+    "region": "North",
+    "lat": 33.019055,
+    "lon": -117.2842
+  },
+  {
+    "id": "71",
+    "name": "Swami's",
+    "region": "North",
+    "lat": 33.0344,
+    "lon": -117.2931
+  },
+  {
+    "id": "82",
+    "name": "Tamarack Ave",
+    "region": "North",
+    "lat": 33.1454,
+    "lon": -117.3451
+  },
+  {
+    "id": "93",
+    "name": "Trestles San Mateo Creek",
+    "region": "North",
+    "lat": 33.3855,
+    "lon": -117.5952
+  },
+  {
+    "id": "180",
+    "name": "Tyson Street",
+    "region": "North",
+    "lat": 33.19032586,
+    "lon": -117.38186847
+  },
+  {
+    "id": "206",
+    "name": "1000 ft South of Scripps Pier",
+    "region": "Central",
+    "lat": 32.86353,
+    "lon": -117.25508
+  },
+  {
+    "id": "63",
+    "name": "15th St. Near Outlet",
+    "region": "Central",
+    "lat": 32.96,
+    "lon": -117.26855578
+  },
+  {
+    "id": "207",
+    "name": "250 ft South of Scripps Pier",
+    "region": "Central",
+    "lat": 32.86548,
+    "lon": -117.2546
+  },
+  {
+    "id": "208",
+    "name": "500 ft North of Scripps Pier",
+    "region": "Central",
+    "lat": 32.86768,
+    "lon": -117.25413
+  },
+  {
+    "id": "106",
+    "name": "Ave De La Playa",
+    "region": "Central",
+    "lat": 32.8548,
+    "lon": -117.2598
+  },
+  {
+    "id": "103",
+    "name": "Bonair",
+    "region": "Central",
+    "lat": 32.8299,
+    "lon": -117.2807
+  },
+  {
+    "id": "139",
+    "name": "Campland Swim Area",
+    "region": "Central",
+    "lat": 32.7949,
+    "lon": -117.2213
+  },
+  {
+    "id": "51",
+    "name": "Children's Pool",
+    "region": "Central",
+    "lat": 32.8475,
+    "lon": -117.2782
+  },
+  {
+    "id": "133",
+    "name": "Comfort Station - N of Leisure Lagoon",
+    "region": "Central",
+    "lat": 32.784102,
+    "lon": -117.209331
+  },
+  {
+    "id": "55",
+    "name": "Del Oro",
+    "region": "Central",
+    "lat": 32.859,
+    "lon": -117.256
+  },
+  {
+    "id": "56",
+    "name": "El Paseo Grande",
+    "region": "Central",
+    "lat": 32.863,
+    "lon": -117.2547
+  },
+  {
+    "id": "47",
+    "name": "End of Marine St.",
+    "region": "Central",
+    "lat": 32.83674,
+    "lon": -117.28142
+  },
+  {
+    "id": "199",
+    "name": "Fletcher Cove Outlet",
+    "region": "Central",
+    "lat": 32.991319,
+    "lon": -117.274819
+  },
+  {
+    "id": "37",
+    "name": "Grand Ave.",
+    "region": "Central",
+    "lat": 32.7945,
+    "lon": -117.2562
+  },
+  {
+    "id": "105",
+    "name": "La Jolla Cove",
+    "region": "Central",
+    "lat": 32.85045,
+    "lon": -117.2727
+  },
+  {
+    "id": "109",
+    "name": "Los Pe\u00f1asquitos Lagoon",
+    "region": "Central",
+    "lat": 32.9346617,
+    "lon": -117.26084884
+  },
+  {
+    "id": "172",
+    "name": "Mission Point Park",
+    "region": "Central",
+    "lat": 32.760746,
+    "lon": -117.247827
+  },
+  {
+    "id": "169",
+    "name": "North Cove Vacation Isle",
+    "region": "Central",
+    "lat": 32.77605,
+    "lon": -117.2382
+  },
+  {
+    "id": "43",
+    "name": "Palomar",
+    "region": "Central",
+    "lat": 32.8263,
+    "lon": -117.2795
+  },
+  {
+    "id": "45",
+    "name": "Playa Del Norte",
+    "region": "Central",
+    "lat": 32.8294,
+    "lon": -117.2805
+  },
+  {
+    "id": "48",
+    "name": "Ravina South Nicholson Pt",
+    "region": "Central",
+    "lat": 32.839387,
+    "lon": -117.281998
+  },
+  {
+    "id": "65",
+    "name": "San Dieguito River Outlet",
+    "region": "Central",
+    "lat": 32.9753,
+    "lon": -117.27060545
+  },
+  {
+    "id": "50",
+    "name": "South Casa Beach",
+    "region": "Central",
+    "lat": 32.8467,
+    "lon": -117.278863
+  },
+  {
+    "id": "148",
+    "name": "South Mission Beach Jetty",
+    "region": "Central",
+    "lat": 32.75968,
+    "lon": -117.254057
+  },
+  {
+    "id": "137",
+    "name": "Swim Area - 1st Drain East",
+    "region": "Central",
+    "lat": 32.7969,
+    "lon": -117.2119
+  },
+  {
+    "id": "129",
+    "name": "Tecolote Shores Swim Area",
+    "region": "Central",
+    "lat": 32.7732,
+    "lon": -117.21
+  },
+  {
+    "id": "200",
+    "name": "Tide Beach Park",
+    "region": "Central",
+    "lat": 32.996569,
+    "lon": -117.276194
+  },
+  {
+    "id": "101",
+    "name": "Tourmaline Drain Outlet",
+    "region": "Central",
+    "lat": 32.805,
+    "lon": -117.2628
+  },
+  {
+    "id": "54",
+    "name": "Vallecitos",
+    "region": "Central",
+    "lat": 32.8556,
+    "lon": -117.2581
+  },
+  {
+    "id": "46",
+    "name": "Vista De La Playa",
+    "region": "Central",
+    "lat": 32.8341,
+    "lon": -117.2815
+  },
+  {
+    "id": "113",
+    "name": "3/4 mi. N of TJ River",
+    "region": "South",
+    "lat": 32.56286903,
+    "lon": -117.13259046
+  },
+  {
+    "id": "121",
+    "name": "Avenida Lunar",
+    "region": "South",
+    "lat": 32.674066,
+    "lon": -117.1723
+  },
+  {
+    "id": "195",
+    "name": "Belmont Park",
+    "region": "South",
+    "lat": 32.77131486,
+    "lon": -117.25355879
+  },
+  {
+    "id": "190",
+    "name": "Bermuda Ave",
+    "region": "South",
+    "lat": 32.737,
+    "lon": -117.25533
+  },
+  {
+    "id": "110",
+    "name": "Border Fence N Side",
+    "region": "South",
+    "lat": 32.53595,
+    "lon": -117.1243
+  },
+  {
+    "id": "116",
+    "name": "Carnation Ave",
+    "region": "South",
+    "lat": 32.58567857,
+    "lon": -117.13304937
+  },
+  {
+    "id": "7",
+    "name": "Coronado Main Lifeguard Tower",
+    "region": "South",
+    "lat": 32.68184,
+    "lon": -117.18526
+  },
+  {
+    "id": "10",
+    "name": "Coronado North Beach",
+    "region": "South",
+    "lat": 32.685586,
+    "lon": -117.194319
+  },
+  {
+    "id": "1",
+    "name": "Cortez Ave",
+    "region": "South",
+    "lat": 32.57266523,
+    "lon": -117.13320101
+  },
+  {
+    "id": "115",
+    "name": "End of Seacoast Dr",
+    "region": "South",
+    "lat": 32.5665773,
+    "lon": -117.13320503
+  },
+  {
+    "id": "14",
+    "name": "Glorietta Bay",
+    "region": "South",
+    "lat": 32.67521446,
+    "lon": -117.16818134
+  },
+  {
+    "id": "4",
+    "name": "Imperial Beach Pier",
+    "region": "South",
+    "lat": 32.57875,
+    "lon": -117.133186
+  },
+  {
+    "id": "189",
+    "name": "Ladera Street",
+    "region": "South",
+    "lat": 32.71932563,
+    "lon": -117.25694436
+  },
+  {
+    "id": "111",
+    "name": "Monument Road",
+    "region": "South",
+    "lat": 32.54340957,
+    "lon": -117.12522781
+  },
+  {
+    "id": "193",
+    "name": "Newport Ave",
+    "region": "South",
+    "lat": 32.7491121,
+    "lon": -117.25327142
+  },
+  {
+    "id": "186",
+    "name": "North of Lighthouse",
+    "region": "South",
+    "lat": 32.6653,
+    "lon": -117.2432
+  },
+  {
+    "id": "192",
+    "name": "O.B. Pier @ Narrangaset",
+    "region": "South",
+    "lat": 32.74673611,
+    "lon": -117.25494246
+  },
+  {
+    "id": "187",
+    "name": "Point Loma Treatment Plant",
+    "region": "South",
+    "lat": 32.68047562,
+    "lon": -117.2488
+  },
+  {
+    "id": "99",
+    "name": "San Diego River Outlet - Dog Beach",
+    "region": "South",
+    "lat": 32.7561,
+    "lon": -117.2535762
+  },
+  {
+    "id": "28",
+    "name": "Shelter Island Shoreline Park",
+    "region": "South",
+    "lat": 32.71476765,
+    "lon": -117.22415973
+  },
+  {
+    "id": "15",
+    "name": "Silver Strand - Bayside",
+    "region": "South",
+    "lat": 32.63631,
+    "lon": -117.1411
+  },
+  {
+    "id": "118",
+    "name": "Silver Strand - Guard Shack",
+    "region": "South",
+    "lat": 32.626401,
+    "lon": -117.139424
+  },
+  {
+    "id": "120",
+    "name": "Silver Strand N End (Ocean)",
+    "region": "South",
+    "lat": 32.6358,
+    "lon": -117.14317
+  },
+  {
+    "id": "194",
+    "name": "Stub Jetty South Side",
+    "region": "South",
+    "lat": 32.75391191,
+    "lon": -117.25301431
+  },
+  {
+    "id": "13",
+    "name": "Tidelands Park",
+    "region": "South",
+    "lat": 32.69012298,
+    "lon": -117.16440375
+  },
+  {
+    "id": "112",
+    "name": "Tijuana Estuary mouth",
+    "region": "South",
+    "lat": 32.555139,
+    "lon": -117.129323
+  }
+]
