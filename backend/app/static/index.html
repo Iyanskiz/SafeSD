@@ -41,7 +41,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .skip { position: absolute; left: var(--m); top: -100px; background: var(--ink); color: var(--white); padding: 12px 18px; z-index: 20; border-radius: var(--radius); }
 .skip:focus { top: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-section, footer { position: relative; scroll-margin-top: 72px; }
+/* sections land flush under the bar: each one already has its own top padding */
+section, footer { position: relative; scroll-margin-top: 0; }
 
 /* buttons: one shape, pill, flat */
 .btn {
@@ -73,7 +74,7 @@ section, footer { position: relative; scroll-margin-top: 72px; }
 .lang button[aria-pressed="true"] span { color: var(--white); }
 .bar[data-ink="dark"] .lang button[aria-pressed="true"] span { color: var(--white); }
 .bar:not([data-ink="dark"]) .lang button[aria-pressed="true"] span { color: var(--blue); }
-.bar .btn { min-height: 44px; padding: 0 20px; font-size: var(--step-small); background: currentColor; }
+.bar .btn { min-height: 44px; padding: 0 20px; font-size: var(--step-small); color: inherit; background: currentColor; }
 .bar .btn span { color: var(--blue); }
 .bar[data-ink="dark"] .btn span { color: var(--white); }
 
@@ -224,7 +225,81 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 .links a:hover { text-decoration: underline; }
 .legal { margin-top: auto; padding-top: 96px; display: flex; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; font-size: var(--step-small); }
 .legal p { max-width: 68ch; }
-.mark { font-size: clamp(7rem, 28vw, 30rem); font-weight: 600; letter-spacing: -0.05em; line-height: .8; white-space: nowrap; transform: translateY(24%); margin-top: 12px; color: var(--white); }
+.close { padding-bottom: clamp(14px, 2.4vw, 36px); }
+/* the big word rises into full view as you reach the end (--q goes 0 -> 1 in js, stays 1 without it) */
+.mark { font-size: clamp(7rem, 28vw, 30rem); font-weight: 600; letter-spacing: -0.05em; line-height: .8; white-space: nowrap; margin-top: 12px; color: var(--white); translate: 0 calc((1 - var(--q, 1)) * 34%); }
+
+/* scroll-linked drift. uses the translate property so it never fights the .rise transforms */
+.hero h1 .l1 { display: block; translate: calc(var(--p, 0) * -7vw) 0; }
+.hero h1 .l2 { translate: calc(var(--p, 0) * 9vw) 0; }
+.hero-sign { translate: 0 calc(var(--p, 0) * -90px); rotate: calc(var(--p, 0) * 5deg); }
+.tower { translate: 0 calc(var(--t, 0) * 60px); }
+.level.swap { animation: swap .55s var(--ease); }
+@keyframes swap { from { opacity: 0; translate: 0 .18em; filter: blur(6px); } }
+
+/* lenis smooth scroll (from its own css) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ask sd, anywhere on the page: a pill that opens a sheet with the conversation */
+.ask-today { margin-top: 32px; background: var(--ink); color: var(--white); }
+.ask-today:hover { background: var(--white); color: var(--ink); }
+.fab {
+  position: fixed; right: var(--m); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 11;
+  min-height: 56px; padding: 0 26px; box-shadow: 0 10px 30px -10px rgba(5, 10, 92, .55);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), opacity .3s var(--ease), background-color .18s var(--ease);
+}
+.fab[data-show="false"] { transform: translateY(140%) scale(.8); opacity: 0; pointer-events: none; }
+.scrim { position: fixed; inset: 0; z-index: 12; background: rgba(5, 10, 92, .35); opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); }
+.sheet {
+  position: fixed; z-index: 13; right: var(--m); bottom: max(18px, env(safe-area-inset-bottom));
+  width: min(440px, calc(100vw - var(--m) * 2)); height: min(680px, calc(100svh - 110px));
+  display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: minmax(0, 1fr); background: var(--ink); color: var(--white);
+  border-radius: 32px; overflow: hidden; transform-origin: 100% 100%;
+  transform: translateY(24px) scale(.92); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform .55s cubic-bezier(.34, 1.4, .64, 1), opacity .25s var(--ease), visibility 0s linear .55s;
+}
+body.asking .sheet { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: transform .55s cubic-bezier(.34, 1.4, .64, 1), opacity .25s var(--ease), visibility 0s; }
+body.asking .scrim { opacity: 1; pointer-events: auto; }
+.sheet-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 24px 24px 14px; }
+.sheet-top h2 { font-size: var(--step-lead); letter-spacing: -0.015em; line-height: 1.15; }
+.sheet-top h2 span { color: var(--yellow); }
+.ai-status { font-size: var(--step-small); margin-top: 6px; color: #c9c9c9; max-width: 34ch; }
+.ai-status::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #8a8a8a; margin-right: 8px; vertical-align: 1px; }
+.ai-status[data-on="true"]::before { background: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 212, 0, .2); }
+.x { flex: none; border: 0; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .12); font-size: 1.4rem; line-height: 1; transition: background-color .18s, transform .18s var(--ease); }
+.x:hover { background: rgba(255, 255, 255, .24); }
+.x:active { transform: scale(.92); }
+.thread { list-style: none; margin: 0; padding: 6px 24px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.thread li { max-width: 92%; animation: pop .45s cubic-bezier(.34, 1.4, .64, 1) both; }
+@keyframes pop { from { opacity: 0; translate: 0 12px; scale: .96; } }
+.thread .me { align-self: end; background: var(--yellow); color: var(--ink); border-radius: 22px 22px 6px 22px; padding: 10px 18px; font-weight: 500; transform-origin: 100% 100%; }
+.thread .bot { align-self: start; font-size: var(--step-body); line-height: 1.45; transform-origin: 0 100%; }
+.thread .bot .warn { font-weight: 600; color: var(--yellow); margin-bottom: 8px; }
+.thread .bot small { display: block; font-size: var(--step-small); color: #b5b5b5; margin-top: 8px; }
+.thread .bot small a { color: inherit; }
+.thread .note { align-self: center; font-size: var(--step-small); color: #b5b5b5; }
+.thread .wait span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 5px; animation: dot 1s var(--ease) infinite; }
+.thread .wait span:nth-child(2) { animation-delay: .15s; } .thread .wait span:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 50% { opacity: .25; translate: 0 -4px; } }
+.w { display: inline-block; animation: word .5s var(--ease) both; animation-delay: calc(min(var(--w), 60) * 16ms); }
+@keyframes word { from { opacity: 0; translate: 0 .35em; filter: blur(4px); } }
+.sugs { display: flex; gap: 8px; overflow-x: auto; padding: 0 24px 12px; scrollbar-width: none; }
+.sugs button { flex: none; border: 0; border-radius: var(--radius); min-height: 40px; padding: 0 16px; font-size: var(--step-small); font-weight: 600; background: rgba(255, 255, 255, .12); transition: background-color .18s, transform .18s var(--ease); }
+.sugs button:hover { background: rgba(255, 255, 255, .24); }
+.sugs button:active { transform: scale(.95); }
+.sheet-form { display: flex; gap: 8px; padding: 0 16px 16px; }
+.sheet-form input { flex: 1; min-width: 0; min-height: 52px; padding: 0 20px; border: 0; border-radius: var(--radius); background: rgba(255, 255, 255, .12); color: var(--white); font: inherit; }
+.sheet-form input::placeholder { color: #a9a9a9; }
+.sheet-form input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.sheet-form .btn { background: var(--yellow); color: var(--ink); }
+.sheet-form .btn:hover { background: var(--white); }
+@media (max-width: 860px) {
+  .sheet { right: 0; bottom: 0; width: 100vw; height: min(86svh, 720px); border-radius: 28px 28px 0 0; transform: translateY(100%); transform-origin: 50% 100%; padding-bottom: env(safe-area-inset-bottom); }
+  .fab { right: 50%; translate: 50% 0; }
+}
 
 /* entrances: content is visible without script, js opts in */
 .js .rise { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--d, 0) * 75ms); }
@@ -267,6 +342,8 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
   .js .rise { opacity: 1; transform: none; transition: none; }
   .hero-sign img { animation: none; }
   .today, .bar { transition: none; }
+  .level.swap, .thread li, .w, .thread .wait span { animation: none; }
+  .fab, .sheet, body.asking .sheet, .scrim { transition: none; }
 }
 </style>
 </head>
@@ -316,6 +393,7 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
         <p class="headline" id="headline"></p>
         <ul class="items" id="items"></ul>
         <p class="err" id="err" hidden></p>
+        <button class="btn ask-today" type="button" id="askToday" aria-haspopup="dialog" aria-controls="sheet"><span data-i18n="askToday">Ask about today</span></button>
       </div>
       <div class="side">
         <div>
@@ -347,7 +425,6 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
           <input id="q" name="question" type="text" maxlength="300" autocomplete="off" spellcheck="true" placeholder="Is the water safe at Mission Beach…">
           <button class="btn" type="submit" id="askBtn" data-i18n="askBtn">Ask SafeSD</button>
         </form>
-        <div class="own-answer" id="ownAnswer" aria-live="polite"></div>
       </div>
       <figure class="ask-photo rise" style="--d:2">
         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Lifeguard_Tower_19.jpg/960px-Lifeguard_Tower_19.jpg"
@@ -402,8 +479,29 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
     <p data-i18n="legal">Built by Iyan Shivshankar, Shourya Pallachulla and Alan Thomas for Prometheus AI. Not a replacement for official alerts; in an emergency call 911.</p>
     <p data-i18n="credits">Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).</p>
   </div>
-  <div class="mark" aria-hidden="true" translate="no">SafeSD</div>
+  <div class="mark" id="mark" aria-hidden="true" translate="no">SafeSD</div>
 </footer>
+
+<button class="btn fab" type="button" id="fab" data-show="false" aria-haspopup="dialog" aria-controls="sheet"><span data-i18n="askBtn">Ask SafeSD</span></button>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+  <div class="sheet-top">
+    <div>
+      <h2 id="sheet-h"><span data-i18n="sheetH">Ask about</span> <span id="sheetPlace">Imperial Beach</span></h2>
+      <p class="ai-status" id="aiStatus" data-on="false"></p>
+    </div>
+    <button class="x" type="button" id="sheetClose" data-i18n-label="close" aria-label="Close">×</button>
+  </div>
+  <ol class="thread" id="thread" data-lenis-prevent aria-live="polite"></ol>
+  <div class="sugs" id="sugs" role="group" data-i18n-label="sugsLabel" aria-label="Suggested questions"></div>
+  <form class="sheet-form" id="sheetForm" autocomplete="off">
+    <label class="sr" for="sq" data-i18n="ownLabel">Your own question</label>
+    <input id="sq" type="text" maxlength="300" autocomplete="off" spellcheck="true">
+    <button class="btn" type="submit" id="sheetSend"><span data-i18n="send">Ask</span></button>
+  </form>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" integrity="sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj" crossorigin="anonymous" defer></script>
 
 <script>
 document.documentElement.classList.add("js");
@@ -423,6 +521,9 @@ const T = {
     askH: "Ask before you go", askIntro: "Answers come from the same live data as the briefing, with the source and the time it was checked.",
     ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…",
     thinking: "Checking the data…", askErr: "Couldn't get an answer. Try again in a moment.", aiAnswer: "AI answer",
+    askToday: "Ask about today", sheetH: "Ask about", send: "Ask", close: "Close", sugsLabel: "Suggested questions",
+    sheetPh: "Ask about the water, air, heat or tides…", fromRules: "from the rules", nowAsking: "Now asking about",
+    aiOn: "AI writes the answers, using only today's data.", aiOff: "AI is off right now, so answers come straight from the rules and today's data.",
     cards: [["Swimming", "Is it safe to swim today?"], ["Dogs", "Can I walk my dog on the beach?"], ["Air", "How's the air for a run?"], ["Heat", "Will it be too hot this afternoon?"], ["Tides", "When is high tide today?"]],
     towerCap: "Tower 19, Mission Beach. Photo: RightCowLeftCoast, CC BY-SA 4.0.",
     howH: "How it decides", s1d: "Every 5 minutes", s2d: "Instantly", s3d: "Under 3 seconds", s4d: "7 AM",
@@ -457,6 +558,9 @@ const T = {
     askH: "Pregunta antes de ir", askIntro: "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
     ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…",
     thinking: "Revisando los datos…", askErr: "No se pudo obtener una respuesta. Intenta de nuevo en un momento.", aiAnswer: "respuesta con IA",
+    askToday: "Pregunta sobre hoy", sheetH: "Pregunta sobre", send: "Preguntar", close: "Cerrar", sugsLabel: "Preguntas sugeridas",
+    sheetPh: "Pregunta sobre el agua, el aire, el calor o las mareas…", fromRules: "según las reglas", nowAsking: "Ahora preguntas sobre",
+    aiOn: "La IA escribe las respuestas, solo con los datos de hoy.", aiOff: "La IA está apagada, así que las respuestas salen directo de las reglas y los datos de hoy.",
     cards: [["Nadar", "¿Es seguro nadar hoy?"], ["Perros", "¿Puedo pasear a mi perro en la playa?"], ["Aire", "¿Cómo está el aire para correr?"], ["Calor", "¿Hará demasiado calor en la tarde?"], ["Mareas", "¿A qué hora es la marea alta hoy?"]],
     towerCap: "Torre 19, Mission Beach. Foto: RightCowLeftCoast, CC BY-SA 4.0.",
     howH: "Cómo decide", s1d: "Cada 5 minutos", s2d: "Al instante", s3d: "Menos de 3 segundos", s4d: "7 AM",
@@ -516,9 +620,10 @@ const pressed = (group, attr, val) => group.querySelectorAll("button").forEach(b
 function applyLang() {
   document.documentElement.lang = state.lang;
   document.querySelectorAll("[data-i18n]").forEach(el => { const v = t()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+  document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", t()[el.dataset.i18nLabel]));
   pressed(document.querySelector(".lang"), "lang", state.lang);
-  $("q").placeholder = t().ph;
-  renderActs(); renderCards(); renderRows();
+  $("q").placeholder = t().ph; $("sq").placeholder = t().sheetPh;
+  renderActs(); renderCards(); renderRows(); renderSugs(); renderAiStatus();
 }
 function renderPlaces() {
   $("places").innerHTML = state.places.map(p => `<button type="button" data-place="${esc(p.id)}" aria-pressed="${p.id === state.place}"><span>${esc(p.label)}</span></button>`).join("");
@@ -537,7 +642,7 @@ async function load() {
   const my = ++seq, today = $("today");
   syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
   const p = state.places.find(x => x.id === state.place);
-  if (p) $("placeName").textContent = p.label;
+  if (p) { $("placeName").textContent = p.label; $("sheetPlace").textContent = p.label; }
   const q = new URLSearchParams({ place_id: state.place, lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
@@ -546,7 +651,7 @@ async function load() {
     const b = await r.json();
     if (my !== seq) return;
     state.level = b.overall; today.dataset.level = b.overall; tintBar(); setTimeout(tintBar, 560);
-    $("level").textContent = t().levels[b.overall] || b.overall;
+    setLevel(t().levels[b.overall] || b.overall);
     $("headline").textContent = b.headline;
     $("items").innerHTML = b.items.map(i => `<li>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
@@ -587,21 +692,90 @@ async function ask(question) {
   return pr;
 }
 function answerHtml(a) {
-  return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p>${esc(a.answer)}</p>
-    <small>${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`).join(" · ")}${a.answered_by === "ai" ? ` · ${esc(t().aiAnswer)}` : ""}</small>`;
+  const by = a.answered_by === "ai" ? t().aiAnswer : a.answered_by === "rules" ? t().fromRules : "";
+  const foot = [...a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`), ...(by ? [esc(by)] : [])];
+  return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p>${words(a.answer)}</p>${foot.length ? `<small>${foot.join(" · ")}</small>` : ""}`;
 }
 async function fillAnswer(box, question) {
   box.textContent = t().thinking;
   try { const a = await ask(question); if (box.isConnected) box.innerHTML = answerHtml(a); }
   catch (e) { if (box.isConnected) box.textContent = t().askErr; }
 }
-$("askForm").onsubmit = async e => {
-  e.preventDefault();
-  const question = $("q").value.trim(); if (question.length < 2) { $("q").focus(); return; }
-  const btn = $("askBtn"); btn.disabled = true;
-  await fillAnswer($("ownAnswer"), question);
-  btn.disabled = false;
-};
+// the status word swaps with a small blur-in so a change of level is noticed
+function setLevel(text) {
+  const el = $("level");
+  if (el.textContent === text) return;
+  el.textContent = text; el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
+}
+
+// the sheet: one conversation about the place you're looking at, open from anywhere
+let lastFocus = null, threadPlace = null;
+const placeLabel = () => (state.places.find(x => x.id === state.place) || {}).label || state.place;
+function openSheet() {
+  if (document.body.classList.contains("asking")) { $("sq").focus(); return; }
+  lastFocus = document.activeElement;
+  document.body.classList.add("asking"); $("fab").dataset.show = "false";
+  if (lenis) lenis.stop();
+  setTimeout(() => $("sq").focus({ preventScroll: true }), 80);
+}
+function closeSheet() {
+  if (!document.body.classList.contains("asking")) return;
+  document.body.classList.remove("asking");
+  if (lenis) lenis.start();
+  onScroll();
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+}
+function renderSugs() {
+  $("sugs").innerHTML = t().cards.map(([, q]) => `<button type="button">${esc(q)}</button>`).join("");
+  $("sugs").querySelectorAll("button").forEach(b => b.onclick = () => send(b.textContent));
+}
+function renderAiStatus() {
+  const on = !!(health && health.llm && health.llm.enabled);
+  $("aiStatus").dataset.on = String(on);
+  $("aiStatus").textContent = on ? t().aiOn : t().aiOff;
+}
+const words = text => esc(text).split(/(\s+)/).map((w, i) => /^\s+$/.test(w) ? w : `<span class="w" style="--w:${i >> 1}">${w}</span>`).join("");
+function scrollThread() { const th = $("thread"); th.scrollTo({ top: th.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+async function send(question) {
+  question = question.trim();
+  if (question.length < 2) { $("sq").focus(); return; }
+  openSheet();
+  const th = $("thread");
+  if (threadPlace && threadPlace !== state.place) th.insertAdjacentHTML("beforeend", `<li class="note">${esc(t().nowAsking)} ${esc(placeLabel())}</li>`);
+  threadPlace = state.place;
+  th.insertAdjacentHTML("beforeend", `<li class="me">${esc(question)}</li>`);
+  const li = document.createElement("li");
+  li.className = "bot wait"; li.setAttribute("aria-label", t().thinking); li.innerHTML = "<span></span><span></span><span></span>";
+  th.appendChild(li); scrollThread();
+  $("sheetSend").disabled = true;
+  try {
+    const a = await ask(question);
+    li.className = "bot"; li.removeAttribute("aria-label");
+    li.innerHTML = answerHtml(a);
+  } catch (e) {
+    li.className = "bot"; li.removeAttribute("aria-label");
+    li.textContent = e.message && !/^HTTP/.test(e.message) ? e.message : t().askErr;
+  }
+  $("sheetSend").disabled = false;
+  scrollThread();
+}
+$("sheetForm").onsubmit = e => { e.preventDefault(); const v = $("sq").value; $("sq").value = ""; send(v); };
+$("askForm").onsubmit = e => { e.preventDefault(); const v = $("q").value; if (v.trim().length < 2) { $("q").focus(); return; } $("q").value = ""; send(v); };
+$("fab").onclick = openSheet;
+$("askToday").onclick = openSheet;
+$("sheetClose").onclick = closeSheet;
+$("scrim").onclick = closeSheet;
+addEventListener("keydown", e => {
+  if (!document.body.classList.contains("asking")) return;
+  if (e.key === "Escape") { closeSheet(); return; }
+  if (e.key === "Tab") {  // keep tab inside the sheet while it's open
+    const f = [...$("sheet").querySelectorAll("button:not([disabled]), input, a[href]")].filter(x => x.offsetParent);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
 
 // source table with the real last-checked times from /health
 let health = null, lastSources = [];
@@ -615,7 +789,7 @@ function renderRows() {
   $("srcRows").innerHTML = t().rows.map(([k, name, what, often]) => `<tr><td>${esc(name)}</td><td class="what">${esc(what)}</td><td class="often">${esc(often)}</td><td>${esc(ago(src[k] && src[k].last_success))}</td></tr>`).join("");
 }
 async function loadHealth() {
-  try { health = await (await fetch("/health")).json(); renderRows(); } catch (e) { /* table keeps "on next request" */ }
+  try { health = await (await fetch("/health")).json(); renderRows(); renderAiStatus(); } catch (e) { /* table keeps "on next request" */ }
 }
 
 // header takes the ink of the chapter under it
@@ -630,8 +804,34 @@ function tintBar() {
   // the bar sits on the chapter's own colour, so nothing reads through it
   bar.style.backgroundColor = scrollY < 8 ? "transparent" : getComputedStyle(el).backgroundColor;
 }
+// motion that follows the scroll: hero lines drift apart, the photos float, the big word rises at the end
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const hero = document.querySelector(".hero"), heroLines = hero.querySelectorAll("h1 > span"), sign = hero.querySelector(".hero-sign");
+const tower = document.querySelector(".tower"), mark = $("mark");
+function onScroll() {
+  tintBar();
+  const vh = innerHeight, y = scrollY, left = document.documentElement.scrollHeight - (y + vh);
+  // the pill shows once you're past the hero and steps aside at the very end so the big word stays clear
+  $("fab").dataset.show = String(!document.body.classList.contains("asking") && y > hero.offsetHeight * .6 && left > vh * .2);
+  if (still.matches) return;
+  const p = clamp01(y / hero.offsetHeight);
+  heroLines.forEach(el => el.style.setProperty("--p", p.toFixed(4)));
+  sign.style.setProperty("--p", p.toFixed(4));
+  const tr = $("today").getBoundingClientRect();
+  if (tr.bottom > 0 && tr.top < vh) tower.style.setProperty("--t", (tr.top / vh).toFixed(4));
+  mark.style.setProperty("--q", clamp01(1 - left / (vh * .55)).toFixed(4));
+}
 let ticking = false;
-addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { tintBar(); ticking = false; }); } }, { passive: true });
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+addEventListener("resize", onScroll, { passive: true });
+
+// lenis gives the wheel and trackpad a little glide. touch keeps the phone's own scrolling
+let lenis = null;
+addEventListener("DOMContentLoaded", () => {
+  if (!window.Lenis || still.matches || !matchMedia("(pointer: fine)").matches) return;
+  lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: true, stopInertiaOnNavigate: true });
+});
 
 // entrances, once per element
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px", threshold: 0 }) : null;
@@ -642,7 +842,7 @@ $("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode
 
 (async function init() {
   pressed($("mode"), "mode", state.mode);
-  applyLang(); tintBar();
+  applyLang(); onScroll();
   try {
     state.places = await (await fetch("/places/presets")).json();
     if (!state.places.some(p => p.id === state.place)) state.place = state.places[0].id;
