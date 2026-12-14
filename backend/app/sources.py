@@ -12,7 +12,7 @@ from typing import Any, Awaitable, Callable
 
 import httpx
 
-from app.config import get_settings
+from app.config import get_settings, is_demo
 from app.db import get_cache
 
 log = logging.getLogger("safesd.sources")
@@ -23,7 +23,9 @@ FETCH_BUDGET = 10  # seconds for one whole fetch, so a slow agency site can't st
 HEALTH: dict[str, dict] = {}
 _last_fail: dict[str, datetime] = {}
 _locks: dict[str, asyncio.Lock] = {}
+_locks_loop: asyncio.AbstractEventLoop | None = None
 _client: httpx.AsyncClient | None = None
+_client_loop: asyncio.AbstractEventLoop | None = None
 
 
 class SourceUnavailable(Exception):
@@ -44,9 +46,12 @@ def utcnow() -> datetime:
 
 
 def client() -> httpx.AsyncClient:
-    global _client
-    if _client is None or _client.is_closed:
+    global _client, _client_loop
+    loop = asyncio.get_running_loop()
+    # serverless can hand us a new event loop per request, and a client from an old loop breaks
+    if _client is None or _client.is_closed or _client_loop is not loop:
         s = get_settings()
+        _client_loop = loop
         _client = httpx.AsyncClient(headers={"User-Agent": s.user_agent}, timeout=s.http_timeout, follow_redirects=True)
     return _client
 
@@ -104,7 +109,7 @@ def demo_now() -> datetime:
 
 def current_now() -> datetime:
     """the time the rules should treat as now. demo mode is pinned to the scenario's day"""
-    return demo_now() if get_settings().demo_mode else utcnow()
+    return demo_now() if is_demo() else utcnow()
 
 
 def _mark(source: str, ok: bool, err: str | None = None) -> None:
@@ -118,13 +123,17 @@ def _mark(source: str, ok: bool, err: str | None = None) -> None:
 
 async def cached(source: str, key: str, fetch: Callable[[], Awaitable[Any]], *, refresh: timedelta,
                  max_age: timedelta, fixture: str | None = None) -> SourceResult:
-    if get_settings().demo_mode:
+    if is_demo():
         data = load_fixture(fixture, demo=True)
         if data is None:
             raise SourceUnavailable(f"{source}: no demo fixture {fixture}")
         return SourceResult(data, demo_now(), False, "demo")
 
     cache = get_cache()
+    global _locks_loop
+    if _locks_loop is not asyncio.get_running_loop():  # locks from an old loop can't be reused
+        _locks.clear()
+        _locks_loop = asyncio.get_running_loop()
     lock = _locks.setdefault(key, asyncio.Lock())
     async with lock:
         now = utcnow()

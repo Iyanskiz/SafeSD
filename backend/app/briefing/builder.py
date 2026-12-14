@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.briefing import templates
-from app.config import get_settings
+from app.config import get_settings, is_demo
 from app.models import Briefing, BriefingItem, Hazard, Place, Profile, SourceRef
 from app.rules import engine
 from app.rules.thresholds import MAX_ITEMS
@@ -56,6 +56,6 @@ def build_briefing(place: Place, profile: Profile, hazards: list[Hazard], source
     return Briefing(
         place_label=place.label, overall=overall, headline=templates.headline(overall, place, tops[:2], lang),
         items=items, sources=merged, generated_at=utcnow(), language=lang,
-        any_stale=any(x.is_stale for x in merged), demo_mode=s.demo_mode,
+        any_stale=any(x.is_stale for x in merged), demo_mode=is_demo(),
         disclaimer=templates.DISCLAIMER[lang].format(app=s.app_name),
     )

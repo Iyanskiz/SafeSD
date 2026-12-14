@@ -12,11 +12,15 @@ cp .env.example .env
 .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Then open http://localhost:8000/docs.
+Then open http://localhost:8000 for a quick web preview of the briefing, or http://localhost:8000/docs for the api.
 
 For the phone on the same wifi: `--host 0.0.0.0` and use your laptop's IP in the app.
 
-**Demo mode:** set `DEMO_MODE=true` in `.env`. Serves saved fixtures only, no internet needed. Imperial Beach shows the "bad day" (heat advisory + beach closed + AQI 132), Rancho Bernardo is green. Every briefing has `demo_mode: true` so the app can show a "Demo data" tag.
+**Demo mode:** set `DEMO_MODE=true` in `.env`. Serves saved fixtures only, no internet needed. Imperial Beach shows the "bad day" (heat advisory + beach closed + AQI 132), Rancho Bernardo is green. Every briefing has `demo_mode: true` so the app can show a "Demo data" tag. You can also add `&demo=true` to `/briefing` or `/hazards` to get the demo scenario for just that request.
+
+## vercel
+
+Import the repo on vercel.com and set the root directory to `backend`. `vercel.json` sends everything to `api/index.py`. On vercel the cache goes in /tmp and the scheduler is off (nothing runs between requests), so the first load after a while is a bit slower.
 
 ## endpoints
 
@@ -26,6 +30,7 @@ For the phone on the same wifi: `--host 0.0.0.0` and use your laptop's IP in the
 | `GET /briefing?lat=32.71&lon=-117.16&label=Home&lang=es&activities=surf,dog` | briefing for any spot in SD county. lat/lon get rounded to 2 decimals |
 | `GET /hazards?...` | same params, every hazard unfiltered (detail screen, Ask SD) |
 | `GET /places/presets` | the 5 demo places |
+| `GET /` | web preview page |
 | `GET /health` | last success / last error for each source |
 
 activities: `beach, surf, dog, exercise, kids, sensitive`. The schema is in `app/models.py`, a sample response is `tests/fixtures/briefing_example.json`.

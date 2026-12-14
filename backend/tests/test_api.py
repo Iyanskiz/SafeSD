@@ -99,3 +99,37 @@ def test_cached_falls_back_to_last_good(monkeypatch):
 def test_errors_never_leak_keys():
     e = RuntimeError("GET https://x/?API_KEY=secret123&format=json failed")
     assert "secret123" not in sources.describe(e)
+
+
+def test_demo_per_request(client):
+    # server is live but ?demo=true serves the saved scenario, and the next request is back to normal
+    from app.config import is_demo
+    b = client.get("/briefing", params={"place_id": "imperial_beach", "demo": "true"}).json()
+    assert b["demo_mode"] is True and b["overall"] == "red"
+    assert any(i["advice_code"] == "HEAT_ALERT_STAY_COOL" for i in b["items"])
+    h = client.get("/hazards", params={"place_id": "ramona", "demo": "true"}).json()
+    assert h["hazards"]
+    assert is_demo() is False
+
+
+def test_preview_page(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"] and "/briefing?" in r.text
+
+
+def test_vercel_defaults(monkeypatch):
+    from app.config import Settings
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("DATABASE_URL")
+    monkeypatch.delenv("SCHEDULER_ENABLED")
+    s = Settings()
+    assert s.database_url == "sqlite:////tmp/safesd.db" and s.scheduler_enabled is False
+
+
+def test_client_rebuilt_on_new_loop():
+    # vercel can run each request on a fresh loop
+    async def get():
+        return sources.client()
+    a = asyncio.run(get())
+    b = asyncio.run(get())
+    assert a is not b
