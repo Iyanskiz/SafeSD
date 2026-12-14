@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 
 from app.adapters.common import FRESH, make_id, source_ref, trim
@@ -100,13 +101,26 @@ def hourly_to_hazards(data: dict, place: Place, res: SourceResult, now: datetime
     peak = max(periods, key=lambda p: p["temperature"])
     temp = peak["temperature"] if peak.get("temperatureUnit", "F") == "F" else round(peak["temperature"] * 9 / 5 + 32)
     start = datetime.fromisoformat(peak["startTime"])
+    # the whole day hour by hour, so insights can find the coolest or calmest hour
+    hours = [{"t": p["startTime"], "temp": _f(p), "wind": wind_mph(p.get("windSpeed")), "day": bool(p.get("isDaytime")),
+              "short": p.get("shortForecast", "")} for p in periods]
     return [Hazard(
         id=make_id("nws-forecast", f"{place.lat},{place.lon},{today}"), type="heat", kind="forecast_temp",
         severity=engine.temp_severity(temp), title=f"Forecast high of {temp}°F today",
         summary=f"NWS hourly forecast: high of {temp}°F around {time_text(start)}. {peak.get('shortForecast', '')}".strip(),
         area=place.label, starts_at=start, value=temp, unit="F", source="NWS", source_url=forecast_page(place),
-        fetched_at=res.fetched_at, is_stale=res.is_stale,
+        fetched_at=res.fetched_at, is_stale=res.is_stale, details={"hours": hours},
     )]
+
+
+def _f(p: dict) -> int:
+    return p["temperature"] if p.get("temperatureUnit", "F") == "F" else round(p["temperature"] * 9 / 5 + 32)
+
+
+def wind_mph(s: str | None) -> int | None:
+    """'10 mph' or '5 to 10 mph' -> the top number"""
+    nums = [int(x) for x in re.findall(r"\d+", s or "")]
+    return max(nums) if nums else None
 
 
 async def alert_hazards(place: Place, now: datetime) -> tuple[list[Hazard], SourceRef]:
