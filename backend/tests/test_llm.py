@@ -266,7 +266,7 @@ def _settings(monkeypatch, **env):
 def test_auto_prefers_free_groq(monkeypatch):
     _settings(monkeypatch, GROQ_API_KEY="g", ANTHROPIC_API_KEY="a")
     p = llm.get_provider()
-    assert isinstance(p, llm.OpenAICompatProvider) and p.name == "groq" and p.model == "llama-3.3-70b-versatile"
+    assert isinstance(p, llm.OpenAICompatProvider) and p.name == "groq" and p.model == "openai/gpt-oss-120b"
     assert p.base_url == "https://api.groq.com/openai/v1"
 
 
@@ -298,11 +298,12 @@ def test_openai_compat_request_and_parsing(monkeypatch):
 
     real = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
-    p = llm.OpenAICompatProvider("groq", "gk", "llama-3.3-70b-versatile", "https://api.groq.com/openai/v1/")
+    p = llm.OpenAICompatProvider("groq", "gk", "openai/gpt-oss-120b", "https://api.groq.com/openai/v1/")
     out = asyncio.run(p.json("sys", "user", {"type": "object"}, max_tokens=50, timeout=2))
     assert out == {"answer": "ok"}
     assert seen["url"] == "https://api.groq.com/openai/v1/chat/completions" and seen["auth"] == "Bearer gk"
-    assert seen["body"]["response_format"] == {"type": "json_object"} and seen["body"]["model"] == "llama-3.3-70b-versatile"
+    assert seen["body"]["response_format"] == {"type": "json_object"} and seen["body"]["model"] == "openai/gpt-oss-120b"
+    assert seen["body"]["reasoning_effort"] == "low" and seen["body"]["include_reasoning"] is False
     assert "JSON schema" in seen["body"]["messages"][0]["content"]
 
 
