@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     scheduler_enabled: bool = Field(default_factory=lambda: not on_vercel())
     http_timeout: float = 5.0
+    # llm layer. no key = templates only, which is fine for the demo and costs nothing
+    llm_provider: str = "anthropic"  # "anthropic" or "none"
+    llm_model: str = "claude-haiku-5-5"
+    anthropic_api_key: str = ""
+    llm_timeout: float = 3.0  # briefing text, then templates take over
+    ask_timeout: float = 8.0  # ask sd answers, then the rules answer takes over
+    ask_per_hour: int = 20  # per device / ip
     fixtures_dir: Path = BACKEND_DIR / "tests" / "fixtures"
 
     @property

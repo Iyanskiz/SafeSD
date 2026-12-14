@@ -8,21 +8,24 @@
       "type": "heat",
       "severity": "high",
       "advice_code": "HEAT_ALERT_STAY_COOL",
-      "text": "Heat Advisory until 8 PM. Stay out of the midday sun, drink water, and check on older neighbors."
+      "text": "Heat Advisory until 8 PM. Stay out of the midday sun, drink water, and check on older neighbors.",
+      "text_source": "template"
     },
     {
       "hazard_id": "county-6505517f182c",
       "type": "water_quality",
       "severity": "high",
       "advice_code": "BEACH_CLOSED_NO_SWIM",
-      "text": "Beach closed at Imperial Beach Pier, Carnation Ave and 4 more because of polluted water. Stay out of the water, including surfing and dogs."
+      "text": "Beach closed at Imperial Beach Pier, Carnation Ave and 4 more because of polluted water. Stay out of the water, including surfing and dogs.",
+      "text_source": "template"
     },
     {
       "hazard_id": "aqi-540a73155ed5",
       "type": "air_quality",
       "severity": "moderate",
       "advice_code": "AQI_SENSITIVE_LIMIT_OUTDOOR",
-      "text": "Air quality is unhealthy for sensitive groups (AQI 132). If you have asthma or heart or lung problems, take it easier outside."
+      "text": "Air quality is unhealthy for sensitive groups (AQI 132). If you have asthma or heart or lung problems, take it easier outside.",
+      "text_source": "template"
     }
   ],
   "sources": [
@@ -55,5 +58,6 @@
   "language": "en",
   "any_stale": false,
   "demo_mode": true,
-  "disclaimer": "SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911."
+  "disclaimer": "SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911.",
+  "ai_written": false
 }

@@ -42,3 +42,8 @@ def span_text(starts: datetime | None, ends: datetime | None, now: datetime, lan
     if ends:
         out += f" hasta {when_text(ends, now, lang)}" if lang == "es" else f" until {when_text(ends, now, lang)}"
     return out
+
+
+def when_updated(dt: datetime, lang: str = "en") -> str:
+    """'updated Dec 11, 11 AM' style stamp for source lines"""
+    return f"{date_text(dt, lang)}, {time_text(dt, lang)}"

@@ -30,7 +30,8 @@ Import the repo on vercel.com and set the root directory to `backend`. vercel pi
 |---|---|
 | `GET /briefing?place_id=imperial_beach` | briefing for a demo place |
 | `GET /briefing?lat=32.71&lon=-117.16&label=Home&lang=es&activities=surf,dog` | briefing for any spot in SD county. lat/lon get rounded to 2 decimals |
-| `GET /hazards?...` | same params, every hazard unfiltered (detail screen, Ask SD) |
+| `GET /hazards?...` | same params, every hazard unfiltered (detail screen) |
+| `POST /ask` | `{"question": "...", "place_id": "imperial_beach", "lang": "en"}` (or `lat`/`lon`, plus optional `demo: true`). returns `answer`, `alerts` (red level lines to show above it), `sources`, `answered_by` |
 | `GET /places/presets` | the 5 demo places |
 | `GET /` | web preview page |
 | `GET /health` | last success / last error for each source |
@@ -42,8 +43,24 @@ activities: `beach, surf, dog, exercise, kids, sensitive`. The schema is in `app
 * `app/adapters/` one file per source. raw data -> `Hazard` records
 * `app/sources.py` fetching with cache + fallbacks. order: fresh cache, live fetch, last good cache (marked stale), saved fixture (marked stale). a source being down never breaks the briefing
 * `app/rules/` severity and which advice shows. all numbers are in `thresholds.py`. no llm in here
-* `app/briefing/` builds the briefing. text comes from `templates.py` (english + spanish). the llm layer goes on top of this later, but only for low/moderate lines
+* `app/briefing/` builds the briefing. text comes from `templates.py` (english + spanish)
+* `app/briefing/llm.py` optional llm pass (see below). `app/briefing/ask.py` is Ask SD
 * `app/scheduler.py` keeps the cache warm for the demo places
+
+## AI layer
+
+Off by default. Set `ANTHROPIC_API_KEY` in `.env` to turn it on (`LLM_MODEL` defaults to `claude-haiku-5-5`, the cheapest one). Without a key nothing breaks, it all runs on templates.
+
+* **Briefing text.** Only info/low/moderate lines go to the llm, to be reworded. High and extreme lines, and the headline on red days, always stay on the reviewed templates and are never even sent. The llm gets the place label and the template lines, no coordinates and no profile. Lines it rewrote come back with `text_source: "ai"` and the briefing has `ai_written: true`, so the app can label them. `?ai=false` skips it.
+* **Checked in code.** Every llm line is thrown out (template kept) if it has an unknown id, is too long, has a link or html, or has any number that wasn't in the line we sent. So it can reword "AQI 132" but can't turn it into "AQI 150".
+* **Fallbacks.** 3 sec timeout for briefings, 8 for Ask SD. Any error, timeout or bad json -> templates. `/health` shows `llm.last_error`.
+* **Cache.** Results are cached in sqlite keyed on the exact input, so the same briefing never costs twice.
+* **Ask SD** (`POST /ask`):
+  1. Emergency words ("evacuate", "drowning", "fire near me", "911", Spanish too) get a fixed "call 911 and follow AlertSanDiego" answer. No llm.
+  2. With a key: the llm answers from the place's current hazards only, and has to name sources. Same number check as above. Sources it names that we didn't give it are dropped.
+  3. No key, or the llm fails: a rules answer. Keywords in English and Spanish pick topics (swim -> beach water, dog -> heat + air + water, ...), and it answers with the matching template lines plus the source and time. Out of scope questions get "I don't have data on that".
+  4. Red level alerts for the place always come back in `alerts`, so the app shows them above whatever the answer says.
+  5. 20 questions per hour per IP (`ASK_PER_HOUR`), then 429.
 
 ## tests
 
