@@ -125,7 +125,8 @@ class OpenAICompatProvider:
 OPENAI_COMPAT = {
     # groq shut llama 3.3 70b down aug 2026, gpt-oss-120b is their pick now
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
-    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+    # 2.5 flash is closed to new keys, full flash thinks for 25s+. lite answers in under a second
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite"),
 }
 DEFAULT_MODELS = {"anthropic": "claude-haiku-5-5", **{k: v[1] for k, v in OPENAI_COMPAT.items()}}
 
