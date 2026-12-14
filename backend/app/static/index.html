@@ -89,7 +89,7 @@ section, footer { position: relative; scroll-margin-top: 72px; }
   position: absolute; right: clamp(-40px, -2vw, 0px); top: calc(15svh + 44px + var(--step-display) * 1.7); width: clamp(220px, 27vw, 420px);
   transform: rotate(4deg); z-index: 1;
 }
-.hero-sign img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 38% 50%; clip-path: polygon(0 4%, 100% 0, 96% 100%, 3% 96%); animation: drift 14s var(--ease) infinite alternate; }
+.hero-sign img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 100% 55%; clip-path: polygon(0 4%, 100% 0, 96% 100%, 3% 96%); animation: drift 14s var(--ease) infinite alternate; }
 .hero-sign figcaption { font-size: var(--step-small); margin-top: 10px; max-width: 30ch; }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.06) translateY(-1.5%); } }
 .hero-foot { grid-row: 3; display: flex; flex-direction: column; align-items: start; gap: 24px; position: relative; z-index: 2; }
@@ -142,6 +142,7 @@ section, footer { position: relative; scroll-margin-top: 72px; }
 .tower { position: absolute; right: calc(var(--m) * -1); top: 96px; width: clamp(150px, 17vw, 260px); transform: rotate(-5deg); pointer-events: none; }
 .tower img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 55% 50%; clip-path: circle(48% at 50% 50%); }
 .busy { opacity: .55; transition: opacity .2s; }
+[hidden] { display: none !important; }
 .demo-tag { display: inline-block; font-size: var(--step-small); font-weight: 600; background: var(--ink); color: var(--white); border-radius: var(--radius); padding: 4px 12px; margin-top: 14px; }
 .err { font-size: var(--step-lead); max-width: 34ch; margin-top: 28px; }
 
@@ -222,7 +223,7 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 .links a { text-decoration: none; }
 .links a:hover { text-decoration: underline; }
 .legal { margin-top: auto; padding-top: 96px; display: flex; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; font-size: var(--step-small); }
-.legal p { max-width: 90ch; }
+.legal p { max-width: 68ch; }
 .mark { font-size: clamp(7rem, 28vw, 30rem); font-weight: 600; letter-spacing: -0.05em; line-height: .8; white-space: nowrap; transform: translateY(24%); margin-top: 12px; color: var(--white); }
 
 /* entrances: content is visible without script, js opts in */
@@ -300,8 +301,8 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 
   <section class="today" id="today" data-level="green" data-ink="auto" aria-labelledby="today-h" aria-busy="true">
     <figure class="tower" aria-hidden="true">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Imperial_Beach_lifeguard_stand_%28Unsplash%29.jpg/800px-Imperial_Beach_lifeguard_stand_%28Unsplash%29.jpg"
-           width="800" height="533" loading="lazy" alt="">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Imperial_Beach_lifeguard_stand_%28Unsplash%29.jpg/960px-Imperial_Beach_lifeguard_stand_%28Unsplash%29.jpg"
+           width="960" height="640" loading="lazy" alt="">
     </figure>
     <div class="today-head">
       <div>
@@ -349,8 +350,8 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
         <div class="own-answer" id="ownAnswer" aria-live="polite"></div>
       </div>
       <figure class="ask-photo rise" style="--d:2">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Lifeguard_Tower_19.jpg/800px-Lifeguard_Tower_19.jpg"
-             width="800" height="600" loading="lazy" alt="San Diego lifeguard tower 19 on the sand at Mission Beach.">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Lifeguard_Tower_19.jpg/960px-Lifeguard_Tower_19.jpg"
+             width="960" height="720" loading="lazy" alt="San Diego lifeguard tower 19 on the sand at Mission Beach.">
         <figcaption data-i18n="towerCap">Tower 19, Mission Beach. Photo: RightCowLeftCoast, CC BY-SA 4.0.</figcaption>
       </figure>
     </div>
@@ -550,6 +551,7 @@ async function load() {
     $("items").innerHTML = b.items.map(i => `<li>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
     $("disc").textContent = b.disclaimer;
+    lastSources = b.sources;
     $("demoTag").hidden = !b.demo_mode;
     $("err").hidden = true;
   } catch (e) {
@@ -602,9 +604,14 @@ $("askForm").onsubmit = async e => {
 };
 
 // source table with the real last-checked times from /health
-let health = null;
+let health = null, lastSources = [];
+const BY_NAME = { nws_alerts: "NWS", nws_forecast: "NWS", open_meteo_aq: "Open-Meteo", noaa_tides: "NOAA CO-OPS", county_beach: "SD County DEH" };
 function renderRows() {
-  const src = (health && health.sources) || {};
+  const src = Object.assign({}, (health && health.sources) || {});
+  for (const k in BY_NAME) {
+    const s = lastSources.find(x => x.name === BY_NAME[k]);
+    if (s && !(src[k] && src[k].last_success)) src[k] = { last_success: s.fetched_at };
+  }
   $("srcRows").innerHTML = t().rows.map(([k, name, what, often]) => `<tr><td>${esc(name)}</td><td class="what">${esc(what)}</td><td class="often">${esc(often)}</td><td>${esc(ago(src[k] && src[k].last_success))}</td></tr>`).join("");
 }
 async function loadHealth() {
@@ -615,7 +622,7 @@ async function loadHealth() {
 const bar = $("bar");
 function tintBar() {
   const y = bar.getBoundingClientRect().height / 2;
-  const el = [...document.querySelectorAll("[data-ink]")].find(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+  const el = [...document.querySelectorAll("main [data-ink], footer[data-ink]")].find(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
   if (!el) return;
   let ink = el.dataset.ink;
   if (ink === "auto") ink = "dark";
