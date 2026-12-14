@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import ask, briefing, hazards, health, places
+from app.routers import ask, briefing, hazards, health, insights, places
 from app.sources import close_client
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -31,7 +31,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="SafeSD", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
-for r in (ask.router, briefing.router, hazards.router, places.router, health.router):
+for r in (ask.router, briefing.router, hazards.router, insights.router, places.router, health.router):
     app.include_router(r)
 
 PREVIEW = Path(__file__).parent / "static" / "index.html"
