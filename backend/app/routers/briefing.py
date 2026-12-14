@@ -3,6 +3,7 @@ from typing import Literal, get_args
 from fastapi import APIRouter, Query
 
 from app.briefing.builder import build_briefing
+from app.config import demo_request
 from app.models import Activity, Briefing, Profile
 from app.places import resolve_place
 from app.service import collect
@@ -19,7 +20,9 @@ def parse_activities(raw: str) -> list[str]:
 @router.get("/briefing", response_model=Briefing)
 async def get_briefing(lat: float | None = None, lon: float | None = None, place_id: str | None = None,
                        label: str | None = Query(None, max_length=40), lang: Literal["en", "es"] = "en",
-                       activities: str = Query("", description="comma separated: beach,surf,dog,exercise,kids,sensitive")):
+                       activities: str = Query("", description="comma separated: beach,surf,dog,exercise,kids,sensitive"),
+                       demo: bool = False):
+    demo_request.set(demo)
     place = resolve_place(lat, lon, place_id, label)
     profile = Profile(language=lang, activities=parse_activities(activities))
     now = current_now()

@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from app.adapters.common import FRESH, make_id, source_ref
-from app.config import get_settings
+from app.config import get_settings, is_demo
 from app.models import Hazard, Place, SourceRef
 from app.places import preset_fixture
 from app.rules import engine
@@ -22,7 +22,7 @@ async def fetch_air(place: Place) -> tuple[SourceResult, str]:
     key = f"{place.lat},{place.lon}"
 
     airnow_res = None
-    if s.airnow_api_key and not s.demo_mode:
+    if s.airnow_api_key and not is_demo():
         async def airnow():
             r = await request("GET", AIRNOW, params={"format": "application/json", "latitude": place.lat,
                                                       "longitude": place.lon, "distance": 25, "API_KEY": s.airnow_api_key})
