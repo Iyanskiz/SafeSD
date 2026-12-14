@@ -1,0 +1,247 @@
+"""llm layer + ask sd. a fake provider stands in for the real api, nothing here touches the network."""
+import asyncio
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.briefing import llm
+from app.briefing.ask import is_emergency, topics_for
+from app.main import app
+
+
+class FakeLLM:
+    name, model = "fake", "fake-1"
+
+    def __init__(self, reply=None, error: Exception | None = None, delay: float = 0):
+        self.reply, self.error, self.delay = reply, error, delay
+        self.calls: list[dict] = []
+
+    async def json(self, system, user, schema, *, max_tokens, timeout):
+        self.calls.append({"system": system, "user": user})
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        if self.error:
+            raise self.error
+        return self.reply(user) if callable(self.reply) else self.reply
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def get_briefing(client, place="imperial_beach", **params):
+    return client.get("/briefing", params={"place_id": place, "demo": "true", **params}).json()
+
+
+# ---- briefing text ----
+
+def test_no_key_means_templates(client):
+    assert llm.get_provider() is None
+    b = get_briefing(client)
+    assert b["ai_written"] is False and all(i["text_source"] == "template" for i in b["items"])
+
+
+def rewrite_all(user):
+    import json
+    data = json.loads(user)
+    return {"headline": "Friendly headline.",
+            "lines": [{"hazard_id": ln["hazard_id"], "text": "Reworded: " + ln["text"]} for ln in data["lines"]]}
+
+
+def test_llm_rewrites_only_low_and_moderate(client):
+    fake = FakeLLM(rewrite_all)
+    llm.set_provider(fake)
+    plain = client.get("/briefing", params={"place_id": "imperial_beach", "demo": "true", "ai": "false"}).json()
+    b = get_briefing(client)
+    assert b["ai_written"] is True
+    for before, after in zip(plain["items"], b["items"]):
+        if before["severity"] in ("high", "extreme"):
+            # high/extreme never go to the llm at all, they keep the reviewed template
+            assert after["text"] == before["text"] and after["text_source"] == "template"
+            assert before["text"] not in fake.calls[0]["user"]
+        else:
+            assert after["text"].startswith("Reworded:") and after["text_source"] == "ai"
+    # red day keeps the reviewed headline
+    assert b["overall"] == "red" and b["headline"] == plain["headline"]
+
+
+def test_llm_headline_on_calm_day(client):
+    llm.set_provider(FakeLLM(rewrite_all))
+    b = get_briefing(client, "mission_beach", activities="sensitive")
+    assert b["overall"] != "red" and b["headline"] == "Friendly headline."
+
+
+def test_llm_output_is_cached(client):
+    fake = FakeLLM(rewrite_all)
+    llm.set_provider(fake)
+    get_briefing(client)
+    get_briefing(client)
+    assert len(fake.calls) == 1
+    get_briefing(client, lang="es")  # different language, different text
+    assert len(fake.calls) == 2
+
+
+def test_invented_numbers_are_rejected(client):
+    def liar(user):
+        out = rewrite_all(user)
+        for ln in out["lines"]:
+            ln["text"] = "AQI is 999 today, very bad."
+        out["headline"] = "It will be 120 degrees."
+        return out
+    llm.set_provider(FakeLLM(liar))
+    plain = client.get("/briefing", params={"place_id": "mission_beach", "demo": "true", "ai": "false",
+                                            "activities": "sensitive"}).json()
+    b = get_briefing(client, "mission_beach", activities="sensitive")
+    assert b == {**plain, "generated_at": b["generated_at"]}
+
+
+def test_unknown_ids_and_junk_are_ignored(client):
+    llm.set_provider(FakeLLM({"headline": "<script>", "lines": [{"hazard_id": "made-up", "text": "hi"}, "junk"]}))
+    b = get_briefing(client, "mission_beach", activities="sensitive")
+    assert b["ai_written"] is False
+
+
+@pytest.mark.parametrize("fake", [FakeLLM(error=llm.LLMError("HTTP 529")), FakeLLM(reply="not a dict"),
+                                  FakeLLM(rewrite_all, delay=5)])
+def test_llm_failure_falls_back(client, monkeypatch, fake):
+    monkeypatch.setenv("LLM_TIMEOUT", "0.05")
+    from app.config import get_settings
+    get_settings.cache_clear()
+    llm.set_provider(fake)
+    b = get_briefing(client)
+    assert b["ai_written"] is False and b["overall"] == "red" and len(b["items"]) >= 3
+
+
+def test_health_reports_llm(client):
+    h = client.get("/health").json()
+    assert h["llm"]["enabled"] is False and h["llm"]["model"] == "claude-haiku-5-5"
+
+
+def test_number_guard():
+    assert llm.no_new_numbers("AQI 132 until 8 PM", "Air is bad (AQI 132) until 8 PM")
+    assert llm.no_new_numbers("Tide 6,5 ft", "tide 6.5 ft")
+    assert not llm.no_new_numbers("AQI 150", "AQI 132")
+
+
+# ---- ask sd ----
+
+def ask(client, q, place="imperial_beach", lang="en", **kw):
+    return client.post("/ask", json={"question": q, "place_id": place, "lang": lang, "demo": True, **kw})
+
+
+def test_ask_swim_imperial_beach_cites_source(client):
+    r = ask(client, "Is it safe to swim at Imperial Beach today?").json()
+    assert r["answered_by"] == "rules" and "water_quality" in r["topics"]
+    assert "Beach closed" in r["answer"] and "SD County DEH" in r["answer"]
+    assert [s["name"] for s in r["sources"]] == ["SD County DEH"]
+    assert r["demo_mode"] is True and "911" in r["disclaimer"]
+    # the heat advisory isn't about swimming, but it's red level, so it still shows above the answer
+    assert any("Heat Advisory" in a for a in r["alerts"])
+
+
+def test_ask_spanish(client):
+    r = ask(client, "¿Mis niños pueden nadar hoy?", lang="es").json()
+    assert "Playa cerrada" in r["answer"] and "Fuente" in r["answer"]
+
+
+def test_ask_out_of_scope(client):
+    r = ask(client, "What's the best taco shop?", place="mission_beach").json()
+    assert "don't have data" in r["answer"] and r["sources"] == []
+
+
+def test_ask_inland_beach_question(client):
+    r = ask(client, "How are the waves?", place="ramona").json()
+    assert "isn't on the coast" in r["answer"]
+
+
+def test_ask_nothing_found(client):
+    r = ask(client, "Any flooding?", place="rancho_bernardo").json()
+    assert "No flood alerts" in r["answer"]
+
+
+@pytest.mark.parametrize("q", ["There's a fire near me, what do I do?", "my friend is drowning", "¿Tengo que evacuar?",
+                               "Call 911?"])
+def test_ask_emergency_never_uses_llm(client, q):
+    fake = FakeLLM({"answer": "chill", "sources_used": []})
+    llm.set_provider(fake)
+    r = ask(client, q).json()
+    assert r["answered_by"] == "emergency" and "911" in r["answer"] and fake.calls == []
+
+
+def test_ask_uses_llm_when_available(client):
+    fake = FakeLLM({"answer": "No. The County closed Imperial Beach Pier because of polluted water (SD County DEH).",
+                    "sources_used": ["SD County DEH", "Made Up Source"]})
+    llm.set_provider(fake)
+    r = ask(client, "Can I surf at IB?").json()
+    assert r["answered_by"] == "ai" and [s["name"] for s in r["sources"]] == ["SD County DEH"]
+    sent = fake.calls[0]["user"]
+    assert "<question>" in sent and "Can I surf at IB?" in sent
+    assert "32.58" not in sent and "-117.13" not in sent  # no coordinates go to the llm
+
+
+def test_ask_llm_invented_number_falls_back(client):
+    llm.set_provider(FakeLLM({"answer": "Water is fine, bacteria at 12345.", "sources_used": []}))
+    r = ask(client, "Is it safe to swim at Imperial Beach today?").json()
+    assert r["answered_by"] == "rules" and "Beach closed" in r["answer"]
+
+
+def test_ask_rate_limit(client, monkeypatch):
+    monkeypatch.setenv("ASK_PER_HOUR", "3")
+    from app.config import get_settings
+    get_settings.cache_clear()
+    codes = [ask(client, "Is it hot?").status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+
+
+def test_ask_validation(client):
+    assert ask(client, "").status_code == 422
+    assert ask(client, "x" * 301).status_code == 422
+    assert client.post("/ask", json={"question": "hot?", "lat": 34.05, "lon": -118.24}).status_code == 422
+
+
+@pytest.mark.parametrize("q,expected", [
+    ("Is it windy?", {"wind"}), ("tides?", {"tide"}), ("Is the air ok for my asthma?", {"air_quality"}),
+    ("¿Hay olas grandes?", {"surf"}), ("Can I walk my dog?", {"heat", "air_quality", "water_quality"}),
+    ("is the marea high", {"tide"}),
+])
+def test_topics(q, expected):
+    assert expected <= set(topics_for(q))
+    if q == "is the marea high":
+        assert "water_quality" not in topics_for(q)
+
+
+def test_emergency_words():
+    assert is_emergency("EVACUATION order?") and is_emergency("me estoy ahogando")
+    assert not is_emergency("is it safe to swim") and not is_emergency("fire weather today?")
+
+
+def test_anthropic_provider_request_shape():
+    """the real provider, with the http layer mocked: right endpoint, model, low effort, json schema output"""
+    import json
+
+    import anthropic
+    import httpx2
+
+    seen = {}
+
+    def handler(req):
+        seen["url"], seen["body"] = str(req.url), json.loads(req.content)
+        return httpx2.Response(200, json={
+            "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-haiku-5-5",
+            "content": [{"type": "text", "text": '{"headline": "ok", "lines": []}'}],
+            "stop_reason": "end_turn", "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}})
+
+    p = llm.AnthropicProvider("sk-test", "claude-haiku-5-5")
+
+    async def run():
+        p._client = anthropic.AsyncAnthropic(api_key="x", max_retries=0, http_client=anthropic.DefaultAsyncHttpxClient(
+            transport=httpx2.MockTransport(handler)))
+        p._loop = asyncio.get_running_loop()
+        return await p.json("sys", "user", llm.BRIEFING_SCHEMA, max_tokens=100, timeout=3)
+
+    assert asyncio.run(run()) == {"headline": "ok", "lines": []}
+    assert seen["url"].endswith("/v1/messages") and seen["body"]["model"] == "claude-haiku-5-5"
+    assert seen["body"]["output_config"]["effort"] == "low"
+    assert seen["body"]["output_config"]["format"]["type"] == "json_schema"

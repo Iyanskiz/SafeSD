@@ -5,7 +5,7 @@ from datetime import datetime
 
 from app.models import Hazard, Place
 from app.rules import engine
-from app.timefmt import date_text, span_text, time_text
+from app.timefmt import date_text, span_text, time_text, when_updated
 
 TEMPLATES: dict[str, dict[str, str]] = {
     "HEAT_ALERT_STAY_COOL": {
@@ -172,3 +172,49 @@ def short_label(code: str, h: Hazard, lang: str) -> str:
 def headline(overall: str, place: Place, tops: list[str], lang: str) -> str:
     joiner = " y " if lang == "es" else " and "
     return HEADLINES[overall][lang].format(place=place.label, top=joiner.join(tops))
+
+
+# ---- ask sd: plain facts for things that don't have an advice line (good air, mild temps, tides) ----
+
+FACTS = {
+    "forecast_temp": {"en": "Forecast high today is {value}°F.", "es": "La máxima pronosticada para hoy es {value}°F."},
+    "aqi": {"en": "Air quality is {category} (AQI {value}).", "es": "La calidad del aire es {category} (AQI {value})."},
+    "tide_summary": {"en": "Highest tide today is about {value} ft.", "es": "La marea más alta de hoy es de unos {value} pies."},
+}
+
+ASK = {
+    "emergency": {
+        "en": "This sounds like an emergency. Call 911 now and follow official alerts from AlertSanDiego. {app} can't help in an emergency.",
+        "es": "Esto parece una emergencia. Llame al 911 ahora y siga las alertas oficiales de AlertSanDiego. {app} no puede ayudar en una emergencia."},
+    "no_topic": {
+        "en": "I don't have data on that. I can answer about heat, air quality, beach water, surf and rip currents, tides, wind, fire weather and flooding in {place}.",
+        "es": "No tengo datos sobre eso. Puedo responder sobre calor, calidad del aire, agua de playa, oleaje y corrientes, mareas, viento, riesgo de incendio e inundaciones en {place}."},
+    "nothing": {
+        "en": "No {topics} alerts for {place} right now.",
+        "es": "No hay alertas de {topics} para {place} ahora."},
+    "not_coastal": {
+        "en": "{place} isn't on the coast, so I don't have beach water or surf data for it. Add a beach as a place to check it.",
+        "es": "{place} no está en la costa, así que no tengo datos de agua de playa ni oleaje. Agregue una playa como lugar para revisarla."},
+    "sources": {"en": "Source: {sources}.", "es": "Fuente: {sources}."},
+    "stale": {"en": "Some of this data is old, check the official source.",
+              "es": "Parte de estos datos son viejos, revise la fuente oficial."},
+    "rate_limited": {"en": "That's a lot of questions. Try again in a few minutes.",
+                     "es": "Son muchas preguntas. Intente de nuevo en unos minutos."},
+}
+
+TOPIC_NAMES = {
+    "heat": {"en": "heat", "es": "calor"}, "air_quality": {"en": "air quality", "es": "calidad del aire"},
+    "water_quality": {"en": "beach water", "es": "agua de playa"}, "surf": {"en": "surf", "es": "oleaje"},
+    "rip_current": {"en": "rip current", "es": "corrientes de resaca"},
+    "beach_hazard": {"en": "beach hazard", "es": "peligros de playa"}, "tide": {"en": "tide", "es": "marea"},
+    "wind": {"en": "wind", "es": "viento"}, "fire_weather": {"en": "fire weather", "es": "riesgo de incendio"},
+    "flood": {"en": "flood", "es": "inundación"}, "other": {"en": "other", "es": "otras"},
+}
+
+
+def fact(h: Hazard, lang: str) -> str | None:
+    t = FACTS.get(h.kind or "")
+    if t is None or h.value is None:
+        return None
+    cat = AQI_CATEGORY[engine.aqi_category(h.value)][lang] if h.kind == "aqi" else ""
+    return t[lang].format(value=_value(h), category=cat)

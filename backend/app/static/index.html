@@ -39,6 +39,16 @@
   .demo { display:inline-block; background:#ffe9a8; color:#6b4e00; font-size:11px; padding:2px 6px; border-radius:6px; margin-left:6px; }
   .err { padding:18px; color:var(--red); }
   .loading { opacity:.5; }
+  .ai { font-size:10px; border:1px solid var(--line); border-radius:4px; padding:0 4px; margin-left:4px; }
+  .ask { padding:14px 18px 18px; border-top:1px solid var(--line); }
+  .ask h2 { font-size:15px; margin:0 0 8px; }
+  .ask form { display:flex; gap:6px; }
+  .ask input { flex:1; padding:9px 10px; border:1px solid var(--line); border-radius:10px; font:inherit; min-height:44px; }
+  .ask button[type=submit] { border:0; border-radius:10px; background:var(--ink); color:#fff; padding:0 14px; font:inherit; min-height:44px; cursor:pointer; }
+  .sugg { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .answer { margin-top:10px; padding:12px; border-radius:12px; background:#f3f6f9; }
+  .answer .alert { color:var(--red); font-weight:600; margin-bottom:6px; }
+  .answer small { display:block; color:var(--muted); margin-top:6px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -53,6 +63,12 @@
     <div style="margin-top:10px"><span class="seg" id="mode"><button data-v="live" class="on">Live data</button><button data-v="demo">Demo scenario</button></span></div>
   </div>
   <div id="out"></div>
+  <div class="ask">
+    <h2 id="askTitle">Ask SD</h2>
+    <form id="askForm"><input id="q" maxlength="300" aria-label="Your question" placeholder="Is it safe to swim today?"><button type="submit" id="askBtn">Ask</button></form>
+    <div class="sugg" id="sugg"></div>
+    <div id="answer" aria-live="polite"></div>
+  </div>
 </div>
 <script>
 const ACTS = ["beach","surf","dog","exercise","kids","sensitive"];
@@ -85,7 +101,9 @@ async function init() {
   state.place = places[0].id; load();
 }
 
+let loadSeq = 0;  // a slow earlier request must not overwrite a newer one
 async function load() {
+  const my = ++loadSeq;
   const out = document.getElementById("out"); out.classList.add("loading");
   const q = new URLSearchParams({ place_id: state.place, lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
@@ -93,21 +111,64 @@ async function load() {
     const r = await fetch(`/briefing?${q}`);
     if (!r.ok) throw new Error(`API ${r.status}`);
     const b = await r.json();
+    if (my !== loadSeq) return;
     document.getElementById("demoTag").innerHTML = b.demo_mode ? '<span class="demo">DEMO DATA</span>' : "";
     out.innerHTML = `
       <div class="status ${b.overall}"><div class="lvl">${b.overall}</div><h1>${esc(b.headline)}</h1></div>
       <div class="items">${b.items.map(i => `
         <div class="item"><span class="dot sev-${i.severity}"></span>
-          <div>${esc(i.text)}<small>${esc(i.type.replace("_"," "))} · ${esc(i.severity)}</small></div></div>`).join("")}</div>
+          <div>${esc(i.text)}<small>${esc(i.type.replace("_"," "))} · ${esc(i.severity)}${i.text_source === "ai" ? ' <span class="ai" title="Reworded by AI from the same data">AI wording</span>' : ""}</small></div></div>`).join("")}</div>
       <div class="foot">
         ${b.sources.map(s => `<div class="src"><a href="${esc(s.url)}" target="_blank">${esc(s.name)}</a> · ${ago(s.fetched_at)}${s.is_stale ? ' <span class="stale">stale</span>' : ""}</div>`).join("")}
         <div style="margin-top:8px">${esc(b.disclaimer)}</div>
       </div>`;
   } catch (e) {
+    if (my !== loadSeq) return;
     out.innerHTML = `<div class="err">Couldn't load the briefing (${esc(e.message)}).</div>`;
   }
   out.classList.remove("loading");
 }
+const SUGG = {
+  en: ["Is it safe to swim today?", "Can I walk my dog?", "How's the air?"],
+  es: ["¿Es seguro nadar hoy?", "¿Puedo pasear a mi perro?", "¿Cómo está el aire?"],
+};
+const UI = { en: { title: "Ask SD", btn: "Ask", ph: "Is it safe to swim today?", err: "Couldn't get an answer" },
+             es: { title: "Pregúntale a SD", btn: "Preguntar", ph: "¿Es seguro nadar hoy?", err: "No se pudo obtener una respuesta" } };
+
+function renderAskUi() {
+  const t = UI[state.lang];
+  document.getElementById("askTitle").textContent = t.title;
+  document.getElementById("askBtn").textContent = t.btn;
+  document.getElementById("q").placeholder = t.ph;
+  document.getElementById("sugg").innerHTML = SUGG[state.lang].map(x => `<button type="button" class="chip">${esc(x)}</button>`).join("");
+  document.querySelectorAll("#sugg .chip").forEach(c => c.onclick = () => { document.getElementById("q").value = c.textContent; askSd(); });
+  document.getElementById("answer").innerHTML = "";
+}
+
+let askSeq = 0;
+async function askSd() {
+  const my = ++askSeq;
+  const box = document.getElementById("answer"), question = document.getElementById("q").value.trim();
+  if (question.length < 2) return;
+  box.innerHTML = '<div class="answer loading">…</div>';
+  try {
+    const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, place_id: state.place, lang: state.lang, demo: state.mode === "demo" }) });
+    const a = await r.json();
+    if (my !== askSeq) return;
+    if (!r.ok) throw new Error(typeof a.detail === "string" ? a.detail : `API ${r.status}`);
+    box.innerHTML = `<div class="answer">
+      ${a.alerts.map(x => `<div class="alert">⚠ ${esc(x)}</div>`).join("")}
+      <div>${esc(a.answer)}</div>
+      <small>${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank">${esc(s.name)}</a> · ${ago(s.fetched_at)}`).join(" · ")}
+      ${a.answered_by === "ai" ? ' · <span class="ai">AI answer</span>' : ""}</small></div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="answer err">${UI[state.lang].err} (${esc(e.message)}).</div>`;
+  }
+}
+document.getElementById("askForm").onsubmit = e => { e.preventDefault(); askSd(); };
+document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", renderAskUi));
+renderAskUi();
 init();
 </script>
 </body>
