@@ -86,15 +86,29 @@ section, footer { position: relative; scroll-margin-top: 0; }
 .hero h1 { font-size: var(--step-display); line-height: .84; letter-spacing: -0.035em; white-space: nowrap; }
 .hero h1 { position: relative; z-index: 2; }
 .hero h1 .l2 { display: block; color: var(--yellow); }
+/* the sign fills the space from under the headline down to the bottom edge, so it is never cropped off-screen */
 .hero-sign {
-  position: absolute; right: clamp(-40px, -2vw, 0px); top: calc(15svh + 44px + var(--step-display) * 1.7); width: clamp(220px, 27vw, 420px);
-  transform: rotate(4deg); z-index: 1;
+  position: absolute; right: clamp(-24px, -1vw, 0px); top: calc(15svh + 52px + var(--step-display) * 1.7); bottom: 26px; width: clamp(240px, 33vw, 560px);
+  display: flex; flex-direction: column; transform: rotate(3deg); z-index: 1;
 }
-.hero-sign img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 100% 55%; clip-path: polygon(0 4%, 100% 0, 96% 100%, 3% 96%); animation: drift 14s var(--ease) infinite alternate; }
-.hero-sign figcaption { font-size: var(--step-small); margin-top: 10px; max-width: 30ch; }
+.hero-sign img { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: 100% 55%; clip-path: polygon(0 4%, 100% 0, 97% 100%, 2% 96%); animation: drift 14s var(--ease) infinite alternate; }
+.hero-sign figcaption { font-size: var(--step-small); margin-top: 10px; max-width: 34ch; }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.06) translateY(-1.5%); } }
 .hero-foot { grid-row: 3; display: flex; flex-direction: column; align-items: start; gap: 24px; position: relative; z-index: 2; }
-.hero-foot p { font-size: var(--step-lead); line-height: 1.35; max-width: 30ch; }
+.hero-foot p { font-size: var(--step-lead); line-height: 1.35; max-width: 34ch; }
+/* right now: the answer to the headline, live, on the first screen */
+.now { grid-row: 2; align-self: center; position: relative; z-index: 2; display: grid; justify-items: start; gap: 10px; margin: 28px 0; max-width: min(50vw, 620px); text-decoration: none; }
+.now-place { font-size: var(--step-body); font-weight: 600; }
+.now-level {
+  font-size: var(--step-head); font-weight: 600; letter-spacing: -0.03em; line-height: 1; padding: .1em .42em .16em; border-radius: var(--radius);
+  background: var(--white); color: var(--blue); transition: background-color .45s var(--ease), color .45s var(--ease), transform .18s var(--ease);
+}
+.now-level[data-level="yellow"] { background: var(--yellow); color: var(--ink); }
+.now-level[data-level="red"] { background: var(--red); color: var(--ink); }
+.now-line { font-size: var(--step-body); line-height: 1.4; max-width: 42ch; }
+.now:hover .now-line { text-decoration: underline; text-decoration-thickness: 2px; }
+.now:hover .now-level { transform: scale(1.03); }
+.now:active .now-level { transform: scale(.97); }
 .hero-foot .btn { flex: none; }
 
 /* 2. today: the field takes today's status */
@@ -148,7 +162,7 @@ section, footer { position: relative; scroll-margin-top: 0; }
 .err { font-size: var(--step-lead); max-width: 34ch; margin-top: 28px; }
 
 /* 3. ask: questions filed like index cards */
-.ask { background: var(--white); color: var(--ink); padding: 140px var(--m) 140px; overflow: hidden; }
+.ask { background: var(--white); color: var(--ink); padding: 140px var(--m) 140px; overflow: clip; }
 .ask-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
 .ask h2 { font-size: var(--step-head); max-width: 14ch; }
 .ask-intro { font-size: var(--step-lead); line-height: 1.35; max-width: 34ch; margin-top: 18px; }
@@ -181,7 +195,7 @@ section, footer { position: relative; scroll-margin-top: 0; }
 .own input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .own-answer { margin-top: 22px; font-size: var(--step-lead); line-height: 1.35; max-width: 44ch; }
 .own-answer small { display: block; font-size: var(--step-small); margin-top: 8px; }
-.ask-photo { position: relative; margin-top: 64px; }
+.ask-photo { position: sticky; top: 112px; margin-top: 64px; }
 .ask-photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transform: rotate(3deg); clip-path: polygon(0 0, 100% 3%, 97% 100%, 2% 97%); }
 .ask-photo figcaption { font-size: var(--step-small); margin-top: 18px; }
 
@@ -308,7 +322,10 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 @media (max-width: 860px) {
   .hero { padding-top: calc(16svh + 24px); }
   .hero h1 { font-size: clamp(2.75rem, 14vw, 8.5rem); }
-  .hero-sign { width: 44vw; right: -4vw; top: calc(16svh + 48px + clamp(2.75rem, 14vw, 8.5rem) * 1.7); }
+  .hero-sign { width: 44vw; right: -4vw; bottom: auto; top: calc(16svh + 48px + clamp(2.75rem, 14vw, 8.5rem) * 1.7); }
+  .hero-sign img { flex: none; aspect-ratio: 4 / 5; }
+  .now { max-width: 46vw; margin: 20px 0; }
+  .now-level { font-size: clamp(1.75rem, 8vw, 3rem); }
   .hero-foot { flex-direction: column; align-items: start; }
   .hero-foot p { font-size: var(--step-body); max-width: 34ch; }
   .today { padding-top: 104px; }
@@ -316,7 +333,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .brief, .ask-grid, .close-top { grid-template-columns: minmax(0, 1fr); }
   .tower { display: none; }
   .ask, .how { padding: 104px var(--m); }
-  .ask-photo { max-width: 70%; margin: 24px 0 0 auto; }
+  .ask-photo { position: relative; top: 0; max-width: 70%; margin: 24px 0 0 auto; }
   .card .tab { width: 150px; margin-left: calc(var(--i) * 40px); }
   .stages { flex-direction: column; height: auto; }
   .stage { min-width: 0; }
@@ -370,6 +387,11 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
            alt="A bilingual County warning sign on the sand at Border Field State Park next to Imperial Beach: sewage contaminated water, keep out.">
       <figcaption data-i18n="signCap">The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.</figcaption>
     </figure>
+    <a class="now rise" style="--d:2" href="#today" id="now" aria-live="polite">
+      <span class="now-place"><span data-i18n="nowIn">Right now in</span> <span id="nowPlace">Imperial Beach</span></span>
+      <span class="now-level" id="nowLevel" data-level="green">Checking…</span>
+      <span class="now-line" id="nowLine"></span>
+    </a>
     <div class="hero-foot">
       <p class="rise" style="--d:2" data-i18n="heroSub">San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.</p>
       <a class="btn on-blue rise" style="--d:3" href="#today" data-i18n="heroCta">Check Your Beach</a>
@@ -439,7 +461,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
     <ol class="stages" style="list-style:none;padding:0">
       <li class="stage rise" style="--d:1"><div class="seg" data-i18n="s1d">Every 5 minutes</div><p data-i18n="s1">First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.</p></li>
       <li class="stage rise" style="--d:2"><div class="seg" data-i18n="s2d">Instantly</div><p data-i18n="s2">Then fixed rules set each level. No AI decides how serious anything is.</p></li>
-      <li class="stage rise" style="--d:3"><div class="seg" data-i18n="s3d">Under 3 seconds</div><p data-i18n="s3">Next, it writes plain words. Warnings use reviewed wording, never AI.</p></li>
+      <li class="stage rise" style="--d:3"><div class="seg" data-i18n="s3d">Under 3 seconds</div><p data-i18n="s3">Next, AI puts the facts in plain words. Serious warnings keep their reviewed wording.</p></li>
       <li class="stage rise" style="--d:4"><div class="seg" data-i18n="s4d">7 AM</div><p data-i18n="s4">Last, your briefing is ready before you head out.</p></li>
     </ol>
   </section>
@@ -511,7 +533,7 @@ const T = {
     skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
     heroSub: "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
     signCap: "The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.",
-    todayIn: "Today in", actsH: "What are you doing outside?", modeH: "Data", live: "Live data", demo: "Demo scenario",
+    todayIn: "Today in", nowIn: "Right now in", actsH: "What are you doing outside?", modeH: "Data", live: "Live data", demo: "Demo scenario",
     demoTag: "Demo data, not today's", levels: { green: "All clear.", yellow: "Heads up.", red: "Take care." },
     checking: "Checking…", acts: { beach: "Beach", surf: "Surf", dog: "Dog walks", exercise: "Running", kids: "Kids", sensitive: "Health sensitive" },
     sev: { extreme: "extreme", high: "high", moderate: "moderate", low: "low", info: "info" },
@@ -529,7 +551,7 @@ const T = {
     howH: "How it decides", s1d: "Every 5 minutes", s2d: "Instantly", s3d: "Under 3 seconds", s4d: "7 AM",
     s1: "First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.",
     s2: "Then fixed rules set each level. No AI decides how serious anything is.",
-    s3: "Next, it writes plain words. Warnings use reviewed wording, never AI.",
+    s3: "Next, AI puts the facts in plain words. Serious warnings keep their reviewed wording.",
     s4: "Last, your briefing is ready before you head out.",
     listH: "Where every word comes from", listLede: "Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.",
     thSource: "Source", thWhat: "What it tells you", thOften: "Refreshed", thLast: "Last checked", notYet: "on next request",
@@ -548,7 +570,7 @@ const T = {
     skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
     heroSub: "San Diego publica sus alertas en una docena de sitios. SafeSD las lee todas y te dice qué hacer hoy, en inglés o en español.",
     signCap: "El letrero real en la frontera, Imperial Beach. Foto: Tony Webster, CC BY 2.0.",
-    todayIn: "Hoy en", actsH: "¿Qué vas a hacer afuera?", modeH: "Datos", live: "En vivo", demo: "Escenario de prueba",
+    todayIn: "Hoy en", nowIn: "Ahora mismo en", actsH: "¿Qué vas a hacer afuera?", modeH: "Datos", live: "En vivo", demo: "Escenario de prueba",
     demoTag: "Datos de prueba, no de hoy", levels: { green: "Todo bien.", yellow: "Atención.", red: "Cuidado." },
     checking: "Revisando…", acts: { beach: "Playa", surf: "Surf", dog: "Perro", exercise: "Correr", kids: "Niños", sensitive: "Salud sensible" },
     sev: { extreme: "extremo", high: "alto", moderate: "moderado", low: "bajo", info: "info" },
@@ -566,7 +588,7 @@ const T = {
     howH: "Cómo decide", s1d: "Cada 5 minutos", s2d: "Al instante", s3d: "Menos de 3 segundos", s4d: "7 AM",
     s1: "Primero, toma datos oficiales: alertas y pronóstico del NWS, pruebas de playa del Condado, mareas de NOAA, calidad del aire.",
     s2: "Luego, reglas fijas ponen cada nivel. Ninguna IA decide qué tan grave es algo.",
-    s3: "Después, lo escribe en palabras simples. Las alertas usan textos revisados, nunca IA.",
+    s3: "Después, la IA lo pone en palabras simples. Las alertas graves mantienen su texto revisado.",
     s4: "Al final, tu informe está listo antes de salir.",
     listH: "De dónde sale cada palabra", listLede: "Cinco fuentes públicas, revisadas con horario. Si una deja de responder, el informe dice qué tan viejos son sus datos.",
     thSource: "Fuente", thWhat: "Qué te dice", thOften: "Se actualiza", thLast: "Última revisión", notYet: "en la próxima consulta",
@@ -642,7 +664,7 @@ async function load() {
   const my = ++seq, today = $("today");
   syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
   const p = state.places.find(x => x.id === state.place);
-  if (p) { $("placeName").textContent = p.label; $("sheetPlace").textContent = p.label; }
+  if (p) { $("placeName").textContent = p.label; $("sheetPlace").textContent = p.label; $("nowPlace").textContent = p.label; }
   const q = new URLSearchParams({ place_id: state.place, lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
@@ -653,6 +675,10 @@ async function load() {
     state.level = b.overall; today.dataset.level = b.overall; tintBar(); setTimeout(tintBar, 560);
     setLevel(t().levels[b.overall] || b.overall);
     $("headline").textContent = b.headline;
+    $("nowLevel").textContent = t().levels[b.overall] || b.overall; $("nowLevel").dataset.level = b.overall;
+    // the level word is already in the pill, so keep only what comes after "...today:"
+    const rest = b.headline.split(": ").slice(1).join(": ");
+    $("nowLine").textContent = rest ? rest[0].toUpperCase() + rest.slice(1) : b.headline;
     $("items").innerHTML = b.items.map(i => `<li>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
     $("disc").textContent = b.disclaimer;
@@ -661,7 +687,7 @@ async function load() {
     $("err").hidden = true;
   } catch (e) {
     if (my !== seq) return;
-    $("level").textContent = "…"; $("headline").textContent = ""; $("items").innerHTML = "";
+    $("level").textContent = "…"; $("headline").textContent = ""; $("nowLevel").textContent = "…"; $("nowLine").textContent = ""; $("items").innerHTML = "";
     $("err").textContent = t().loadErr; $("err").hidden = false;
   }
   $("out").classList.remove("busy"); today.setAttribute("aria-busy", "false");
@@ -843,6 +869,7 @@ $("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode
 (async function init() {
   pressed($("mode"), "mode", state.mode);
   applyLang(); onScroll();
+  $("level").textContent = $("nowLevel").textContent = t().checking;
   try {
     state.places = await (await fetch("/places/presets")).json();
     if (!state.places.some(p => p.id === state.place)) state.place = state.places[0].id;
