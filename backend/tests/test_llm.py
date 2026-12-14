@@ -1,5 +1,6 @@
 """llm layer + ask sd. a fake provider stands in for the real api, nothing here touches the network."""
 import asyncio
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -116,7 +117,10 @@ def test_llm_failure_falls_back(client, monkeypatch, fake):
 
 def test_health_reports_llm(client):
     h = client.get("/health").json()
-    assert h["llm"]["enabled"] is False and h["llm"]["model"] == "claude-haiku-5-5"
+    assert h["llm"]["enabled"] is False and h["llm"]["provider"] is None and h["llm"]["model"] is None
+    llm.set_provider(FakeLLM({}))
+    h = client.get("/health").json()["llm"]
+    assert h["enabled"] is True and h["provider"] == "fake"
 
 
 def test_number_guard():
@@ -245,3 +249,74 @@ def test_anthropic_provider_request_shape():
     assert seen["url"].endswith("/v1/messages") and seen["body"]["model"] == "claude-haiku-5-5"
     assert seen["body"]["output_config"]["effort"] == "low"
     assert seen["body"]["output_config"]["format"]["type"] == "json_schema"
+
+
+# free providers (openai style api)
+
+def _settings(monkeypatch, **env):
+    from app.config import get_settings
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "LLM_MODEL"):
+        monkeypatch.delenv(k, raising=False)
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+    llm._provider = llm._provider_key = None
+
+
+def test_auto_prefers_free_groq(monkeypatch):
+    _settings(monkeypatch, GROQ_API_KEY="g", ANTHROPIC_API_KEY="a")
+    p = llm.get_provider()
+    assert isinstance(p, llm.OpenAICompatProvider) and p.name == "groq" and p.model == "llama-3.3-70b-versatile"
+    assert p.base_url == "https://api.groq.com/openai/v1"
+
+
+def test_auto_gemini_then_anthropic(monkeypatch):
+    _settings(monkeypatch, GEMINI_API_KEY="m")
+    assert llm.get_provider().name == "gemini"
+    _settings(monkeypatch, ANTHROPIC_API_KEY="a")
+    assert llm.get_provider().name == "anthropic"
+
+
+def test_named_provider_and_model_override(monkeypatch):
+    _settings(monkeypatch, GROQ_API_KEY="g", GEMINI_API_KEY="m", LLM_PROVIDER="gemini", LLM_MODEL="gemini-2.5-flash-lite")
+    p = llm.get_provider()
+    assert (p.name, p.model) == ("gemini", "gemini-2.5-flash-lite")
+    _settings(monkeypatch, GROQ_API_KEY="g", LLM_PROVIDER="none")
+    assert llm.get_provider() is None
+    _settings(monkeypatch, LLM_PROVIDER="groq")
+    assert llm.get_provider() is None  # named but no key
+
+
+def test_openai_compat_request_and_parsing(monkeypatch):
+    import httpx
+    seen = {}
+
+    def handler(req: httpx.Request):
+        seen["url"], seen["auth"], seen["body"] = str(req.url), req.headers["authorization"], json.loads(req.content)
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop",
+                                                       "message": {"content": '```json\n{"answer": "ok"}\n```'}}]})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    p = llm.OpenAICompatProvider("groq", "gk", "llama-3.3-70b-versatile", "https://api.groq.com/openai/v1/")
+    out = asyncio.run(p.json("sys", "user", {"type": "object"}, max_tokens=50, timeout=2))
+    assert out == {"answer": "ok"}
+    assert seen["url"] == "https://api.groq.com/openai/v1/chat/completions" and seen["auth"] == "Bearer gk"
+    assert seen["body"]["response_format"] == {"type": "json_object"} and seen["body"]["model"] == "llama-3.3-70b-versatile"
+    assert "JSON schema" in seen["body"]["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("resp", [
+    {"status": 429, "json": {"error": "rate"}},
+    {"status": 200, "json": {"choices": [{"finish_reason": "length", "message": {"content": "{"}}]}},
+    {"status": 200, "json": {"choices": [{"finish_reason": "stop", "message": {"content": "not json"}}]}},
+    {"status": 200, "json": {"nope": 1}},
+])
+def test_openai_compat_errors_become_llmerror(monkeypatch, resp):
+    import httpx
+    real = httpx.AsyncClient
+    t = httpx.MockTransport(lambda req: httpx.Response(resp["status"], json=resp["json"]))
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: real(transport=t, **kw))
+    p = llm.OpenAICompatProvider("groq", "gk", "m", "https://x")
+    with pytest.raises(llm.LLMError):
+        asyncio.run(p.json("s", "u", {}, max_tokens=5, timeout=1))

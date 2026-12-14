@@ -18,6 +18,16 @@ For the phone on the same wifi: `--host 0.0.0.0` and use your laptop's IP in the
 
 **Demo mode:** set `DEMO_MODE=true` in `.env`. Serves saved fixtures only, no internet needed. Imperial Beach shows the "bad day" (heat advisory + beach closed + AQI 132), Rancho Bernardo is green. Every briefing has `demo_mode: true` so the app can show a "Demo data" tag. You can also add `&demo=true` to `/briefing` or `/hazards` to get the demo scenario for just that request.
 
+## free ai (optional)
+
+With no key, everything runs on the reviewed templates. To turn on friendlier wording and real Ask SD answers for free:
+
+1. Get a free Groq key at https://console.groq.com/keys (no card needed). Gemini also works: https://aistudio.google.com/app/apikey
+2. Put it in `.env` as `GROQ_API_KEY=...` (or `GEMINI_API_KEY=...`). On Vercel: Settings, Environment Variables, then redeploy.
+3. Check `/health`: `llm.enabled` should be `true` and `llm.provider` should say `groq`.
+
+`LLM_PROVIDER=auto` picks Groq, then Gemini, then Anthropic, whichever key is set. Warnings (high and extreme) never go through the AI.
+
 ## vercel
 
 Live at https://safe-sd.vercel.app
