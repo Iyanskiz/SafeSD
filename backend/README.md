@@ -22,7 +22,7 @@ For the phone on the same wifi: `--host 0.0.0.0` and use your laptop's IP in the
 
 Live at https://safe-sd.vercel.app
 
-Import the repo on vercel.com and set the root directory to `backend`. `vercel.json` sends everything to `api/index.py`. On vercel the cache goes in /tmp and the scheduler is off (nothing runs between requests), so the first load after a while is a bit slower.
+Import the repo on vercel.com and set the root directory to `backend`. vercel picks up `index.py` as the fastapi entry point. On vercel the cache goes in /tmp and the scheduler is off (nothing runs between requests), so the first load after a while is a bit slower.
 
 ## endpoints
 
