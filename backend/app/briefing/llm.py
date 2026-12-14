@@ -95,6 +95,8 @@ class OpenAICompatProvider:
         body = {
             "model": self.model, "max_tokens": max_tokens, "temperature": 0.2,
             "response_format": {"type": "json_object"},
+            # gpt-oss thinks first. keep it short and out of the reply
+            **({"reasoning_effort": "low", "include_reasoning": False} if "gpt-oss" in self.model else {}),
             "messages": [
                 {"role": "system", "content": f"{system}\n\nReply with one JSON object only, matching this JSON schema:\n{json.dumps(schema)}"},
                 {"role": "user", "content": user},
@@ -121,7 +123,8 @@ class OpenAICompatProvider:
 
 # free tiers first: whichever key is set wins, in this order, when LLM_PROVIDER=auto
 OPENAI_COMPAT = {
-    "groq": ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    # groq shut llama 3.3 70b down aug 2026, gpt-oss-120b is their pick now
+    "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
 }
 DEFAULT_MODELS = {"anthropic": "claude-haiku-5-5", **{k: v[1] for k, v in OPENAI_COMPAT.items()}}
