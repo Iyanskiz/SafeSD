@@ -2,174 +2,647 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SafeSD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeSD · Safe today? ¿Seguro hoy?</title>
+<meta name="description" content="One daily safety briefing for San Diego: beach closures, heat, air, tides and weather alerts in plain English or Spanish.">
+<meta name="theme-color" content="#2436ff">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org">
+<link href="https://api.fontshare.com/v2/css?f[]=roundo@400,500,600&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#15202b; --muted:#5b6b7a; --line:#e3e8ee; --bg:#eef2f5;
-          --green:#1f8a4c; --yellow:#b7791f; --red:#c0392b; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink);
-         background:var(--bg); display:flex; justify-content:center; padding:24px 12px; }
-  .phone { width:390px; background:#fff; border-radius:28px; box-shadow:0 10px 40px #0002; overflow:hidden; }
-  .top { padding:18px 18px 10px; }
-  .brand { display:flex; justify-content:space-between; align-items:center; }
-  .brand b { font-size:20px; letter-spacing:-.3px; }
-  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
-  .seg button { border:0; background:none; padding:4px 10px; font:inherit; font-size:13px; cursor:pointer; color:var(--muted); }
-  .seg button.on { background:var(--ink); color:#fff; }
-  select { width:100%; margin-top:12px; padding:9px 10px; border:1px solid var(--line); border-radius:10px; font:inherit; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .chip { border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:13px; cursor:pointer; background:#fff; color:var(--muted); }
-  .chip.on { border-color:var(--ink); color:var(--ink); background:#f3f6f9; }
-  .status { margin:8px 18px 0; border-radius:18px; padding:18px; color:#fff; }
-  .status.green { background:var(--green); } .status.yellow { background:var(--yellow); } .status.red { background:var(--red); }
-  .status .lvl { text-transform:uppercase; font-size:12px; letter-spacing:1px; opacity:.85; }
-  .status h1 { margin:4px 0 0; font-size:19px; line-height:1.3; font-weight:650; }
-  .items { padding:6px 18px; }
-  .item { display:flex; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
-  .item:last-child { border-bottom:0; }
-  .dot { flex:none; width:10px; height:10px; border-radius:50%; margin-top:6px; }
-  .sev-extreme,.sev-high { background:var(--red); } .sev-moderate { background:var(--yellow); }
-  .sev-low { background:#7aa7c7; } .sev-info { background:#b8c4cf; }
-  .item small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
-  .foot { padding:10px 18px 18px; font-size:12px; color:var(--muted); background:#f8fafb; border-top:1px solid var(--line); }
-  .foot a { color:var(--muted); }
-  .src { margin:4px 0; }
-  .stale { color:var(--yellow); font-weight:600; }
-  .demo { display:inline-block; background:#ffe9a8; color:#6b4e00; font-size:11px; padding:2px 6px; border-radius:6px; margin-left:6px; }
-  .err { padding:18px; color:var(--red); }
-  .loading { opacity:.5; }
-  .ai { font-size:10px; border:1px solid var(--line); border-radius:4px; padding:0 4px; margin-left:4px; }
-  .ask { padding:14px 18px 18px; border-top:1px solid var(--line); }
-  .ask h2 { font-size:15px; margin:0 0 8px; }
-  .ask form { display:flex; gap:6px; }
-  .ask input { flex:1; padding:9px 10px; border:1px solid var(--line); border-radius:10px; font:inherit; min-height:44px; }
-  .ask button[type=submit] { border:0; border-radius:10px; background:var(--ink); color:#fff; padding:0 14px; font:inherit; min-height:44px; cursor:pointer; }
-  .sugg { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .answer { margin-top:10px; padding:12px; border-radius:12px; background:#f3f6f9; }
-  .answer .alert { color:var(--red); font-weight:600; margin-bottom:6px; }
-  .answer small { display:block; color:var(--muted); margin-top:6px; font-size:12px; }
+:root {
+  --white: #ffffff; --ink: #0a0a0a; --soft: #3d3d3d;
+  --blue: #2436ff; --red: #ff3b1f; --yellow: #ffd400; --navy: #050a5c; --black: #0a0a0a;
+  --step-small: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(3.75rem, 11.5vw, 13rem);
+  --m: clamp(16px, 3vw, 44px);
+  --radius: 999px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (pointer: fine) { html { overscroll-behavior: none; } }
+body {
+  margin: 0; font-family: "Roundo", ui-rounded, system-ui, sans-serif; font-size: var(--step-body);
+  line-height: 1.5; color: var(--ink); background: var(--white);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.18em; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.skip { position: absolute; left: var(--m); top: -100px; background: var(--ink); color: var(--white); padding: 12px 18px; z-index: 20; border-radius: var(--radius); }
+.skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+section, footer { position: relative; scroll-margin-top: 72px; }
+
+/* buttons: one shape, pill, flat */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px;
+  border: 0; border-radius: var(--radius); background: var(--blue); color: var(--white);
+  font-weight: 600; font-size: var(--step-body); text-decoration: none;
+  transition: transform .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease);
+}
+.btn:hover { background: var(--navy); }
+.btn:active { transform: scale(.96); }
+.btn.on-blue { background: var(--white); color: var(--blue); }
+.btn.on-blue:hover { background: var(--yellow); color: var(--ink); }
+.btn.on-red { background: var(--ink); color: var(--white); }
+.btn.on-red:hover { background: var(--white); color: var(--ink); }
+
+/* fixed header that takes the ink of the chapter under it */
+.bar {
+  position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: max(12px, env(safe-area-inset-top)) var(--m) 12px; color: var(--white); pointer-events: none;
+  transition: color .3s var(--ease), background-color .3s var(--ease);
+}
+.bar > * { pointer-events: auto; }
+.bar[data-ink="dark"] { color: var(--ink); }
+.word { font-weight: 600; font-size: var(--step-lead); letter-spacing: -0.02em; text-decoration: none; }
+.bar-right { display: flex; align-items: center; gap: 10px; }
+.lang { display: inline-flex; border-radius: var(--radius); background: color-mix(in srgb, currentColor 14%, transparent); padding: 3px; }
+.lang button { border: 0; background: none; min-height: 38px; min-width: 44px; padding: 0 12px; border-radius: var(--radius); font-weight: 600; font-size: var(--step-small); transition: background-color .18s, color .18s; }
+.lang button[aria-pressed="true"] { background: currentColor; }
+.lang button[aria-pressed="true"] span { color: var(--white); }
+.bar[data-ink="dark"] .lang button[aria-pressed="true"] span { color: var(--white); }
+.bar:not([data-ink="dark"]) .lang button[aria-pressed="true"] span { color: var(--blue); }
+.bar .btn { min-height: 44px; padding: 0 20px; font-size: var(--step-small); background: currentColor; }
+.bar .btn span { color: var(--blue); }
+.bar[data-ink="dark"] .btn span { color: var(--white); }
+
+/* 1. hero: the warning sign as a poster */
+.hero {
+  min-height: 100svh; background: var(--blue); color: var(--white); overflow: hidden;
+  padding: calc(15svh + 20px) var(--m) 32px; display: grid; grid-template-rows: auto 1fr auto;
+}
+.hero h1 { font-size: var(--step-display); line-height: .84; letter-spacing: -0.035em; white-space: nowrap; }
+.hero h1 { position: relative; z-index: 2; }
+.hero h1 .l2 { display: block; color: var(--yellow); }
+.hero-sign {
+  position: absolute; right: clamp(-40px, -2vw, 0px); top: calc(15svh + 44px + var(--step-display) * 1.7); width: clamp(220px, 27vw, 420px);
+  transform: rotate(4deg); z-index: 1;
+}
+.hero-sign img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 38% 50%; clip-path: polygon(0 4%, 100% 0, 96% 100%, 3% 96%); animation: drift 14s var(--ease) infinite alternate; }
+.hero-sign figcaption { font-size: var(--step-small); margin-top: 10px; max-width: 30ch; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.06) translateY(-1.5%); } }
+.hero-foot { grid-row: 3; display: flex; flex-direction: column; align-items: start; gap: 24px; position: relative; z-index: 2; }
+.hero-foot p { font-size: var(--step-lead); line-height: 1.35; max-width: 30ch; }
+.hero-foot .btn { flex: none; }
+
+/* 2. today: the field takes today's status */
+.today { min-height: 92svh; padding: 120px var(--m) 72px; overflow: hidden; transition: background-color .5s var(--ease), color .5s var(--ease); }
+.today[data-level="green"] { background: var(--white); color: var(--blue); }
+.today[data-level="yellow"] { background: var(--yellow); color: var(--ink); }
+.today[data-level="red"] { background: var(--red); color: var(--ink); }
+.today-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; }
+.today h2 { font-size: var(--step-head); }
+.level { font-size: var(--step-display); font-weight: 600; letter-spacing: -0.035em; line-height: .86; margin-top: 18px; white-space: nowrap; }
+.places { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+.places button {
+  flex: none; border: 0; border-radius: var(--radius); min-height: 64px; padding: 0 30px;
+  font-size: var(--step-lead); font-weight: 600; letter-spacing: -0.01em;
+  background: color-mix(in srgb, currentColor 12%, transparent); transition: background-color .2s, color .2s, transform .18s var(--ease);
+}
+.places button:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
+.places button:active { transform: scale(.96); }
+.places button[aria-pressed="true"] { background: currentColor; }
+.places button[aria-pressed="true"] span { color: var(--white); }
+.today[data-level="green"] .places button[aria-pressed="true"] span { color: var(--white); }
+.today[data-level="yellow"] .places button[aria-pressed="true"] span { color: var(--yellow); }
+.today[data-level="red"] .places button[aria-pressed="true"] span { color: var(--red); }
+.brief { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); margin-top: 56px; }
+.headline { font-size: var(--step-lead); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; max-width: 30ch; }
+.items { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 18px; }
+.items li { font-size: var(--step-body); line-height: 1.45; max-width: 46ch; }
+.items .meta { display: block; font-size: var(--step-small); margin-top: 4px; font-weight: 600; }
+.side { display: grid; gap: 28px; align-content: start; }
+.side h3 { font-size: var(--step-body); font-weight: 600; letter-spacing: 0; margin-bottom: 10px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts button, .mode button {
+  border: 0; border-radius: var(--radius); min-height: 44px; padding: 0 18px; font-size: var(--step-small); font-weight: 600;
+  background: color-mix(in srgb, currentColor 12%, transparent); transition: background-color .18s, transform .18s var(--ease);
+}
+.acts button:hover, .mode button:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
+.acts button:active, .mode button:active { transform: scale(.95); }
+.acts button[aria-pressed="true"], .mode button[aria-pressed="true"] { background: currentColor; }
+.acts button[aria-pressed="true"] span, .mode button[aria-pressed="true"] span { color: var(--white); }
+.today[data-level="yellow"] .acts button[aria-pressed="true"] span, .today[data-level="yellow"] .mode button[aria-pressed="true"] span { color: var(--yellow); }
+.today[data-level="red"] .acts button[aria-pressed="true"] span, .today[data-level="red"] .mode button[aria-pressed="true"] span { color: var(--red); }
+.mode { display: flex; gap: 8px; flex-wrap: wrap; }
+.sources { font-size: var(--step-small); line-height: 1.7; }
+.sources a { font-weight: 600; }
+.disc { font-size: var(--step-small); max-width: 46ch; }
+.tower { position: absolute; right: calc(var(--m) * -1); top: 96px; width: clamp(150px, 17vw, 260px); transform: rotate(-5deg); pointer-events: none; }
+.tower img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 55% 50%; clip-path: circle(48% at 50% 50%); }
+.busy { opacity: .55; transition: opacity .2s; }
+.demo-tag { display: inline-block; font-size: var(--step-small); font-weight: 600; background: var(--ink); color: var(--white); border-radius: var(--radius); padding: 4px 12px; margin-top: 14px; }
+.err { font-size: var(--step-lead); max-width: 34ch; margin-top: 28px; }
+
+/* 3. ask: questions filed like index cards */
+.ask { background: var(--white); color: var(--ink); padding: 140px var(--m) 140px; overflow: hidden; }
+.ask-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+.ask h2 { font-size: var(--step-head); max-width: 14ch; }
+.ask-intro { font-size: var(--step-lead); line-height: 1.35; max-width: 34ch; margin-top: 18px; }
+.cards { margin-top: 48px; }
+.card { position: relative; margin-top: -26px; }
+.card:first-child { margin-top: 0; }
+.card .tab {
+  display: block; width: 220px; height: 44px; padding: 10px 22px 0; font-size: var(--step-small); font-weight: 600;
+  border-radius: 22px 22px 0 0; margin-left: calc(var(--i) * clamp(40px, 9vw, 150px));
+}
+.card .body { border-radius: 0 28px 28px 28px; padding: 22px 26px 30px; }
+.card:nth-child(3n+1) .tab, .card:nth-child(3n+1) .body { background: var(--blue); color: var(--white); }
+.card:nth-child(3n+2) .tab, .card:nth-child(3n+2) .body { background: var(--yellow); color: var(--ink); }
+.card:nth-child(3n+3) .tab, .card:nth-child(3n+3) .body { background: var(--black); color: var(--white); }
+.card button.q {
+  display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0; min-height: 44px;
+  font-size: var(--step-lead); font-weight: 500; letter-spacing: -0.01em; line-height: 1.25;
+}
+.card button.q:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.card .a { font-size: var(--step-body); max-width: 52ch; margin-top: 14px; }
+.card .a small { display: block; font-size: var(--step-small); margin-top: 10px; font-weight: 500; }
+.card .a .warn { font-weight: 600; margin-bottom: 8px; }
+.card[data-open="false"] .a { display: none; }
+.own { margin-top: 40px; display: flex; gap: 10px; flex-wrap: wrap; }
+.own label { width: 100%; font-weight: 600; }
+.own input {
+  flex: 1 1 260px; min-width: 0; min-height: 52px; padding: 0 22px; border: 0; border-radius: var(--radius);
+  background: #f0f0f0; font: inherit; font-size: var(--step-body); color: var(--ink);
+}
+.own input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.own-answer { margin-top: 22px; font-size: var(--step-lead); line-height: 1.35; max-width: 44ch; }
+.own-answer small { display: block; font-size: var(--step-small); margin-top: 8px; }
+.ask-photo { position: relative; margin-top: 64px; }
+.ask-photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transform: rotate(3deg); clip-path: polygon(0 0, 100% 3%, 97% 100%, 2% 97%); }
+.ask-photo figcaption { font-size: var(--step-small); margin-top: 18px; }
+
+/* 4. how it decides: the pipeline as one bar */
+.how { background: var(--black); color: var(--white); padding: 140px var(--m) 140px; }
+.how h2 { font-size: var(--step-head); max-width: 12ch; }
+.stages { display: flex; gap: 6px; margin-top: 64px; }
+.stage { min-width: 12%; }
+.stage .seg { height: 22vh; min-height: 140px; padding: 20px; font-size: var(--step-lead); font-weight: 600; letter-spacing: -0.015em; line-height: 1.1; color: var(--ink); }
+.stage:nth-child(1) { flex: 4; } .stage:nth-child(1) .seg { background: var(--blue); color: var(--white); }
+.stage:nth-child(2) { flex: 1.6; } .stage:nth-child(2) .seg { background: var(--yellow); }
+.stage:nth-child(3) { flex: 2.2; } .stage:nth-child(3) .seg { background: var(--red); }
+.stage:nth-child(4) { flex: 2.4; } .stage:nth-child(4) .seg { background: var(--white); }
+.stage p { font-size: var(--step-body); max-width: 24ch; margin-top: 16px; }
+
+/* 5. sources: one type size, columns do the work */
+.list { background: var(--navy); color: var(--white); padding: 140px var(--m) 0; overflow: hidden; }
+.list h2 { font-size: var(--step-head); max-width: 16ch; }
+.list .lede { font-size: var(--step-lead); max-width: 40ch; margin-top: 18px; line-height: 1.35; }
+table { width: 100%; border-collapse: collapse; margin-top: 56px; font-size: var(--step-lead); font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--yellow); padding-bottom: 14px; font-size: var(--step-body); }
+td { padding: 0 24px .9em 0; vertical-align: top; line-height: 1.3; }
+td:last-child, th:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
+
+.coast { position: relative; margin: 96px calc(var(--m) * -1) 0; display: grid; grid-template-columns: 3fr 2fr; }
+.coast img { width: 100%; height: clamp(280px, 52vh, 620px); object-fit: cover; }
+.coast figcaption {
+  grid-column: 1 / -1; background: var(--red); color: var(--ink); padding: 22px var(--m) 26px;
+  font-size: var(--step-lead); line-height: 1.35;
+}
+.coast figcaption small { display: block; font-size: var(--step-small); margin-top: 8px; }
+
+/* 6. close */
+.close { background: var(--red); color: var(--ink); min-height: 100svh; padding: 140px var(--m) 0; overflow: hidden; display: flex; flex-direction: column; }
+.close-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 32px; }
+.close h2 { font-size: var(--step-head); line-height: 1; }
+.close h2 span { display: block; color: var(--white); }
+.close .btn { margin-top: 32px; }
+.links { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: var(--step-body); font-weight: 600; align-content: start; }
+.links a { text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+.legal { margin-top: auto; padding-top: 96px; display: flex; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; font-size: var(--step-small); }
+.legal p { max-width: 90ch; }
+.mark { font-size: clamp(7rem, 28vw, 30rem); font-weight: 600; letter-spacing: -0.05em; line-height: .8; white-space: nowrap; transform: translateY(24%); margin-top: 12px; color: var(--white); }
+
+/* entrances: content is visible without script, js opts in */
+.js .rise { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--d, 0) * 75ms); }
+.js .rise.in { opacity: 1; transform: none; }
+
+@media (max-width: 860px) {
+  .hero { padding-top: calc(16svh + 24px); }
+  .hero h1 { font-size: clamp(2.75rem, 14vw, 8.5rem); }
+  .hero-sign { width: 44vw; right: -4vw; top: calc(16svh + 48px + clamp(2.75rem, 14vw, 8.5rem) * 1.7); }
+  .hero-foot { flex-direction: column; align-items: start; }
+  .hero-foot p { font-size: var(--step-body); max-width: 34ch; }
+  .today { padding-top: 104px; }
+  .level { font-size: clamp(3rem, 17vw, 7rem); }
+  .brief, .ask-grid, .close-top { grid-template-columns: minmax(0, 1fr); }
+  .tower { display: none; }
+  .ask, .how { padding: 104px var(--m); }
+  .ask-photo { max-width: 70%; margin: 24px 0 0 auto; }
+  .card .tab { width: 150px; margin-left: calc(var(--i) * 40px); }
+  .stages { flex-direction: column; height: auto; }
+  .stage { min-width: 0; }
+  .stage .seg { height: auto; min-height: 96px; }
+  .stage:nth-child(1) .seg { min-height: 200px; } .stage:nth-child(2) .seg { min-height: 96px; }
+  .stage:nth-child(3) .seg { min-height: 120px; } .stage:nth-child(4) .seg { min-height: 132px; }
+  .list { padding-top: 104px; }
+  table, thead, tbody, tr, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  tr { padding: 14px 0; }
+  td { padding: 0; font-size: var(--step-lead); }
+  td.what, td.often { font-size: var(--step-small); display: inline; }
+  td.what::after { content: " · "; }
+  td:last-child { text-align: left; font-size: var(--step-small); margin-top: 2px; }
+  .coast { grid-template-columns: 1fr; }
+  .coast img:last-of-type { display: none; }
+  .close { padding-top: 104px; }
+  .mark { font-size: 34vw; }
+  .close h2 { font-size: clamp(1.75rem, 8.6vw, 3rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .rise { opacity: 1; transform: none; transition: none; }
+  .hero-sign img { animation: none; }
+  .today, .bar { transition: none; }
+}
 </style>
 </head>
 <body>
-<div class="phone">
-  <div class="top">
-    <div class="brand">
-      <b>SafeSD<span id="demoTag"></span></b>
-      <span class="seg" id="lang"><button data-v="en" class="on">EN</button><button data-v="es">ES</button></span>
-    </div>
-    <select id="place"></select>
-    <div class="chips" id="acts"></div>
-    <div style="margin-top:10px"><span class="seg" id="mode"><button data-v="live" class="on">Live data</button><button data-v="demo">Demo scenario</button></span></div>
-  </div>
-  <div id="out"></div>
-  <div class="ask">
-    <h2 id="askTitle">Ask SD</h2>
-    <form id="askForm"><input id="q" maxlength="300" aria-label="Your question" placeholder="Is it safe to swim today?"><button type="submit" id="askBtn">Ask</button></form>
-    <div class="sugg" id="sugg"></div>
-    <div id="answer" aria-live="polite"></div>
-  </div>
-</div>
-<script>
-const ACTS = ["beach","surf","dog","exercise","kids","sensitive"];
-const state = { lang:"en", mode:"live", acts:new Set(), place:null };
+<a class="skip" href="#today" data-i18n="skip">Skip to today's briefing</a>
 
-function seg(id, key) {
-  document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
-    document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b));
-    state[key] = b.dataset.v; load();
+<header class="bar" id="bar">
+  <a class="word" href="#top" translate="no">SafeSD</a>
+  <div class="bar-right">
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" aria-pressed="true"><span>EN</span></button>
+      <button type="button" data-lang="es" aria-pressed="false"><span>ES</span></button>
+    </div>
+    <a class="btn" href="#today"><span data-i18n="barCta">See Today</span></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" data-ink="light" aria-labelledby="hero-h">
+    <h1 id="hero-h"><span class="l1 rise">Safe today?</span><span class="l2 rise" style="--d:1" lang="es">¿Seguro hoy?</span></h1>
+    <figure class="hero-sign rise" style="--d:3">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Sewage_Contaminated_Water_%2816010657086%29.jpg/960px-Sewage_Contaminated_Water_%2816010657086%29.jpg"
+           width="960" height="606" fetchpriority="high"
+           alt="A bilingual County warning sign on the sand at Border Field State Park next to Imperial Beach: sewage contaminated water, keep out.">
+      <figcaption data-i18n="signCap">The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.</figcaption>
+    </figure>
+    <div class="hero-foot">
+      <p class="rise" style="--d:2" data-i18n="heroSub">San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.</p>
+      <a class="btn on-blue rise" style="--d:3" href="#today" data-i18n="heroCta">Check Your Beach</a>
+    </div>
+  </section>
+
+  <section class="today" id="today" data-level="green" data-ink="auto" aria-labelledby="today-h" aria-busy="true">
+    <figure class="tower" aria-hidden="true">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Imperial_Beach_lifeguard_stand_%28Unsplash%29.jpg/800px-Imperial_Beach_lifeguard_stand_%28Unsplash%29.jpg"
+           width="800" height="533" loading="lazy" alt="">
+    </figure>
+    <div class="today-head">
+      <div>
+        <h2 id="today-h" class="rise"><span data-i18n="todayIn">Today in</span> <span id="placeName">Imperial Beach</span></h2>
+        <p class="level rise" style="--d:1" id="level" aria-live="polite">Checking…</p>
+      </div>
+    </div>
+    <div class="places rise" style="--d:2" id="places" role="group" aria-label="Place"></div>
+    <div class="brief" id="out">
+      <div>
+        <p class="headline" id="headline"></p>
+        <ul class="items" id="items"></ul>
+        <p class="err" id="err" hidden></p>
+      </div>
+      <div class="side">
+        <div>
+          <h3 id="acts-h" data-i18n="actsH">What are you doing outside?</h3>
+          <div class="acts" id="acts" role="group" aria-labelledby="acts-h"></div>
+        </div>
+        <div>
+          <h3 id="mode-h" data-i18n="modeH">Data</h3>
+          <div class="mode" id="mode" role="group" aria-labelledby="mode-h">
+            <button type="button" data-mode="live" aria-pressed="true"><span data-i18n="live">Live data</span></button>
+            <button type="button" data-mode="demo" aria-pressed="false"><span data-i18n="demo">Demo scenario</span></button>
+          </div>
+          <span class="demo-tag" id="demoTag" hidden data-i18n="demoTag">Demo data, not today's</span>
+        </div>
+        <div class="sources" id="sources"></div>
+        <p class="disc" id="disc">SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ask" id="ask" data-ink="dark" aria-labelledby="ask-h">
+    <div class="ask-grid">
+      <div>
+        <h2 id="ask-h" class="rise" data-i18n="askH">Ask before you go</h2>
+        <p class="ask-intro rise" style="--d:1" data-i18n="askIntro">Answers come from the same live data as the briefing, with the source and the time it was checked.</p>
+        <div class="cards" id="cards"></div>
+        <form class="own" id="askForm" autocomplete="off">
+          <label for="q" data-i18n="ownLabel">Your own question</label>
+          <input id="q" name="question" type="text" maxlength="300" autocomplete="off" spellcheck="true" placeholder="Is the water safe at Mission Beach…">
+          <button class="btn" type="submit" id="askBtn" data-i18n="askBtn">Ask SafeSD</button>
+        </form>
+        <div class="own-answer" id="ownAnswer" aria-live="polite"></div>
+      </div>
+      <figure class="ask-photo rise" style="--d:2">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Lifeguard_Tower_19.jpg/800px-Lifeguard_Tower_19.jpg"
+             width="800" height="600" loading="lazy" alt="San Diego lifeguard tower 19 on the sand at Mission Beach.">
+        <figcaption data-i18n="towerCap">Tower 19, Mission Beach. Photo: RightCowLeftCoast, CC BY-SA 4.0.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="how" id="how" data-ink="light" aria-labelledby="how-h">
+    <h2 id="how-h" class="rise" data-i18n="howH">How it decides</h2>
+    <ol class="stages" style="list-style:none;padding:0">
+      <li class="stage rise" style="--d:1"><div class="seg" data-i18n="s1d">Every 5 minutes</div><p data-i18n="s1">First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.</p></li>
+      <li class="stage rise" style="--d:2"><div class="seg" data-i18n="s2d">Instantly</div><p data-i18n="s2">Then fixed rules set each level. No AI decides how serious anything is.</p></li>
+      <li class="stage rise" style="--d:3"><div class="seg" data-i18n="s3d">Under 3 seconds</div><p data-i18n="s3">Next, it writes plain words. Warnings use reviewed wording, never AI.</p></li>
+      <li class="stage rise" style="--d:4"><div class="seg" data-i18n="s4d">7 AM</div><p data-i18n="s4">Last, your briefing is ready before you head out.</p></li>
+    </ol>
+  </section>
+
+  <section class="list" id="sources-list" data-ink="light" aria-labelledby="list-h">
+    <h2 id="list-h" class="rise" data-i18n="listH">Where every word comes from</h2>
+    <p class="lede rise" style="--d:1" data-i18n="listLede">Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.</p>
+    <table class="rise" style="--d:2">
+      <thead><tr><th scope="col" data-i18n="thSource">Source</th><th scope="col" data-i18n="thWhat">What it tells you</th><th scope="col" data-i18n="thOften">Refreshed</th><th scope="col" data-i18n="thLast">Last checked</th></tr></thead>
+      <tbody id="srcRows"></tbody>
+    </table>
+    <figure class="coast rise" style="--d:1">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Tijuana_River_Estuary.jpg/1280px-Tijuana_River_Estuary.jpg"
+           width="1280" height="853" loading="lazy" alt="The Tijuana River estuary wetlands meeting the Pacific, just south of Imperial Beach.">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Torrey_Pines_cliffs.jpg/960px-Torrey_Pines_cliffs.jpg"
+           width="960" height="640" loading="lazy" alt="The sandstone cliffs at Torrey Pines above the beach and the Pacific.">
+      <figcaption><span data-i18n="coastCap">Seventy miles of coast, from the Tijuana River mouth to the Torrey Pines bluffs, and every stretch has its own risk.</span>
+        <small data-i18n="coastCredit">Tijuana River Estuary: Osbomb, CC BY 2.0. Torrey Pines cliffs: Dirk Hansen, CC BY-SA 3.0.</small></figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer class="close" id="close" data-ink="dark" aria-labelledby="close-h">
+  <div class="close-top">
+    <div>
+      <h2 id="close-h" class="rise"><span data-i18n="closeL1">Know before you go.</span><span lang="es">Sepa antes de ir.</span></h2>
+      <a class="btn on-red rise" style="--d:1" href="#today" data-i18n="closeCta">Check Today's Briefing</a>
+    </div>
+    <ul class="links rise" style="--d:2">
+      <li><a href="https://github.com/Iyanskiz/SafeSD">GitHub</a></li>
+      <li><a href="/docs" data-i18n="api">API</a></li>
+      <li><a href="https://www.alertsandiego.org/" data-i18n="official">AlertSanDiego</a></li>
+      <li><a href="https://www.sdbeachinfo.com/" data-i18n="county">County beach status</a></li>
+    </ul>
+  </div>
+  <div class="legal">
+    <p data-i18n="legal">Built by Iyan Shivshankar, Shourya Pallachulla and Alan Thomas for Prometheus AI. Not a replacement for official alerts; in an emergency call 911.</p>
+    <p data-i18n="credits">Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).</p>
+  </div>
+  <div class="mark" aria-hidden="true" translate="no">SafeSD</div>
+</footer>
+
+<script>
+document.documentElement.classList.add("js");
+const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
+const T = {
+  en: {
+    skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
+    heroSub: "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
+    signCap: "The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.",
+    todayIn: "Today in", actsH: "What are you doing outside?", modeH: "Data", live: "Live data", demo: "Demo scenario",
+    demoTag: "Demo data, not today's", levels: { green: "All clear.", yellow: "Heads up.", red: "Take care." },
+    checking: "Checking…", acts: { beach: "Beach", surf: "Surf", dog: "Dog walks", exercise: "Running", kids: "Kids", sensitive: "Health sensitive" },
+    sev: { extreme: "extreme", high: "high", moderate: "moderate", low: "low", info: "info" },
+    types: { heat: "heat", flood: "flood", fire_weather: "fire weather", surf: "surf", rip_current: "rip current", beach_hazard: "beach", wind: "wind", air_quality: "air quality", tide: "tide", water_quality: "water quality", other: "other" },
+    ai: "AI wording", stale: "older data", checked: "checked",
+    loadErr: "Couldn't load the briefing. Check your connection, then pick the place again.",
+    askH: "Ask before you go", askIntro: "Answers come from the same live data as the briefing, with the source and the time it was checked.",
+    ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…",
+    thinking: "Checking the data…", askErr: "Couldn't get an answer. Try again in a moment.", aiAnswer: "AI answer",
+    cards: [["Swimming", "Is it safe to swim today?"], ["Dogs", "Can I walk my dog on the beach?"], ["Air", "How's the air for a run?"], ["Heat", "Will it be too hot this afternoon?"], ["Tides", "When is high tide today?"]],
+    towerCap: "Tower 19, Mission Beach. Photo: RightCowLeftCoast, CC BY-SA 4.0.",
+    howH: "How it decides", s1d: "Every 5 minutes", s2d: "Instantly", s3d: "Under 3 seconds", s4d: "7 AM",
+    s1: "First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.",
+    s2: "Then fixed rules set each level. No AI decides how serious anything is.",
+    s3: "Next, it writes plain words. Warnings use reviewed wording, never AI.",
+    s4: "Last, your briefing is ready before you head out.",
+    listH: "Where every word comes from", listLede: "Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.",
+    thSource: "Source", thWhat: "What it tells you", thOften: "Refreshed", thLast: "Last checked", notYet: "on next request",
+    rows: [["nws_alerts", "NWS alerts", "Heat, flood, fire weather, surf, rip currents", "Every 5 min"],
+           ["nws_forecast", "NWS forecast", "Today's high and the hottest hours", "Hourly"],
+           ["county_beach", "SD County DEH", "Beach closures and water advisories", "Every 3 h"],
+           ["open_meteo_aq", "Air quality", "AQI for running, kids and asthma", "Hourly"],
+           ["noaa_tides", "NOAA tides", "High and low tides, king tides", "Every 6 h"]],
+    coastCap: "Seventy miles of coast, from the Tijuana River mouth to the Torrey Pines bluffs, and every stretch has its own risk.",
+    coastCredit: "Tijuana River Estuary: Osbomb, CC BY 2.0. Torrey Pines cliffs: Dirk Hansen, CC BY-SA 3.0.",
+    closeL1: "Know before you go.", closeCta: "Check Today's Briefing", api: "API", official: "AlertSanDiego", county: "County beach status",
+    legal: "Built by Iyan Shivshankar, Shourya Pallachulla and Alan Thomas for Prometheus AI. Not a replacement for official alerts; in an emergency call 911.",
+    credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
+  },
+  es: {
+    skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
+    heroSub: "San Diego publica sus alertas en una docena de sitios. SafeSD las lee todas y te dice qué hacer hoy, en inglés o en español.",
+    signCap: "El letrero real en la frontera, Imperial Beach. Foto: Tony Webster, CC BY 2.0.",
+    todayIn: "Hoy en", actsH: "¿Qué vas a hacer afuera?", modeH: "Datos", live: "En vivo", demo: "Escenario de prueba",
+    demoTag: "Datos de prueba, no de hoy", levels: { green: "Todo bien.", yellow: "Atención.", red: "Cuidado." },
+    checking: "Revisando…", acts: { beach: "Playa", surf: "Surf", dog: "Perro", exercise: "Correr", kids: "Niños", sensitive: "Salud sensible" },
+    sev: { extreme: "extremo", high: "alto", moderate: "moderado", low: "bajo", info: "info" },
+    types: { heat: "calor", flood: "inundación", fire_weather: "riesgo de incendio", surf: "oleaje", rip_current: "corriente de resaca", beach_hazard: "playa", wind: "viento", air_quality: "calidad del aire", tide: "marea", water_quality: "calidad del agua", other: "otro" },
+    ai: "texto con IA", stale: "datos viejos", checked: "revisado",
+    loadErr: "No se pudo cargar el informe. Revisa tu conexión y vuelve a elegir el lugar.",
+    askH: "Pregunta antes de ir", askIntro: "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
+    ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…",
+    thinking: "Revisando los datos…", askErr: "No se pudo obtener una respuesta. Intenta de nuevo en un momento.", aiAnswer: "respuesta con IA",
+    cards: [["Nadar", "¿Es seguro nadar hoy?"], ["Perros", "¿Puedo pasear a mi perro en la playa?"], ["Aire", "¿Cómo está el aire para correr?"], ["Calor", "¿Hará demasiado calor en la tarde?"], ["Mareas", "¿A qué hora es la marea alta hoy?"]],
+    towerCap: "Torre 19, Mission Beach. Foto: RightCowLeftCoast, CC BY-SA 4.0.",
+    howH: "Cómo decide", s1d: "Cada 5 minutos", s2d: "Al instante", s3d: "Menos de 3 segundos", s4d: "7 AM",
+    s1: "Primero, toma datos oficiales: alertas y pronóstico del NWS, pruebas de playa del Condado, mareas de NOAA, calidad del aire.",
+    s2: "Luego, reglas fijas ponen cada nivel. Ninguna IA decide qué tan grave es algo.",
+    s3: "Después, lo escribe en palabras simples. Las alertas usan textos revisados, nunca IA.",
+    s4: "Al final, tu informe está listo antes de salir.",
+    listH: "De dónde sale cada palabra", listLede: "Cinco fuentes públicas, revisadas con horario. Si una deja de responder, el informe dice qué tan viejos son sus datos.",
+    thSource: "Fuente", thWhat: "Qué te dice", thOften: "Se actualiza", thLast: "Última revisión", notYet: "en la próxima consulta",
+    rows: [["nws_alerts", "Alertas del NWS", "Calor, inundación, incendios, oleaje, corrientes", "Cada 5 min"],
+           ["nws_forecast", "Pronóstico del NWS", "La máxima de hoy y las horas de más calor", "Cada hora"],
+           ["county_beach", "Condado de SD (DEH)", "Playas cerradas y avisos de agua", "Cada 3 h"],
+           ["open_meteo_aq", "Calidad del aire", "AQI para correr, niños y asma", "Cada hora"],
+           ["noaa_tides", "Mareas de NOAA", "Mareas altas y bajas, mareas reales", "Cada 6 h"]],
+    coastCap: "Setenta millas de costa, desde la boca del río Tijuana hasta los acantilados de Torrey Pines, y cada tramo tiene su propio riesgo.",
+    coastCredit: "Estuario del río Tijuana: Osbomb, CC BY 2.0. Acantilados de Torrey Pines: Dirk Hansen, CC BY-SA 3.0.",
+    closeL1: "Know before you go.", closeCta: "Ver el informe de hoy", api: "API", official: "AlertSanDiego", county: "Estado de playas del Condado",
+    legal: "Hecho por Iyan Shivshankar, Shourya Pallachulla y Alan Thomas para Prometheus AI. No reemplaza las alertas oficiales; en una emergencia llama al 911.",
+    credits: "Fotos de Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
+  },
+};
+
+// state lives in the url so a link opens the same view
+const url = new URL(location.href);
+const pickLang = () => {
+  const q = url.searchParams.get("lang");
+  if (q === "en" || q === "es") return q;
+  return (navigator.languages || [navigator.language]).some(l => /^es\b/i.test(l)) ? "es" : "en";
+};
+const state = {
+  lang: pickLang(),
+  place: url.searchParams.get("place") || "imperial_beach",
+  acts: new Set((url.searchParams.get("acts") || "").split(",").filter(a => ACTS.includes(a))),
+  mode: url.searchParams.get("demo") === "true" ? "demo" : "live",
+  places: [], level: "green",
+};
+const t = () => T[state.lang];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function syncUrl() {
+  const u = new URL(location.href);
+  u.searchParams.set("place", state.place); u.searchParams.set("lang", state.lang);
+  state.acts.size ? u.searchParams.set("acts", [...state.acts].join(",")) : u.searchParams.delete("acts");
+  state.mode === "demo" ? u.searchParams.set("demo", "true") : u.searchParams.delete("demo");
+  history.replaceState(null, "", u);
+}
+function ago(iso) {
+  if (!iso) return t().notYet;
+  const rtf = new Intl.RelativeTimeFormat(state.lang, { numeric: "auto" });
+  const m = Math.round((new Date(iso) - Date.now()) / 60000);
+  if (Math.abs(m) < 60) return rtf.format(m, "minute");
+  if (Math.abs(m) < 1440) return rtf.format(Math.round(m / 60), "hour");
+  return rtf.format(Math.round(m / 1440), "day");
+}
+const pressed = (group, attr, val) => group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset[attr] === val)));
+
+function applyLang() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = t()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+  pressed(document.querySelector(".lang"), "lang", state.lang);
+  $("q").placeholder = t().ph;
+  renderActs(); renderCards(); renderRows();
+}
+function renderPlaces() {
+  $("places").innerHTML = state.places.map(p => `<button type="button" data-place="${esc(p.id)}" aria-pressed="${p.id === state.place}"><span>${esc(p.label)}</span></button>`).join("");
+  $("places").querySelectorAll("button").forEach(b => b.onclick = () => { state.place = b.dataset.place; pressed($("places"), "place", state.place); load(); });
+}
+function renderActs() {
+  $("acts").innerHTML = ACTS.map(a => `<button type="button" data-act="${a}" aria-pressed="${state.acts.has(a)}"><span>${esc(t().acts[a])}</span></button>`).join("");
+  $("acts").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const a = b.dataset.act; state.acts.has(a) ? state.acts.delete(a) : state.acts.add(a);
+    b.setAttribute("aria-pressed", String(state.acts.has(a))); load();
   });
 }
-seg("lang","lang"); seg("mode","mode");
 
-const acts = document.getElementById("acts");
-ACTS.forEach(a => {
-  const c = document.createElement("span"); c.className = "chip"; c.textContent = a;
-  c.onclick = () => { state.acts.has(a) ? state.acts.delete(a) : state.acts.add(a); c.classList.toggle("on"); load(); };
-  acts.appendChild(c);
-});
-
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m/60)} h ago` : `${Math.round(m/1440)} d ago`; };
-
-async function init() {
-  const sel = document.getElementById("place");
-  const places = await (await fetch("/places/presets")).json();
-  sel.innerHTML = places.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join("");
-  sel.onchange = () => { state.place = sel.value; load(); };
-  state.place = places[0].id; load();
-}
-
-let loadSeq = 0;  // a slow earlier request must not overwrite a newer one
+let seq = 0;
 async function load() {
-  const my = ++loadSeq;
-  const out = document.getElementById("out"); out.classList.add("loading");
+  const my = ++seq, today = $("today");
+  syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
+  const p = state.places.find(x => x.id === state.place);
+  if (p) $("placeName").textContent = p.label;
   const q = new URLSearchParams({ place_id: state.place, lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
     const r = await fetch(`/briefing?${q}`);
-    if (!r.ok) throw new Error(`API ${r.status}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const b = await r.json();
-    if (my !== loadSeq) return;
-    document.getElementById("demoTag").innerHTML = b.demo_mode ? '<span class="demo">DEMO DATA</span>' : "";
-    out.innerHTML = `
-      <div class="status ${b.overall}"><div class="lvl">${b.overall}</div><h1>${esc(b.headline)}</h1></div>
-      <div class="items">${b.items.map(i => `
-        <div class="item"><span class="dot sev-${i.severity}"></span>
-          <div>${esc(i.text)}<small>${esc(i.type.replace("_"," "))} · ${esc(i.severity)}${i.text_source === "ai" ? ' <span class="ai" title="Reworded by AI from the same data">AI wording</span>' : ""}</small></div></div>`).join("")}</div>
-      <div class="foot">
-        ${b.sources.map(s => `<div class="src"><a href="${esc(s.url)}" target="_blank">${esc(s.name)}</a> · ${ago(s.fetched_at)}${s.is_stale ? ' <span class="stale">stale</span>' : ""}</div>`).join("")}
-        <div style="margin-top:8px">${esc(b.disclaimer)}</div>
-      </div>`;
+    if (my !== seq) return;
+    state.level = b.overall; today.dataset.level = b.overall; tintBar(); setTimeout(tintBar, 560);
+    $("level").textContent = t().levels[b.overall] || b.overall;
+    $("headline").textContent = b.headline;
+    $("items").innerHTML = b.items.map(i => `<li>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
+    $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
+    $("disc").textContent = b.disclaimer;
+    $("demoTag").hidden = !b.demo_mode;
+    $("err").hidden = true;
   } catch (e) {
-    if (my !== loadSeq) return;
-    out.innerHTML = `<div class="err">Couldn't load the briefing (${esc(e.message)}).</div>`;
+    if (my !== seq) return;
+    $("level").textContent = "…"; $("headline").textContent = ""; $("items").innerHTML = "";
+    $("err").textContent = t().loadErr; $("err").hidden = false;
   }
-  out.classList.remove("loading");
+  $("out").classList.remove("busy"); today.setAttribute("aria-busy", "false");
+  renderRows();
 }
-const SUGG = {
-  en: ["Is it safe to swim today?", "Can I walk my dog?", "How's the air?"],
-  es: ["¿Es seguro nadar hoy?", "¿Puedo pasear a mi perro?", "¿Cómo está el aire?"],
+
+// ask sd as index cards: one open at a time, answers fetched when opened
+const answers = new Map();
+let openCard = 0;
+function renderCards() {
+  $("cards").innerHTML = t().cards.map(([topic, q], i) => `
+    <div class="card" style="--i:${i}" data-open="${i === openCard}">
+      <span class="tab">${esc(topic)}</span>
+      <div class="body"><button type="button" class="q" aria-expanded="${i === openCard}" aria-controls="a${i}" data-i="${i}">${esc(q)}</button>
+        <div class="a" id="a${i}" aria-live="polite"></div></div>
+    </div>`).join("");
+  $("cards").querySelectorAll("button.q").forEach(b => b.onclick = () => { openCard = +b.dataset.i; renderCards(); });
+  const box = $(`a${openCard}`);
+  fillAnswer(box, t().cards[openCard][1]);
+}
+async function ask(question) {
+  const key = `${state.lang}|${state.place}|${state.mode}|${question}`;
+  if (answers.has(key)) return answers.get(key);
+  const pr = fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, place_id: state.place, lang: state.lang, demo: state.mode === "demo" }) })
+    .then(async r => { const a = await r.json(); if (!r.ok) throw new Error(typeof a.detail === "string" ? a.detail : `HTTP ${r.status}`); return a; });
+  answers.set(key, pr); pr.catch(() => answers.delete(key));
+  return pr;
+}
+function answerHtml(a) {
+  return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p>${esc(a.answer)}</p>
+    <small>${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`).join(" · ")}${a.answered_by === "ai" ? ` · ${esc(t().aiAnswer)}` : ""}</small>`;
+}
+async function fillAnswer(box, question) {
+  box.textContent = t().thinking;
+  try { const a = await ask(question); if (box.isConnected) box.innerHTML = answerHtml(a); }
+  catch (e) { if (box.isConnected) box.textContent = t().askErr; }
+}
+$("askForm").onsubmit = async e => {
+  e.preventDefault();
+  const question = $("q").value.trim(); if (question.length < 2) { $("q").focus(); return; }
+  const btn = $("askBtn"); btn.disabled = true;
+  await fillAnswer($("ownAnswer"), question);
+  btn.disabled = false;
 };
-const UI = { en: { title: "Ask SD", btn: "Ask", ph: "Is it safe to swim today?", err: "Couldn't get an answer" },
-             es: { title: "Pregúntale a SD", btn: "Preguntar", ph: "¿Es seguro nadar hoy?", err: "No se pudo obtener una respuesta" } };
 
-function renderAskUi() {
-  const t = UI[state.lang];
-  document.getElementById("askTitle").textContent = t.title;
-  document.getElementById("askBtn").textContent = t.btn;
-  document.getElementById("q").placeholder = t.ph;
-  document.getElementById("sugg").innerHTML = SUGG[state.lang].map(x => `<button type="button" class="chip">${esc(x)}</button>`).join("");
-  document.querySelectorAll("#sugg .chip").forEach(c => c.onclick = () => { document.getElementById("q").value = c.textContent; askSd(); });
-  document.getElementById("answer").innerHTML = "";
+// source table with the real last-checked times from /health
+let health = null;
+function renderRows() {
+  const src = (health && health.sources) || {};
+  $("srcRows").innerHTML = t().rows.map(([k, name, what, often]) => `<tr><td>${esc(name)}</td><td class="what">${esc(what)}</td><td class="often">${esc(often)}</td><td>${esc(ago(src[k] && src[k].last_success))}</td></tr>`).join("");
+}
+async function loadHealth() {
+  try { health = await (await fetch("/health")).json(); renderRows(); } catch (e) { /* table keeps "on next request" */ }
 }
 
-let askSeq = 0;
-async function askSd() {
-  const my = ++askSeq;
-  const box = document.getElementById("answer"), question = document.getElementById("q").value.trim();
-  if (question.length < 2) return;
-  box.innerHTML = '<div class="answer loading">…</div>';
+// header takes the ink of the chapter under it
+const bar = $("bar");
+function tintBar() {
+  const y = bar.getBoundingClientRect().height / 2;
+  const el = [...document.querySelectorAll("[data-ink]")].find(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+  if (!el) return;
+  let ink = el.dataset.ink;
+  if (ink === "auto") ink = "dark";
+  bar.dataset.ink = ink;
+  // the bar sits on the chapter's own colour, so nothing reads through it
+  bar.style.backgroundColor = scrollY < 8 ? "transparent" : getComputedStyle(el).backgroundColor;
+}
+let ticking = false;
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { tintBar(); ticking = false; }); } }, { passive: true });
+
+// entrances, once per element
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px", threshold: 0 }) : null;
+document.querySelectorAll(".rise").forEach(el => io && !el.closest(".hero") ? io.observe(el) : el.classList.add("in"));
+
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); });
+$("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); });
+
+(async function init() {
+  pressed($("mode"), "mode", state.mode);
+  applyLang(); tintBar();
   try {
-    const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, place_id: state.place, lang: state.lang, demo: state.mode === "demo" }) });
-    const a = await r.json();
-    if (my !== askSeq) return;
-    if (!r.ok) throw new Error(typeof a.detail === "string" ? a.detail : `API ${r.status}`);
-    box.innerHTML = `<div class="answer">
-      ${a.alerts.map(x => `<div class="alert">⚠ ${esc(x)}</div>`).join("")}
-      <div>${esc(a.answer)}</div>
-      <small>${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank">${esc(s.name)}</a> · ${ago(s.fetched_at)}`).join(" · ")}
-      ${a.answered_by === "ai" ? ' · <span class="ai">AI answer</span>' : ""}</small></div>`;
-  } catch (e) {
-    box.innerHTML = `<div class="answer err">${UI[state.lang].err} (${esc(e.message)}).</div>`;
-  }
-}
-document.getElementById("askForm").onsubmit = e => { e.preventDefault(); askSd(); };
-document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", renderAskUi));
-renderAskUi();
-init();
+    state.places = await (await fetch("/places/presets")).json();
+    if (!state.places.some(p => p.id === state.place)) state.place = state.places[0].id;
+    renderPlaces();
+  } catch (e) { /* load() shows the error */ }
+  load(); loadHealth();
+})();
 </script>
 </body>
 </html>
