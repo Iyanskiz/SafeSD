@@ -7,6 +7,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import db, sources  # noqa: E402
+from app.briefing import llm  # noqa: E402
+from app.routers import ask as ask_router  # noqa: E402
 from app.config import Settings, get_settings  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -16,7 +18,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 def clean(monkeypatch):
     # tests never read the real .env and never touch the real db
     monkeypatch.setitem(Settings.model_config, "env_file", None)
-    for k in ("AIRNOW_API_KEY", "KING_TIDE_FT"):
+    for k in ("AIRNOW_API_KEY", "KING_TIDE_FT", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("DATABASE_URL", "sqlite:///:memory:")
     monkeypatch.setenv("SCHEDULER_ENABLED", "false")
@@ -24,10 +26,14 @@ def clean(monkeypatch):
     get_settings.cache_clear()
     db.reset_cache()
     sources.reset_state()
+    llm.reset_state()
+    ask_router.reset_limits()
     yield
     get_settings.cache_clear()
     db.reset_cache()
     sources.reset_state()
+    llm.reset_state()
+    ask_router.reset_limits()
 
 
 @pytest.fixture
