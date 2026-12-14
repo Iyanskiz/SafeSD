@@ -315,6 +315,86 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .fab { right: 50%; translate: 50% 0; }
 }
 
+/* plans: one answer per activity, picked with tabs */
+.plans { background: var(--ink); color: var(--white); padding: 140px var(--m); }
+.plans h2 { font-size: var(--step-head); max-width: 16ch; }
+.plans-intro { font-size: var(--step-lead); line-height: 1.35; max-width: 40ch; margin-top: 18px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 48px; }
+.tabs button {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 24px 0 18px; border: 0; border-radius: var(--radius);
+  background: rgba(255, 255, 255, .1); color: var(--white); font-size: var(--step-body); font-weight: 600;
+  transition: background-color .2s var(--ease), color .2s var(--ease), transform .18s var(--ease);
+}
+.tabs button:hover { background: rgba(255, 255, 255, .2); }
+.tabs button:active { transform: scale(.95); }
+.tabs button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
+.vd { width: 12px; height: 12px; border-radius: 50%; flex: none; background: rgba(255, 255, 255, .3); transition: background-color .3s var(--ease); }
+.vd[data-v="go"] { background: var(--blue); } .vd[data-v="care"] { background: var(--yellow); }
+.vd[data-v="skip"] { background: var(--red); } .vd[data-v="na"] { background: #8a8a8a; }
+.plan { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); margin-top: 56px; align-items: start; }
+.plan-for { font-size: var(--step-body); font-weight: 600; margin-bottom: 16px; }
+.verdict {
+  display: inline-block; font-size: clamp(2.75rem, 7vw, 6.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1;
+  padding: .08em .4em .14em; border-radius: var(--radius); background: rgba(255, 255, 255, .12); color: var(--white);
+  transition: background-color .4s var(--ease), color .4s var(--ease);
+}
+.verdict[data-v="go"] { background: var(--white); color: var(--blue); }
+.verdict[data-v="care"] { background: var(--yellow); color: var(--ink); }
+.verdict[data-v="skip"] { background: var(--red); color: var(--ink); }
+.verdict[data-v="na"] { background: var(--soft); color: var(--white); }
+.verdict.swap { animation: swap .55s var(--ease); }
+.facts { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; }
+.facts li { font-size: var(--step-lead); line-height: 1.3; max-width: 40ch; animation: pop .5s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.best h3 { font-size: var(--step-body); font-weight: 600; letter-spacing: 0; }
+.best-time { font-size: var(--step-lead); font-weight: 600; line-height: 1.25; color: var(--yellow); max-width: 24ch; margin-top: 10px; min-height: 1.25em; }
+.best .btn { margin-top: 28px; background: var(--yellow); color: var(--ink); }
+.best .btn:hover { background: var(--white); }
+
+/* the map: the coast in the page's own colours, places as pills, beach closures as dots */
+.mapsec { background: var(--yellow); color: var(--ink); padding: 140px 0 0; }
+.map-head { padding: 0 var(--m); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: end; }
+.mapsec h2 { font-size: var(--step-head); max-width: 14ch; }
+.map-intro { font-size: var(--step-lead); line-height: 1.35; max-width: 36ch; margin-top: 18px; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-weight: 600; }
+.legend i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 10px; vertical-align: -2px; border: 2px solid var(--ink); }
+.legend .lg-red { background: var(--red); } .legend .lg-yellow { background: var(--yellow); }
+.map-wrap { position: relative; margin-top: 56px; }
+#map { position: relative; height: clamp(480px, 82vh, 860px); background: var(--blue); }
+#map .maplibregl-canvas { opacity: 0; transition: opacity .9s var(--ease); }
+#map.ready .maplibregl-canvas { opacity: 1; }
+.map-card {
+  position: absolute; left: var(--m); bottom: var(--m); z-index: 3; display: grid; gap: 10px; justify-items: start;
+  width: min(380px, calc(100% - var(--m) * 2)); padding: 22px 24px 24px; border-radius: 28px; background: var(--ink); color: var(--white);
+}
+.map-card.bump { animation: bump .55s cubic-bezier(.34, 1.4, .64, 1); }
+@keyframes bump { from { transform: translateY(12px) scale(.97); opacity: .5; } }
+.map-card p { font-size: var(--step-body); line-height: 1.4; }
+.map-card .now-level { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+.map-card .btn { margin-top: 6px; background: var(--yellow); color: var(--ink); }
+.map-card .btn:hover { background: var(--white); }
+.map-note { font-size: var(--step-small); color: #c9c9c9; }
+.map-card .now-place::first-letter, .pin.spot span::first-letter { text-transform: uppercase; }
+.pin {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 9px 15px 9px 10px; cursor: pointer; white-space: nowrap;
+  background: var(--ink); color: var(--white); font: 600 15px/1 "Roundo", ui-rounded, system-ui, sans-serif; transform-origin: 50% 100%;
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background-color .2s, color .2s;
+}
+.pin:hover { transform: translateY(-3px) scale(1.06); }
+.pin[aria-pressed="true"] { background: var(--white); color: var(--ink); transform: scale(1.16); }
+.pin-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; background: #8a8a8a; }
+.pin[data-level="green"] .pin-dot { background: var(--white); }
+.pin[data-level="green"][aria-pressed="true"] .pin-dot, .pin.spot[data-level="green"] .pin-dot { background: var(--blue); }
+.pin[data-level="yellow"] .pin-dot { background: var(--yellow); }
+.pin[data-level="red"] .pin-dot { background: var(--red); }
+.pin.spot { background: var(--yellow); color: var(--ink); animation: drop .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.pin.spot[data-level="yellow"] .pin-dot { background: var(--ink); }
+@keyframes drop { from { transform: translateY(-48px) scale(.6); opacity: 0; } }
+.beach-pop .maplibregl-popup-content { background: var(--ink); color: var(--white); border-radius: 18px; padding: 12px 16px; font: 500 15px/1.35 "Roundo", system-ui, sans-serif; box-shadow: none; }
+.beach-pop .maplibregl-popup-content strong { display: block; font-weight: 600; }
+.beach-pop .maplibregl-popup-tip { display: none; }
+#map .maplibregl-ctrl-group { border-radius: 22px; overflow: hidden; box-shadow: none; }
+#map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+
 /* entrances: content is visible without script, js opts in */
 .js .rise { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--d, 0) * 75ms); }
 .js .rise.in { opacity: 1; transform: none; }
@@ -340,6 +420,12 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .stage .seg { height: auto; min-height: 96px; }
   .stage:nth-child(1) .seg { min-height: 200px; } .stage:nth-child(2) .seg { min-height: 96px; }
   .stage:nth-child(3) .seg { min-height: 120px; } .stage:nth-child(4) .seg { min-height: 132px; }
+  .plans, .mapsec { padding-top: 104px; }
+  .plans { padding-bottom: 104px; }
+  .plan, .map-head { grid-template-columns: minmax(0, 1fr); }
+  .tabs button { min-height: 48px; padding: 0 18px 0 14px; }
+  #map { height: 64svh; }
+  .map-card { position: static; width: auto; border-radius: 0; padding: 24px var(--m) 32px; }
   .list { padding-top: 104px; }
   table, thead, tbody, tr, td { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -361,6 +447,8 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .today, .bar { transition: none; }
   .level.swap, .thread li, .w, .thread .wait span { animation: none; }
   .fab, .sheet, body.asking .sheet, .scrim { transition: none; }
+  .verdict.swap, .facts li, .map-card.bump, .pin.spot { animation: none; }
+  .pin, #map .maplibregl-canvas { transition: none; }
 }
 </style>
 </head>
@@ -436,6 +524,47 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
     </div>
   </section>
 
+  <section class="plans" id="plans" data-ink="light" aria-labelledby="plans-h">
+    <h2 id="plans-h" class="rise" data-i18n="plansH">Your plans, checked</h2>
+    <p class="plans-intro rise" style="--d:1" data-i18n="plansIntro">Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.</p>
+    <div class="tabs rise" style="--d:2" id="tabs" role="group" data-i18n-label="plansH" aria-label="Your plans, checked"></div>
+    <div class="plan" aria-live="polite">
+      <div>
+        <p class="plan-for" id="planFor"></p>
+        <p class="verdict" id="verdict" data-v="">Checking…</p>
+        <ul class="facts" id="facts"></ul>
+      </div>
+      <div class="best">
+        <h3 data-i18n="bestH">Best time today</h3>
+        <p class="best-time" id="bestTime"></p>
+        <button class="btn" type="button" id="askPlan" aria-haspopup="dialog" aria-controls="sheet"><span data-i18n="askPlan">Ask about this</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mapsec" id="mapsec" data-ink="dark" aria-labelledby="map-h">
+    <div class="map-head">
+      <div>
+        <h2 id="map-h" class="rise" data-i18n="mapH">The whole coast, right now</h2>
+        <p class="map-intro rise" style="--d:1" data-i18n="mapIntro">Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.</p>
+      </div>
+      <ul class="legend rise" style="--d:2">
+        <li><i class="lg-red"></i><span data-i18n="lgClosed">Beach water closed</span></li>
+        <li><i class="lg-yellow"></i><span data-i18n="lgAdvisory">Water advisory or warning</span></li>
+      </ul>
+    </div>
+    <div class="map-wrap">
+      <div id="map" role="region" data-i18n-label="mapH" aria-label="Map"></div>
+      <div class="map-card" id="mapCard" aria-live="polite">
+        <span class="now-place" id="mcPlace">Imperial Beach</span>
+        <span class="now-level" id="mcLevel" data-level="green">Checking…</span>
+        <p id="mcLine"></p>
+        <a class="btn" href="#today" data-i18n="seeBrief">See the full briefing</a>
+        <span class="map-note" id="mapNote"></span>
+      </div>
+    </div>
+  </section>
+
   <section class="ask" id="ask" data-ink="dark" aria-labelledby="ask-h">
     <div class="ask-grid">
       <div>
@@ -500,6 +629,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   <div class="legal">
     <p data-i18n="legal">Built by Iyan Shivshankar, Shourya Pallachulla and Alan Thomas for Prometheus AI. Not a replacement for official alerts; in an emergency call 911.</p>
     <p data-i18n="credits">Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).</p>
+    <p data-i18n="mapCredit">Map: OpenFreeMap, OpenMapTiles, data © OpenStreetMap contributors.</p>
   </div>
   <div class="mark" id="mark" aria-hidden="true" translate="no">SafeSD</div>
 </footer>
@@ -530,6 +660,15 @@ document.documentElement.classList.add("js");
 const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
+    plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
+    planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.",
+    planQ: { beach: "Is it a good day to swim here?", surf: "Is it a good day to surf here?", dog: "Is it safe to walk my dog today?",
+             exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
+    mapH: "The whole coast, right now", mapIntro: "Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.",
+    lgClosed: "Beach water closed", lgAdvisory: "Water advisory or warning", seeBrief: "See the full briefing", pin: "this spot",
+    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map couldn't load. Pick a place in the briefing instead.",
+    beachStatus: { closure: "Closed: polluted water", warning: "Warning: bacteria above state limits", advisory: "Advisory: avoid water contact" },
+    mapCredit: "Map: OpenFreeMap, OpenMapTiles, data © OpenStreetMap contributors.",
     skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
     heroSub: "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
     signCap: "The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.",
@@ -567,6 +706,15 @@ const T = {
     credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
   },
   es: {
+    plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
+    planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.",
+    planQ: { beach: "¿Es buen día para nadar aquí?", surf: "¿Es buen día para surfear aquí?", dog: "¿Es seguro pasear a mi perro hoy?",
+             exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
+    mapH: "Toda la costa, ahora mismo", mapIntro: "Toca un lugar para cambiar el informe. Toca cualquier otro punto del condado de San Diego para revisar ese lugar exacto.",
+    lgClosed: "Agua de playa cerrada", lgAdvisory: "Aviso o advertencia del agua", seeBrief: "Ver el informe completo", pin: "este punto",
+    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa no cargó. Elige un lugar en el informe.",
+    beachStatus: { closure: "Cerrada: agua contaminada", warning: "Advertencia: bacterias sobre el límite", advisory: "Aviso: evita el contacto con el agua" },
+    mapCredit: "Mapa: OpenFreeMap, OpenMapTiles, datos © colaboradores de OpenStreetMap.",
     skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
     heroSub: "San Diego publica sus alertas en una docena de sitios. SafeSD las lee todas y te dice qué hacer hoy, en inglés o en español.",
     signCap: "El letrero real en la frontera, Imperial Beach. Foto: Tony Webster, CC BY 2.0.",
@@ -618,7 +766,10 @@ const state = {
   acts: new Set((url.searchParams.get("acts") || "").split(",").filter(a => ACTS.includes(a))),
   mode: url.searchParams.get("demo") === "true" ? "demo" : "live",
   places: [], level: "green",
+  at: (m => m ? { lat: +m[1], lon: +m[2] } : null)((url.searchParams.get("at") || "").match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/)),
+  plan: null,
 };
+state.plan = ACTS.includes(url.searchParams.get("plan")) ? url.searchParams.get("plan") : [...state.acts][0] || "beach";
 const t = () => T[state.lang];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -627,6 +778,8 @@ function syncUrl() {
   u.searchParams.set("place", state.place); u.searchParams.set("lang", state.lang);
   state.acts.size ? u.searchParams.set("acts", [...state.acts].join(",")) : u.searchParams.delete("acts");
   state.mode === "demo" ? u.searchParams.set("demo", "true") : u.searchParams.delete("demo");
+  state.at ? u.searchParams.set("at", `${state.at.lat},${state.at.lon}`) : u.searchParams.delete("at");
+  u.searchParams.set("plan", state.plan);
   history.replaceState(null, "", u);
 }
 function ago(iso) {
@@ -645,17 +798,19 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", t()[el.dataset.i18nLabel]));
   pressed(document.querySelector(".lang"), "lang", state.lang);
   $("q").placeholder = t().ph; $("sq").placeholder = t().sheetPh;
-  renderActs(); renderCards(); renderRows(); renderSugs(); renderAiStatus();
+  renderActs(); renderCards(); renderRows(); renderSugs(); renderAiStatus(); renderPlans();
 }
 function renderPlaces() {
-  $("places").innerHTML = state.places.map(p => `<button type="button" data-place="${esc(p.id)}" aria-pressed="${p.id === state.place}"><span>${esc(p.label)}</span></button>`).join("");
-  $("places").querySelectorAll("button").forEach(b => b.onclick = () => { state.place = b.dataset.place; pressed($("places"), "place", state.place); load(); });
+  $("places").innerHTML = state.places.map(p => `<button type="button" data-place="${esc(p.id)}" aria-pressed="${!state.at && p.id === state.place}"><span>${esc(p.label)}</span></button>`).join("");
+  $("places").querySelectorAll("button").forEach(b => b.onclick = () => pickPlace(b.dataset.place));
 }
 function renderActs() {
   $("acts").innerHTML = ACTS.map(a => `<button type="button" data-act="${a}" aria-pressed="${state.acts.has(a)}"><span>${esc(t().acts[a])}</span></button>`).join("");
   $("acts").querySelectorAll("button").forEach(b => b.onclick = () => {
     const a = b.dataset.act; state.acts.has(a) ? state.acts.delete(a) : state.acts.add(a);
-    b.setAttribute("aria-pressed", String(state.acts.has(a))); load();
+    b.setAttribute("aria-pressed", String(state.acts.has(a)));
+    if (state.acts.has(a)) state.plan = a;  // turning one on shows its answer in the plans section
+    load();
   });
 }
 
@@ -663,9 +818,10 @@ let seq = 0;
 async function load() {
   const my = ++seq, today = $("today");
   syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
-  const p = state.places.find(x => x.id === state.place);
-  if (p) { $("placeName").textContent = p.label; $("sheetPlace").textContent = p.label; $("nowPlace").textContent = p.label; }
-  const q = new URLSearchParams({ place_id: state.place, lang: state.lang, activities: [...state.acts].join(",") });
+  const label = placeLabel();
+  for (const id of ["placeName", "sheetPlace", "nowPlace", "mcPlace"]) $(id).textContent = label;
+  markPressed(); placeSpot(); loadInsights(my);
+  const q = new URLSearchParams({ ...placeQuery(), lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
     const r = await fetch(`/briefing?${q}`);
@@ -679,6 +835,10 @@ async function load() {
     // the level word is already in the pill, so keep only what comes after "...today:"
     const rest = b.headline.split(": ").slice(1).join(": ");
     $("nowLine").textContent = rest ? rest[0].toUpperCase() + rest.slice(1) : b.headline;
+    $("mcLevel").textContent = $("nowLevel").textContent; $("mcLevel").dataset.level = b.overall; $("mcLine").textContent = $("nowLine").textContent;
+    $("mapNote").textContent = "";
+    if (spotMarker) spotMarker.getElement().querySelector(".pin").dataset.level = b.overall;
+    const card = $("mapCard"); card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
     $("items").innerHTML = b.items.map(i => `<li>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
     $("disc").textContent = b.disclaimer;
@@ -687,7 +847,7 @@ async function load() {
     $("err").hidden = true;
   } catch (e) {
     if (my !== seq) return;
-    $("level").textContent = "…"; $("headline").textContent = ""; $("nowLevel").textContent = "…"; $("nowLine").textContent = ""; $("items").innerHTML = "";
+    $("level").textContent = "…"; $("headline").textContent = ""; $("nowLevel").textContent = $("mcLevel").textContent = "…"; $("nowLine").textContent = $("mcLine").textContent = ""; $("items").innerHTML = "";
     $("err").textContent = t().loadErr; $("err").hidden = false;
   }
   $("out").classList.remove("busy"); today.setAttribute("aria-busy", "false");
@@ -709,10 +869,10 @@ function renderCards() {
   fillAnswer(box, t().cards[openCard][1]);
 }
 async function ask(question) {
-  const key = `${state.lang}|${state.place}|${state.mode}|${question}`;
+  const key = `${state.lang}|${placeKey()}|${state.mode}|${question}`;
   if (answers.has(key)) return answers.get(key);
   const pr = fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, place_id: state.place, lang: state.lang, demo: state.mode === "demo" }) })
+    body: JSON.stringify({ question, ...placeQuery(), lang: state.lang, demo: state.mode === "demo" }) })
     .then(async r => { const a = await r.json(); if (!r.ok) throw new Error(typeof a.detail === "string" ? a.detail : `HTTP ${r.status}`); return a; });
   answers.set(key, pr); pr.catch(() => answers.delete(key));
   return pr;
@@ -736,7 +896,7 @@ function setLevel(text) {
 
 // the sheet: one conversation about the place you're looking at, open from anywhere
 let lastFocus = null, threadPlace = null;
-const placeLabel = () => (state.places.find(x => x.id === state.place) || {}).label || state.place;
+const placeLabel = () => state.at ? t().pin : (state.places.find(x => x.id === state.place) || {}).label || state.place;
 function openSheet() {
   if (document.body.classList.contains("asking")) { $("sq").focus(); return; }
   lastFocus = document.activeElement;
@@ -767,8 +927,8 @@ async function send(question) {
   if (question.length < 2) { $("sq").focus(); return; }
   openSheet();
   const th = $("thread");
-  if (threadPlace && threadPlace !== state.place) th.insertAdjacentHTML("beforeend", `<li class="note">${esc(t().nowAsking)} ${esc(placeLabel())}</li>`);
-  threadPlace = state.place;
+  if (threadPlace && threadPlace !== placeKey()) th.insertAdjacentHTML("beforeend", `<li class="note">${esc(t().nowAsking)} ${esc(placeLabel())}</li>`);
+  threadPlace = placeKey();
   th.insertAdjacentHTML("beforeend", `<li class="me">${esc(question)}</li>`);
   const li = document.createElement("li");
   li.className = "bot wait"; li.setAttribute("aria-label", t().thinking); li.innerHTML = "<span></span><span></span><span></span>";
@@ -802,6 +962,166 @@ addEventListener("keydown", e => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 });
+
+// where the briefing is for: a preset, or a spot tapped on the map
+const placeQuery = () => state.at ? { lat: state.at.lat, lon: state.at.lon, label: t().pin } : { place_id: state.place };
+const placeKey = () => state.at ? `${state.at.lat},${state.at.lon}` : state.place;
+function pickPlace(id) {
+  state.at = null; state.place = id;
+  pressed($("places"), "place", id); load(); flyToCurrent();
+}
+
+// plans: one verdict per activity from /insights, all rules
+let insights;
+async function loadInsights(my) {
+  const q = new URLSearchParams({ ...placeQuery(), lang: state.lang });
+  if (state.mode === "demo") q.set("demo", "true");
+  try {
+    const r = await fetch(`/insights?${q}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+    if (my !== seq) return;
+    insights = d;
+  } catch (e) { if (my !== seq) return; insights = null; }
+  renderPlans(true);
+}
+function renderPlans(animate) {
+  const find = a => insights && insights.activities.find(x => x.activity === a);
+  $("tabs").innerHTML = ACTS.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === state.plan}"><i class="vd" data-v="${(find(a) || {}).verdict || ""}"></i><span>${esc(t().acts[a])}</span></button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { if (state.plan === b.dataset.a) return; state.plan = b.dataset.a; syncUrl(); renderPlans(true); });
+  const i = find(state.plan), v = $("verdict");
+  $("planFor").textContent = t().planFor(t().acts[state.plan], placeLabel());
+  const text = i ? i.say : insights === null ? "…" : t().checking;
+  if (animate || v.textContent !== text) { v.textContent = text; v.classList.remove("swap"); void v.offsetWidth; if (!still.matches) v.classList.add("swap"); }
+  v.dataset.v = i ? i.verdict : "";
+  $("facts").innerHTML = i ? i.points.map((p, n) => `<li style="--i:${n}">${esc(p)}</li>`).join("") : "";
+  $("bestTime").textContent = i ? i.best || t().noBest : "";
+}
+$("askPlan").onclick = () => send(t().planQ[state.plan]);
+
+// the map. maplibre + openfreemap tiles (free, no key), loaded only when you get near it
+const ML = { js: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js", jsSri: "sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF",
+             css: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css", cssSri: "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" };
+const COUNTY = { s: 32.5, n: 33.55, w: -117.65, e: -116.05 };
+const INK = "#0a0a0a", BLUE = "#2436ff", RED = "#ff3b1f", YELLOW = "#ffd400";
+let map = null, mapReady = false, mapSeen = false, flown = false, overview = null, spotMarker = null, popup = null;
+const pinMarkers = {};
+function loadMapLib() {
+  return new Promise((res, rej) => {
+    if (window.maplibregl) return res();
+    const l = Object.assign(document.createElement("link"), { rel: "stylesheet", href: ML.css, integrity: ML.cssSri, crossOrigin: "anonymous" });
+    const s = Object.assign(document.createElement("script"), { src: ML.js, integrity: ML.jsSri, crossOrigin: "anonymous", onload: res, onerror: rej });
+    document.head.append(l, s);
+  });
+}
+async function loadOverview() {
+  const q = new URLSearchParams({ lang: state.lang });
+  if (state.mode === "demo") q.set("demo", "true");
+  try { overview = await (await fetch(`/overview?${q}`)).json(); } catch (e) { overview = null; }
+  drawOverview();
+}
+// repaint the map in the page's colours: white land, blue sea, ink labels
+function recolor() {
+  for (const l of map.getStyle().layers) {
+    const id = l.id, set = (k, v) => { try { map.setPaintProperty(id, k, v); } catch (e) { /* layer without that paint */ } };
+    if (l.type === "background") set("background-color", "#ffffff");
+    else if (id === "water") set("fill-color", BLUE);
+    else if (l.type === "fill") set("fill-color", id === "park" || id.startsWith("landcover") ? "#eceeff" : "#f2f2f2");
+    else if (l.type === "line") set("line-color", id.startsWith("waterway") ? BLUE : id.startsWith("boundary") ? "#c4c4c4" : "#e0e0e0");
+    else if (l.type === "symbol") {
+      const sea = id.startsWith("water");
+      set("text-color", sea ? "#ffffff" : INK); set("text-halo-color", sea ? BLUE : "#ffffff");
+    }
+  }
+}
+function pinEl(label, level, cls = "") {
+  const wrap = document.createElement("div");
+  wrap.className = "pin-wrap";
+  wrap.innerHTML = `<button type="button" class="pin ${cls}" data-level="${level || ""}"><i class="pin-dot"></i><span>${esc(label)}</span></button>`;
+  return wrap;
+}
+function markPressed() {
+  for (const id in pinMarkers) pinMarkers[id].getElement().querySelector(".pin").setAttribute("aria-pressed", String(!state.at && id === state.place));
+}
+function drawOverview() {
+  if (!mapReady || !overview) return;
+  for (const p of overview.places) {
+    if (!pinMarkers[p.id]) {
+      const el = pinEl(p.label, p.overall);
+      el.querySelector(".pin").onclick = e => { e.stopPropagation(); pickPlace(p.id); };
+      pinMarkers[p.id] = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([p.lon, p.lat]).addTo(map);
+    }
+    const b = pinMarkers[p.id].getElement().querySelector(".pin");
+    b.dataset.level = p.overall || "";
+    b.setAttribute("aria-label", `${p.label}: ${p.overall ? t().levels[p.overall] : "…"}`);
+  }
+  markPressed();
+  const data = { type: "FeatureCollection", features: overview.beaches.map(b => ({ type: "Feature", properties: { name: b.name, status: b.status }, geometry: { type: "Point", coordinates: [b.lon, b.lat] } })) };
+  if (map.getSource("beaches")) { map.getSource("beaches").setData(data); return; }
+  map.addSource("beaches", { type: "geojson", data });
+  map.addLayer({ id: "beach-ring", type: "circle", source: "beaches", paint: {
+    "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 9, 13, 18], "circle-color": ["match", ["get", "status"], "closure", RED, YELLOW], "circle-opacity": 0.3 } });
+  map.addLayer({ id: "beach-dots", type: "circle", source: "beaches", paint: {
+    "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 4.5, 13, 9], "circle-color": ["match", ["get", "status"], "closure", RED, YELLOW],
+    "circle-stroke-color": INK, "circle-stroke-width": 2 } });
+}
+function placeSpot() {
+  if (!mapReady) return;
+  if (!state.at) { if (spotMarker) { spotMarker.remove(); spotMarker = null; } return; }
+  if (spotMarker) spotMarker.remove();
+  const el = pinEl(t().pin, "", "spot");
+  el.querySelector(".pin").onclick = e => e.stopPropagation();
+  spotMarker = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([state.at.lon, state.at.lat]).addTo(map);
+}
+function flyToCurrent() {
+  if (!mapReady) return;
+  const p = state.places.find(x => x.id === state.place);
+  const center = state.at ? [state.at.lon, state.at.lat] : p && [p.lon, p.lat];
+  if (!center) return;
+  // on wide screens the card covers the bottom left, so centre in the space beside it
+  const wide = innerWidth > 860, opts = { center, zoom: Math.max(map.getZoom(), 11.4), padding: wide ? { left: 420, top: 0, right: 0, bottom: 0 } : 0 };
+  still.matches ? map.jumpTo(opts) : map.flyTo({ ...opts, speed: 0.85, curve: 1.5, essential: true });
+}
+function flyIn() {
+  if (flown || !mapReady || !mapSeen) return;
+  flown = true;
+  map.fitBounds([[-117.32, 32.53], [-116.82, 33.08]], { padding: 56, duration: still.matches ? 0 : 2800, essential: true });
+}
+async function initMap() {
+  try { await loadMapLib(); } catch (e) { $("mapNote").textContent = t().mapFail; return; }
+  map = new maplibregl.Map({
+    container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [-117.12, 32.84], zoom: 7.6,
+    minZoom: 7, maxZoom: 16, maxBounds: [[-118.6, 32.0], [-115.4, 34.0]], cooperativeGestures: true,
+    dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true },
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  map.on("load", () => {
+    recolor(); mapReady = true; map.getContainer().classList.add("ready");
+    drawOverview(); placeSpot(); flyIn();
+    map.on("mouseenter", "beach-dots", () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", "beach-dots", () => { map.getCanvas().style.cursor = ""; });
+  });
+  map.on("click", e => {
+    if (e.originalEvent.target.closest(".pin-wrap")) return;
+    const f = map.getLayer("beach-dots") && map.queryRenderedFeatures(e.point, { layers: ["beach-dots"] })[0];
+    if (popup) popup.remove();
+    if (f) {
+      popup = new maplibregl.Popup({ closeButton: false, offset: 14, className: "beach-pop" }).setLngLat(f.geometry.coordinates)
+        .setHTML(`<strong>${esc(f.properties.name)}</strong>${esc(t().beachStatus[f.properties.status] || f.properties.status)}`).addTo(map);
+      return;
+    }
+    const { lat, lng } = e.lngLat;
+    if (lat < COUNTY.s || lat > COUNTY.n || lng < COUNTY.w || lng > COUNTY.e) { $("mapNote").textContent = t().outside; return; }
+    state.at = { lat: +lat.toFixed(2), lon: +lng.toFixed(2) };
+    pressed($("places"), "place", "");
+    load(); flyToCurrent();
+  });
+}
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); initMap(); } }, { rootMargin: "900px 0px" }).observe($("mapsec"));
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); mapSeen = true; flyIn(); } }, { threshold: 0.3 }).observe($("map"));
+} else { mapSeen = true; initMap(); }
 
 // source table with the real last-checked times from /health
 let health = null, lastSources = [];
@@ -863,19 +1183,19 @@ addEventListener("DOMContentLoaded", () => {
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px", threshold: 0 }) : null;
 document.querySelectorAll(".rise").forEach(el => io && !el.closest(".hero") ? io.observe(el) : el.classList.add("in"));
 
-document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); });
-$("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); });
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); loadOverview(); });
+$("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); loadOverview(); });
 
 (async function init() {
   pressed($("mode"), "mode", state.mode);
   applyLang(); onScroll();
-  $("level").textContent = $("nowLevel").textContent = t().checking;
+  $("level").textContent = $("nowLevel").textContent = $("mcLevel").textContent = t().checking;
   try {
     state.places = await (await fetch("/places/presets")).json();
     if (!state.places.some(p => p.id === state.place)) state.place = state.places[0].id;
     renderPlaces();
   } catch (e) { /* load() shows the error */ }
-  load(); loadHealth();
+  load(); loadHealth(); loadOverview();
 })();
 </script>
 </body>
