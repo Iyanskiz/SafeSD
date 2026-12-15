@@ -1,0 +1,105 @@
+{
+  "app": {
+    "name": "SafeSD"
+  },
+  "levels": {
+    "green": "All clear.",
+    "yellow": "Heads up.",
+    "red": "Take care."
+  },
+  "levelWord": {
+    "green": "All clear",
+    "yellow": "Caution",
+    "red": "Warning"
+  },
+  "acts": {
+    "beach": "Beach",
+    "surf": "Surf",
+    "dog": "Dog walks",
+    "exercise": "Running",
+    "kids": "Kids",
+    "sensitive": "Health sensitive"
+  },
+  "sev": {
+    "extreme": "extreme",
+    "high": "high",
+    "moderate": "moderate",
+    "low": "low",
+    "info": "info"
+  },
+  "types": {
+    "heat": "heat",
+    "flood": "flood",
+    "fire_weather": "fire weather",
+    "surf": "surf",
+    "rip_current": "rip current",
+    "beach_hazard": "beach",
+    "wind": "wind",
+    "air_quality": "air quality",
+    "tide": "tide",
+    "water_quality": "water quality",
+    "other": "other"
+  },
+  "common": {
+    "checking": "Checking…",
+    "demoTag": "Demo data, not today's",
+    "live": "Live data",
+    "demo": "Demo scenario",
+    "dataMode": "Data",
+    "ai": "AI wording",
+    "stale": "older data",
+    "retry": "Try again",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done"
+  },
+  "home": {
+    "todayIn": "Today in",
+    "actsH": "What are you doing outside?",
+    "updated": "Updated {{time}}",
+    "offline": "Offline, showing data from {{time}}",
+    "sources": "Sources",
+    "loadErr": "Couldn't load the briefing. Check your connection, then pull down to try again.",
+    "noItems": "Nothing to flag for {{place}} today.",
+    "official": "Official alert",
+    "a11yStatus": "Status for {{place}}: {{word}}. {{headline}}",
+    "a11yRow": "{{severity}} {{type}}. {{text}}. Opens details."
+  },
+  "detail": {
+    "title": "Details",
+    "official": "Official alert",
+    "derived": "Reading from data",
+    "value": "Reading",
+    "starts": "Starts",
+    "ends": "Ends",
+    "checked": "Checked {{time}}",
+    "stale": "This data is older than usual.",
+    "open": "Open official source",
+    "source": "Source",
+    "notFound": "We couldn't find this item anymore. It may have been updated. Go back and pull to refresh.",
+    "loadErr": "Couldn't load the details. Check your connection and try again."
+  },
+  "onboarding": {
+    "welcomeH": "Safe today?",
+    "welcomeP": "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
+    "privacy": "Your location stays on your phone. We never sell data.",
+    "start": "Get started",
+    "langH": "Pick a language",
+    "placeH": "Where are you?",
+    "placeP": "We only cover San Diego County.",
+    "useLocation": "Use my location",
+    "orPick": "Or pick a neighborhood",
+    "locating": "Finding you…",
+    "locDenied": "Location is off. Pick a neighborhood instead, or turn it on in Settings.",
+    "locOutside": "SafeSD only covers San Diego County. Pick a neighborhood instead.",
+    "locError": "Couldn't get your location. Pick a neighborhood instead.",
+    "myLocation": "My location",
+    "actsH": "What do you do outside?",
+    "actsP": "Pick any that fit. This changes which tips you see.",
+    "timeH": "Morning briefing time",
+    "timeP": "When should your daily briefing be ready? You can change this later.",
+    "finish": "See today's briefing",
+    "step": "Step {{n}} of {{total}}"
+  },
+  "disclaimer": "SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911."
+}
