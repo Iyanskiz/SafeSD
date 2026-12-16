@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "SafeSD",
+    "slug": "safesd",
+    "scheme": "safesd",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#2436ff",
+    "ios": { "supportsTablet": false },
+    "android": { "adaptiveIcon": { "backgroundColor": "#2436ff" } },
+    "web": { "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      ["expo-location", { "locationWhenInUsePermission": "SafeSD uses your location only while the app is open, to check hazards near you. It stays on your phone." }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "app": {
+    "name": "SafeSD"
+  },
+  "levels": {
+    "green": "All clear.",
+    "yellow": "Heads up.",
+    "red": "Take care."
+  },
+  "levelWord": {
+    "green": "All clear",
+    "yellow": "Caution",
+    "red": "Warning"
+  },
+  "acts": {
+    "beach": "Beach",
+    "surf": "Surf",
+    "dog": "Dog walks",
+    "exercise": "Running",
+    "kids": "Kids",
+    "sensitive": "Health sensitive"
+  },
+  "sev": {
+    "extreme": "extreme",
+    "high": "high",
+    "moderate": "moderate",
+    "low": "low",
+    "info": "info"
+  },
+  "types": {
+    "heat": "heat",
+    "flood": "flood",
+    "fire_weather": "fire weather",
+    "surf": "surf",
+    "rip_current": "rip current",
+    "beach_hazard": "beach",
+    "wind": "wind",
+    "air_quality": "air quality",
+    "tide": "tide",
+    "water_quality": "water quality",
+    "other": "other"
+  },
+  "common": {
+    "checking": "Checking…",
+    "demoTag": "Demo data, not today's",
+    "live": "Live data",
+    "demo": "Demo scenario",
+    "dataMode": "Data",
+    "ai": "AI wording",
+    "stale": "older data",
+    "retry": "Try again",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done"
+  },
+  "home": {
+    "todayIn": "Today in",
+    "actsH": "What are you doing outside?",
+    "updated": "Updated {{time}}",
+    "offline": "Offline, showing data from {{time}}",
+    "sources": "Sources",
+    "loadErr": "Couldn't load the briefing. Check your connection, then pull down to try again.",
+    "noItems": "Nothing to flag for {{place}} today.",
+    "official": "Official alert",
+    "a11yStatus": "Status for {{place}}: {{word}}. {{headline}}",
+    "a11yRow": "{{severity}} {{type}}. {{text}}. Opens details."
+  },
+  "detail": {
+    "title": "Details",
+    "official": "Official alert",
+    "derived": "Reading from data",
+    "value": "Reading",
+    "starts": "Starts",
+    "ends": "Ends",
+    "checked": "Checked {{time}}",
+    "stale": "This data is older than usual.",
+    "open": "Open official source",
+    "source": "Source",
+    "notFound": "We couldn't find this item anymore. It may have been updated. Go back and pull to refresh.",
+    "loadErr": "Couldn't load the details. Check your connection and try again."
+  },
+  "onboarding": {
+    "welcomeH": "Safe today?",
+    "welcomeP": "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
+    "privacy": "Your location stays on your phone. We never sell data.",
+    "start": "Get started",
+    "langH": "Pick a language",
+    "placeH": "Where are you?",
+    "placeP": "We only cover San Diego County.",
+    "useLocation": "Use my location",
+    "orPick": "Or pick a neighborhood",
+    "locating": "Finding you…",
+    "locDenied": "Location is off. Pick a neighborhood instead, or turn it on in Settings.",
+    "locOutside": "SafeSD only covers San Diego County. Pick a neighborhood instead.",
+    "locError": "Couldn't get your location. Pick a neighborhood instead.",
+    "myLocation": "My location",
+    "actsH": "What do you do outside?",
+    "actsP": "Pick any that fit. This changes which tips you see.",
+    "timeH": "Morning briefing time",
+    "timeP": "When should your daily briefing be ready? You can change this later.",
+    "finish": "See today's briefing",
+    "step": "Step {{n}} of {{total}}"
+  },
+  "disclaimer": "SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911.",
+  "tabs": {
+    "home": "Today",
+    "ask": "Ask SD",
+    "places": "Places",
+    "settings": "Settings"
+  },
+  "ask": {
+    "title": "Ask before you go",
+    "intro": "Answers come from the same live data as the briefing, with the source and the time it was checked.",
+    "asking": "Asking about {{place}}",
+    "ph": "Ask about the water, air, heat or tides…",
+    "send": "Ask",
+    "suggested": "Suggested questions",
+    "q1": "Is it safe to swim today?",
+    "q2": "Can I walk my dog on the beach?",
+    "q3": "Will it be too hot this afternoon?",
+    "thinking": "Checking the data…",
+    "err": "Couldn't get an answer. Try again in a moment.",
+    "ai": "AI answer",
+    "rules": "from the rules",
+    "you": "You asked",
+    "reply": "SafeSD answered",
+    "source": "Source: {{name}}, checked {{time}}",
+    "aiOnNote": "Answers use only today's data for this place."
+  },
+  "places": {
+    "title": "Your places",
+    "intro": "Each place gets its own briefing. Tap a place to make it the one on Today.",
+    "active": "Showing on Today",
+    "rename": "Rename",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{place}}?",
+    "deleteBody": "This only removes it from this phone.",
+    "keepOne": "Keep at least one place.",
+    "addH": "Add a place",
+    "addLocation": "Add my current location",
+    "addPick": "Or add a neighborhood",
+    "nameLabel": "Place name",
+    "myLocation": "My location",
+    "added": "Added {{place}}.",
+    "allAdded": "All the neighborhoods are already added."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "activities": "What you do outside",
+    "time": "Morning briefing time",
+    "timeNote": "Your choice is saved on this phone.",
+    "largeText": "Large text",
+    "largeTextOn": "On",
+    "largeTextOff": "Off",
+    "privacy": "Privacy",
+    "about": "About and data sources",
+    "privacyLines": [
+      "Your precise location stays on this phone. When we check a place, only coordinates rounded to about 1 km are sent.",
+      "Your activities, places and language are saved on this phone and sent with each request, not stored on our server.",
+      "No accounts, names or emails. We never sell data.",
+      "Only hazard data and the place name go to the AI that words some lines. Serious warnings never go through the AI."
+    ],
+    "thirdParties": "Services we use",
+    "aboutLine": "SafeSD is a briefing layer on top of official sources. It does not replace official alerts.",
+    "services": [
+      [
+        "National Weather Service",
+        "Alerts and forecast",
+        "https://www.weather.gov"
+      ],
+      [
+        "Open-Meteo",
+        "Air quality (modeled)",
+        "https://open-meteo.com"
+      ],
+      [
+        "NOAA CO-OPS",
+        "Tides",
+        "https://tidesandcurrents.noaa.gov"
+      ],
+      [
+        "San Diego County DEH",
+        "Beach water closures and advisories",
+        "https://cosdapps.sandiegocounty.gov/sdbeachinfo/"
+      ],
+      [
+        "data.ca.gov",
+        "State beach water postings (backup)",
+        "https://data.ca.gov"
+      ],
+      [
+        "Vercel",
+        "Hosts the SafeSD server",
+        "https://vercel.com"
+      ],
+      [
+        "Groq, Google Gemini or Anthropic",
+        "Optional AI wording and Ask SD answers",
+        "https://safe-sd.vercel.app/health"
+      ]
+    ],
+    "emergency": "In an emergency call 911 and follow AlertSanDiego."
+  }
+}
