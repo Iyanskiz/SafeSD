@@ -1,19 +1,48 @@
-import { Stack } from "expo-router";
+import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { View } from "react-native";
+import { View, type ColorValue } from "react-native";
+import { Txt as Text } from "../components/Txt";
+import { useTranslation } from "react-i18next";
 import "../lib/i18n";
 import { SettingsProvider, useSettings } from "../lib/settings";
-import { colors } from "../lib/theme";
+import { colors, font } from "../lib/theme";
+
+const HIDDEN = { href: null, tabBarStyle: { display: "none" as const } };
+
+function icon(glyph: string) {
+  // symbols instead of an icon package (no extra dependency). hidden from screen readers, the label carries the meaning
+  return ({ color }: { color: ColorValue }) => (
+    <Text style={{ fontSize: 22, color }} importantForAccessibility="no" accessibilityElementsHidden>{glyph}</Text>
+  );
+}
 
 function Gate() {
-  const { ready } = useSettings();
+  const { ready, settings } = useSettings();
+  const { t } = useTranslation();
   // blank blue (the splash color) until saved settings are read, so onboarding doesn't flash for returning users
   if (!ready) return <View style={{ flex: 1, backgroundColor: colors.blue }} />;
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.white } }} />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: colors.white },
+          tabBarActiveTintColor: colors.blue,
+          tabBarInactiveTintColor: colors.soft,
+          tabBarLabelStyle: { fontSize: 13, fontWeight: "600", fontFamily: font.semibold },
+          tabBarStyle: { backgroundColor: colors.white, borderTopColor: "#e2e2e2", minHeight: 64 },
+          tabBarItemStyle: { minHeight: 44 },
+        }}
+      >
+        <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: icon("☀"), tabBarStyle: settings.onboarded ? undefined : { display: "none" } }} />
+        <Tabs.Screen name="ask" options={{ title: t("tabs.ask"), tabBarIcon: icon("?") }} />
+        <Tabs.Screen name="places" options={{ title: t("tabs.places"), tabBarIcon: icon("⌖") }} />
+        <Tabs.Screen name="settings" options={{ title: t("tabs.settings"), tabBarIcon: icon("⚙") }} />
+        <Tabs.Screen name="onboarding/index" options={HIDDEN} />
+        <Tabs.Screen name="detail/[hazardId]" options={HIDDEN} />
+      </Tabs>
     </>
   );
 }

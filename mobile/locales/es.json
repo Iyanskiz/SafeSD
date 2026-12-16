@@ -101,5 +101,107 @@
     "finish": "Ver el informe de hoy",
     "step": "Paso {{n}} de {{total}}"
   },
-  "disclaimer": "SafeSD no reemplaza las alertas oficiales. Sigue a AlertSanDiego y las órdenes de evacuación. En una emergencia llama al 911."
+  "disclaimer": "SafeSD no reemplaza las alertas oficiales. Sigue a AlertSanDiego y las órdenes de evacuación. En una emergencia llama al 911.",
+  "tabs": {
+    "home": "Hoy",
+    "ask": "Preguntar",
+    "places": "Lugares",
+    "settings": "Ajustes"
+  },
+  "ask": {
+    "title": "Pregunta antes de ir",
+    "intro": "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
+    "asking": "Preguntas sobre {{place}}",
+    "ph": "Pregunta sobre el agua, el aire, el calor o las mareas…",
+    "send": "Preguntar",
+    "suggested": "Preguntas sugeridas",
+    "q1": "¿Es seguro nadar hoy?",
+    "q2": "¿Puedo pasear a mi perro en la playa?",
+    "q3": "¿Hará demasiado calor en la tarde?",
+    "thinking": "Revisando los datos…",
+    "err": "No se pudo obtener una respuesta. Intenta de nuevo en un momento.",
+    "ai": "respuesta con IA",
+    "rules": "según las reglas",
+    "you": "Tú preguntaste",
+    "reply": "SafeSD respondió",
+    "source": "Fuente: {{name}}, revisado {{time}}",
+    "aiOnNote": "Las respuestas usan solo los datos de hoy de este lugar."
+  },
+  "places": {
+    "title": "Tus lugares",
+    "intro": "Cada lugar tiene su propio informe. Toca un lugar para verlo en Hoy.",
+    "active": "Se muestra en Hoy",
+    "rename": "Cambiar nombre",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Borrar",
+    "deleteTitle": "¿Borrar {{place}}?",
+    "deleteBody": "Solo se quita de este teléfono.",
+    "keepOne": "Deja al menos un lugar.",
+    "addH": "Agregar un lugar",
+    "addLocation": "Agregar mi ubicación actual",
+    "addPick": "O agrega un vecindario",
+    "nameLabel": "Nombre del lugar",
+    "myLocation": "Mi ubicación",
+    "added": "Se agregó {{place}}.",
+    "allAdded": "Ya agregaste todos los vecindarios."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "activities": "Lo que haces afuera",
+    "time": "Hora del informe de la mañana",
+    "timeNote": "Tu elección se guarda en este teléfono.",
+    "largeText": "Texto grande",
+    "largeTextOn": "Sí",
+    "largeTextOff": "No",
+    "privacy": "Privacidad",
+    "about": "Acerca de y fuentes de datos",
+    "privacyLines": [
+      "Tu ubicación exacta se queda en este teléfono. Al revisar un lugar, solo se envían coordenadas redondeadas a cerca de 1 km.",
+      "Tus actividades, lugares e idioma se guardan en este teléfono y se envían con cada consulta, no se guardan en nuestro servidor.",
+      "Sin cuentas, nombres ni correos. Nunca vendemos datos.",
+      "Solo los datos de peligros y el nombre del lugar van a la IA que redacta algunas líneas. Las alertas graves nunca pasan por la IA."
+    ],
+    "thirdParties": "Servicios que usamos",
+    "aboutLine": "SafeSD es una capa de informes sobre fuentes oficiales. No reemplaza las alertas oficiales.",
+    "services": [
+      [
+        "Servicio Meteorológico Nacional (NWS)",
+        "Alertas y pronóstico",
+        "https://www.weather.gov"
+      ],
+      [
+        "Open-Meteo",
+        "Calidad del aire (modelada)",
+        "https://open-meteo.com"
+      ],
+      [
+        "NOAA CO-OPS",
+        "Mareas",
+        "https://tidesandcurrents.noaa.gov"
+      ],
+      [
+        "Condado de San Diego (DEH)",
+        "Cierres y avisos del agua de playa",
+        "https://cosdapps.sandiegocounty.gov/sdbeachinfo/"
+      ],
+      [
+        "data.ca.gov",
+        "Avisos estatales de playas (respaldo)",
+        "https://data.ca.gov"
+      ],
+      [
+        "Vercel",
+        "Aloja el servidor de SafeSD",
+        "https://vercel.com"
+      ],
+      [
+        "Groq, Google Gemini o Anthropic",
+        "Texto con IA y respuestas de Ask SD (opcional)",
+        "https://safe-sd.vercel.app/health"
+      ]
+    ],
+    "emergency": "En una emergencia llama al 911 y sigue a AlertSanDiego."
+  }
 }

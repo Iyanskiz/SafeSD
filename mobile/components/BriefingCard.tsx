@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Txt as Text } from "./Txt";
 import { useTranslation } from "react-i18next";
 import { font, levelTheme } from "../lib/theme";
 import type { Briefing } from "../lib/types";

@@ -13,6 +13,7 @@ export interface Settings {
   activePlaceId: string | null;
   briefingTime: string; // "07:00". the schedule itself lives in lib/notifications.ts (Alan)
   demo: boolean;
+  largeText: boolean; // in-app large text mode, on top of system font scaling
 }
 
 // same five demo places the backend serves at /places/presets. the app uses them offline-first,
@@ -29,7 +30,7 @@ const KEY = "safesd:settings";
 const deviceLang = (): Lang => (getLocales()[0]?.languageCode === "es" ? "es" : "en");
 
 const defaults = (): Settings => ({
-  onboarded: false, language: deviceLang(), activities: [], places: [], activePlaceId: null, briefingTime: "07:00", demo: false,
+  onboarded: false, language: deviceLang(), activities: [], places: [], activePlaceId: null, briefingTime: "07:00", demo: false, largeText: false,
 });
 
 interface Ctx {
@@ -37,7 +38,7 @@ interface Ctx {
   settings: Settings;
   update: (patch: Partial<Settings>) => void;
   activePlace: SavedPlace | null;
-  // saved places first, then the demo presets that aren't saved yet (until the Places screen exists)
+  // the saved places, for the place switcher on Home and Ask SD
   chips: SavedPlace[];
 }
 const SettingsContext = createContext<Ctx | null>(null);
@@ -68,7 +69,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(() => {
-    const chips = [...settings.places, ...PRESET_PLACES.filter((p) => !settings.places.some((s) => s.id === p.id))];
+    const chips = settings.places;
     const activePlace = chips.find((p) => p.id === settings.activePlaceId) ?? chips[0] ?? null;
     return { ready, settings, update, activePlace, chips };
   }, [ready, settings, update]);

@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Txt as Text } from "./Txt";
 import { useTranslation } from "react-i18next";
 import { font, MIN_TOUCH } from "../lib/theme";
 import type { BriefingItem } from "../lib/types";
