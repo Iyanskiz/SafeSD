@@ -54,3 +54,15 @@ export interface HazardsResponse { hazards: Hazard[]; sources: SourceRef[] }
 // a place the user saved. presets carry the backend place_id, custom places send lat/lon (rounded server side)
 export interface SavedPlace { id: string; label: string; lat: number; lon: number; preset: boolean }
 export interface ApiPlace { id: string; label: string; lat: number; lon: number; tide_station: string; coastal: boolean }
+
+export interface AskAnswer {
+  answer: string;
+  alerts: string[]; // reviewed red level lines, shown above the answer
+  sources: SourceRef[];
+  topics: string[];
+  answered_by: "ai" | "rules" | "emergency" | string;
+  place_label: string;
+  language: string;
+  demo_mode: boolean;
+  disclaimer: string;
+}
