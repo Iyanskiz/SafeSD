@@ -1,15 +1,17 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { Txt as Text } from "../components/Txt";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { Chip } from "../components/Chip";
+import { ZipField } from "../components/ZipField";
+import { confirmDelete } from "../lib/confirm";
 import { getCurrentPlace } from "../lib/location";
 import { PRESET_PLACES, useSettings } from "../lib/settings";
 import { colors, font, MIN_TOUCH, radius } from "../lib/theme";
 import type { SavedPlace } from "../lib/types";
 
-// add, rename, delete (handoff screen 5). "map pin" and ZIP/address search are not here yet, they need a geocoder or a map.
+// add, rename, delete (handoff screen 5). street address search and a map pin would need a geocoder or a map, so places come from gps, a zip or the list.
 export default function Places() {
   const { settings, update, activePlace } = useSettings();
   const { t } = useTranslation();
@@ -23,6 +25,7 @@ export default function Places() {
   const unsavedPresets = PRESET_PLACES.filter((p) => !places.some((x) => x.id === p.id));
 
   const add = (p: SavedPlace) => {
+    if (places.some((x) => x.id === p.id)) { setMessage(t("places.already", { place: p.label })); return; }
     update({ places: [...places, p] });
     setMessage(t("places.added", { place: p.label }));
   };
@@ -44,17 +47,10 @@ export default function Places() {
 
   const remove = (p: SavedPlace) => {
     if (places.length <= 1) { setMessage(t("places.keepOne")); return; }
-    Alert.alert(t("places.deleteTitle", { place: p.label }), t("places.deleteBody"), [
-      { text: t("places.cancel"), style: "cancel" },
-      {
-        text: t("places.delete"),
-        style: "destructive",
-        onPress: () => {
-          const left = places.filter((x) => x.id !== p.id);
-          update({ places: left, activePlaceId: activePlace?.id === p.id ? left[0].id : settings.activePlaceId });
-        },
-      },
-    ]);
+    confirmDelete(t("places.deleteTitle", { place: p.label }), t("places.deleteBody"), t("places.delete"), t("places.cancel"), () => {
+      const left = places.filter((x) => x.id !== p.id);
+      update({ places: left, activePlaceId: activePlace?.id === p.id ? left[0].id : settings.activePlaceId });
+    });
   };
 
   return (
@@ -101,6 +97,9 @@ export default function Places() {
         {locating ? <ActivityIndicator color={colors.white} /> : <Text style={s.btnText}>{t("places.addLocation")}</Text>}
       </Pressable>
       {message && <Text style={s.message} accessibilityLiveRegion="polite">{message}</Text>}
+
+      <Text style={s.label}>{t("zip.or")}</Text>
+      <ZipField onPlace={add} />
 
       <Text style={s.label}>{t("places.addPick")}</Text>
       {unsavedPresets.length === 0 ? (

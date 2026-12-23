@@ -4,7 +4,7 @@ import { Txt as Text } from "./Txt";
 import { useTranslation } from "react-i18next";
 import { font } from "../lib/theme";
 import type { Briefing, Lang } from "../lib/types";
-import { formatTime } from "../lib/format";
+import { formatWhen } from "../lib/format";
 
 export function SourceFooter({ briefing, fg, lang, offlineSince }: { briefing: Briefing; fg: string; lang: Lang; offlineSince: string | null }) {
   const { t } = useTranslation();
@@ -12,8 +12,8 @@ export function SourceFooter({ briefing, fg, lang, offlineSince }: { briefing: B
     <View style={s.wrap}>
       <Text style={[s.line, { color: fg }]} accessibilityLiveRegion="polite">
         {offlineSince
-          ? t("home.offline", { time: formatTime(offlineSince, lang) })
-          : t("home.updated", { time: formatTime(briefing.generated_at, lang) })}
+          ? t("home.offline", { time: formatWhen(offlineSince, lang) })
+          : t("home.updated", { time: formatWhen(briefing.generated_at, lang) })}
         {briefing.any_stale ? ` · ${t("common.stale")}` : ""}
       </Text>
       <Text style={[s.line, { color: fg }]}>

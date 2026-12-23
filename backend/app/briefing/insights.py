@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.briefing.templates import AQI_CATEGORY
+from app.briefing.templates import AQI_CATEGORY, missing_text
 from app.config import TZ
 from app.models import Activity, Hazard, Place
 from app.rules import engine
@@ -39,13 +39,14 @@ class Insights(BaseModel):
 
 
 SAY = {
-    "en": {"go": "Good to go.", "care": "Go, with care.", "skip": "Skip it today.", "na": "No ocean here."},
-    "es": {"go": "Adelante.", "care": "Ve, con cuidado.", "skip": "Mejor hoy no.", "na": "Aquí no hay mar."},
+    "en": {"go": "Good to go.", "care": "Go, with care.", "skip": "Skip it today.", "na": "No ocean here.", "gap": "Check first."},
+    "es": {"go": "Adelante.", "care": "Ve, con cuidado.", "skip": "Mejor hoy no.", "na": "Aquí no hay mar.", "gap": "Revisa primero."},
 }
 
 # every line the cards can show. {x} bits get filled in below
 P = {
     "en": {
+        "gap": "No current data on {missing}. Check official sources first.",
         "closed": "Water closed at {sites}: polluted, stay out.",
         "warning": "Bacteria above state limits at {sites}.",
         "advisory": "Water advisory at {sites}: avoid contact.",
@@ -68,6 +69,7 @@ P = {
         "wind_now": "Wind up to {wind} mph this afternoon.",
     },
     "es": {
+        "gap": "Sin datos actuales sobre {missing}. Revisa primero las fuentes oficiales.",
         "closed": "Agua cerrada en {sites}: contaminada, no entres.",
         "warning": "Bacterias sobre el límite estatal en {sites}.",
         "advisory": "Aviso de agua en {sites}: evita el contacto.",
@@ -113,6 +115,7 @@ class Today:
                       for h in by(k)}
         self.tides = next(iter(by("tide_summary")), None)
         self.low = next(iter(by("low_tide")), None)
+        self.gap = next(iter(by("source_gap")), None)
         self.king = next(iter(by("king_tide")), None)
         self.extreme = next((h for h in self.alerts if h.severity == "extreme"), None)
         hours = (self.forecast.details.get("hours") if self.forecast else None) or []
@@ -283,13 +286,18 @@ def build(activity: str, d: Today, place: Place, lang: str) -> Insight:
         elif k == "tides" and d.tides:
             c.add("tides", list=_tide_list(d.tides, lang))
 
+    # missing data can't add up to a "go"
+    if d.gap:
+        c.points.insert(0, P[lang]["gap"].format(missing=missing_text(d.gap, lang)))
+        c.bump("care")
+
     # an evacuation or other extreme alert overrides everything
     if d.extreme:
         c.points.insert(0, P[lang]["alert"].format(event=_event(d.extreme, lang)))
         c.verdict = "skip"
     if not c.best and not d.hours and d.forecast:
         c.best = P[lang]["no_hours"]
-    return Insight(activity=activity, verdict=c.verdict, say=SAY[lang][c.verdict], points=c.points[:4], best=c.best)
+    return Insight(activity=activity, verdict=c.verdict, say=SAY[lang]["gap" if d.gap and c.verdict == "care" else c.verdict], points=c.points[:4], best=c.best)
 
 
 def build_insights(place: Place, hazards: list[Hazard], now: datetime, lang: str, demo: bool) -> Insights:

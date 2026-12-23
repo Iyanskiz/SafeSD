@@ -11,7 +11,8 @@ export interface Settings {
   activities: Activity[];
   places: SavedPlace[];
   activePlaceId: string | null;
-  briefingTime: string; // "07:00". the schedule itself lives in lib/notifications.ts (Alan)
+  briefingTime: string; // "07:00". the schedule itself lives in lib/notifications.ts
+  notify: boolean; // daily briefing notification, on only after the phone gave permission
   demo: boolean;
   largeText: boolean; // in-app large text mode, on top of system font scaling
 }
@@ -30,7 +31,7 @@ const KEY = "safesd:settings";
 const deviceLang = (): Lang => (getLocales()[0]?.languageCode === "es" ? "es" : "en");
 
 const defaults = (): Settings => ({
-  onboarded: false, language: deviceLang(), activities: [], places: [], activePlaceId: null, briefingTime: "07:00", demo: false, largeText: false,
+  onboarded: false, language: deviceLang(), activities: [], places: [], activePlaceId: null, briefingTime: "07:00", notify: false, demo: false, largeText: false,
 });
 
 interface Ctx {

@@ -7,7 +7,9 @@ import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
 import { BriefingCard } from "../components/BriefingCard";
 import { Chip } from "../components/Chip";
+import { Plans } from "../components/Plans";
 import { SourceFooter } from "../components/SourceFooter";
+import { formatWhen } from "../lib/format";
 import { useSettings } from "../lib/settings";
 import { colors, font, levelTheme, radius } from "../lib/theme";
 import { ACTIVITIES, type Activity } from "../lib/types";
@@ -44,7 +46,7 @@ export default function Home() {
           {t("home.todayIn")} {activePlace?.label}
         </Text>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} accessibilityLabel="Places">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} accessibilityLabel={t("tabs.places")}>
           {chips.map((p) => (
             <Chip key={p.id} label={p.label} selected={p.id === activePlace?.id} fg={fg} bg={bg} large
               onPress={() => update({ activePlaceId: p.id })} />
@@ -63,7 +65,7 @@ export default function Home() {
             </View>
           ) : briefing ? (
             <>
-              {offlineSince && <Text style={[s.offline, { color: bg, backgroundColor: fg }]}>{t("home.offline", { time: new Date(offlineSince).toLocaleTimeString(settings.language === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit" }) })}</Text>}
+              {offlineSince && <Text style={[s.offline, { color: bg, backgroundColor: fg }]}>{t("home.offline", { time: formatWhen(offlineSince, settings.language) })}</Text>}
               <BriefingCard
                 briefing={briefing}
                 onOpenItem={(id) =>
@@ -73,6 +75,7 @@ export default function Home() {
                   })
                 }
               />
+              {activePlace && !offlineSince && <Plans place={activePlace} version={briefing.generated_at} fg={fg} />}
               <SourceFooter briefing={briefing} fg={fg} lang={settings.language} offlineSince={offlineSince} />
             </>
           ) : failed ? (

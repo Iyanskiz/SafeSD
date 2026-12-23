@@ -109,9 +109,12 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
     if not place.coastal and set(topics) <= COASTAL_TOPICS:
         return templates.ASK["not_coastal"][lang].format(place=place.label), []
 
-    relevant = [h for h in hazards if h.type in topics and h.id in lines]
+    relevant = [h for h in hazards if h.type in topics and h.id in lines and h.kind != "source_gap"]
+    gap = next((lines[h.id] for h in hazards if h.kind == "source_gap" and h.id in lines), None)
     relevant.sort(key=lambda h: (-engine.rank(h.severity), not h.is_official_alert))
     parts = [lines[h.id] for h in relevant[:4]]
+    if gap:
+        parts.append(gap)  # never "nothing about that" when we couldn't look
     if not parts:
         names = [templates.TOPIC_NAMES[t][lang] for t in topics if t != "other"][:3]
         joiner = " o " if lang == "es" else " or "
@@ -120,7 +123,8 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
     used_names = {h.source for h in relevant}
     used = [s for s in sources if s.name in used_names] or sources
     stamp = ", ".join(f"{s.name} ({templates.when_updated(s.fetched_at, lang)})" for s in used)
-    parts.append(templates.ASK["sources"][lang].format(sources=stamp))
+    if used:
+        parts.append(templates.ASK["sources"][lang].format(sources=stamp))
     if any(s.is_stale for s in used):
         parts.append(templates.ASK["stale"][lang])
     return " ".join(parts), used

@@ -6,7 +6,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
 import { Chip } from "../../components/Chip";
+import { ZipField } from "../../components/ZipField";
 import { getCurrentPlace } from "../../lib/location";
+import { askToNotify } from "../../lib/notifications";
 import { PRESET_PLACES, useSettings } from "../../lib/settings";
 import { colors, font, MIN_TOUCH, radius } from "../../lib/theme";
 import { ACTIVITIES, type Activity, type SavedPlace } from "../../lib/types";
@@ -17,7 +19,7 @@ const TIMES = ["06:00", "07:00", "08:00", "09:00"];
 const timeLabel = (v: string) => `${Number(v.slice(0, 2))}:00 AM`;
 
 // flow A from the handoff: welcome, language, location, activities, briefing time, then Home.
-// the notification permission is asked in lib/notifications.ts (Alan's part); this screen only saves the chosen time.
+// the phone asks for notification permission at the end; saying no just means no morning notification.
 export default function Onboarding() {
   const { settings, update } = useSettings();
   const { t } = useTranslation();
@@ -27,6 +29,7 @@ export default function Onboarding() {
   const [place, setPlace] = useState<SavedPlace | null>(null);
   const [activities, setActivities] = useState<Activity[]>(settings.activities);
   const [time, setTime] = useState(settings.briefingTime);
+  const [finishing, setFinishing] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
 
@@ -43,9 +46,12 @@ export default function Onboarding() {
     else setLocError(res.reason === "denied" ? t("onboarding.locDenied") : res.reason === "outside" ? t("onboarding.locOutside") : t("onboarding.locError"));
   };
 
-  const finish = () => {
+  const finish = async () => {
+    if (finishing) return;
+    setFinishing(true);
+    const notify = await askToNotify(t("notify.channel"));
     const chosen = place ?? PRESET_PLACES[0];
-    update({ onboarded: true, activities, places: [chosen], activePlaceId: chosen.id, briefingTime: time });
+    update({ onboarded: true, activities, places: [chosen], activePlaceId: chosen.id, briefingTime: time, notify });
     router.replace("/");
   };
 
@@ -55,7 +61,7 @@ export default function Onboarding() {
   return (
     <View style={s.screen}>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32, paddingHorizontal: 20, flexGrow: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32, paddingHorizontal: 20, flexGrow: 1 }}>
         {step !== "welcome" && (
           <View style={s.top}>
             <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t("common.back")} style={s.backBtn}>
@@ -94,6 +100,8 @@ export default function Onboarding() {
             </Pressable>
             {locating && <Text style={s.small} accessibilityLiveRegion="polite">{t("onboarding.locating")}</Text>}
             {locError && <Text style={s.small} accessibilityLiveRegion="polite">{locError}</Text>}
+            <Text style={[s.h3, { marginTop: 32, marginBottom: 0 }]}>{t("zip.or")}</Text>
+            <ZipField onBlue onPlace={(p) => { setLocError(null); setPlace(p); }} />
             <Text style={[s.h3, { marginTop: 32 }]}>{t("onboarding.orPick")}</Text>
             <View style={s.wrap}>
               {PRESET_PLACES.map((p) => (
