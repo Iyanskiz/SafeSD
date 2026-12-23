@@ -1,4 +1,4 @@
-import type { Activity, ApiPlace, AskAnswer, Briefing, HazardsResponse, Insights, Lang, SavedPlace } from "./types";
+import type { Activity, ApiPlace, AskAnswer, AskTurn, Briefing, HazardsResponse, Insights, Lang, SavedPlace } from "./types";
 
 // the backend is live on vercel. override with EXPO_PUBLIC_API_URL (laptop ip, port 8000) for a local run
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "https://safe-sd.vercel.app").replace(/\/$/, "");
@@ -54,13 +54,13 @@ export const getInsights = (p: SavedPlace, lang: Lang, demo: boolean) =>
 
 export const getPresets = () => request<ApiPlace[]>("/places/presets", {}, TIMEOUT_MS);
 
-export const askSD = (p: SavedPlace, question: string, lang: Lang, demo: boolean) =>
+export const askSD = (p: SavedPlace, question: string, lang: Lang, demo: boolean, history: AskTurn[] = []) =>
   request<AskAnswer>(
     "/ask",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, lang, demo, ...(p.preset ? { place_id: p.id, label: p.label } : { lat: p.lat, lon: p.lon, label: p.label }) }),
+      body: JSON.stringify({ question, lang, demo, history, ...(p.preset ? { place_id: p.id, label: p.label } : { lat: p.lat, lon: p.lon, label: p.label }) }),
     },
     ASK_TIMEOUT_MS,
   );

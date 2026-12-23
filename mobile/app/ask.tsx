@@ -8,7 +8,7 @@ import { ApiMessage, askSD } from "../lib/api";
 import { formatTime } from "../lib/format";
 import { useSettings } from "../lib/settings";
 import { colors, font, MIN_TOUCH, radius } from "../lib/theme";
-import type { AskAnswer, SavedPlace } from "../lib/types";
+import type { AskAnswer, AskTurn, SavedPlace } from "../lib/types";
 
 type Msg =
   | { id: number; from: "me"; text: string }
@@ -27,6 +27,8 @@ export default function Ask() {
   const [busy, setBusy] = useState(false);
   const scroller = useRef<ScrollViewInstance>(null);
   const nextId = useRef(1);
+  // sent with each question so follow-ups like "why?" work. starts over when the place, language or data changes
+  const talk = useRef<{ key: string; turns: AskTurn[] }>({ key: "", turns: [] });
 
   const send = async (question: string, place: SavedPlace | null = activePlace) => {
     const q = question.trim();
@@ -38,7 +40,11 @@ export default function Ask() {
     nextId.current += 2;
     const setBot = (msg: Msg) => setMsgs((m) => m.map((x) => (x.id === waitId ? msg : x)));
     try {
-      const a = await askSD(place, q, settings.language, settings.demo);
+      const key = `${place.id}|${settings.language}|${settings.demo}`;
+      if (talk.current.key !== key) talk.current = { key, turns: [] };
+      const mine = talk.current;
+      const a = await askSD(place, q, settings.language, settings.demo, mine.turns.slice(-12));
+      mine.turns.push({ role: "user", text: q }, { role: "assistant", text: [...a.alerts, a.answer].join(" ").slice(0, 2000) });
       setBot({ id: waitId, from: "bot", state: "ok", a });
     } catch (e) {
       // only a message the server wrote on purpose (rate limit) is shown as is; anything else gets the translated line

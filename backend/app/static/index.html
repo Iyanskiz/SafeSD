@@ -160,15 +160,6 @@ section, footer { position: relative; scroll-margin-top: 0; }
 [hidden] { display: none !important; }
 .demo-tag { display: inline-block; font-size: var(--step-small); font-weight: 600; background: var(--ink); color: var(--white); border-radius: var(--radius); padding: 4px 12px; margin-top: 14px; }
 .err { font-size: var(--step-lead); max-width: 34ch; margin-top: 28px; }
-/* status badge: icon + word + color, so the level never relies on color alone */
-.status-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--radius); background: currentColor; font-weight: 600; font-size: var(--step-body); line-height: 1; }
-.status-badge span { color: var(--badge-ink, var(--white)); }
-.status-badge .ico { font-weight: 700; }
-.status-badge[hidden] { display: none; }
-.hero .status-badge { --badge-ink: var(--blue); color: var(--white); }
-.today[data-level="green"] .status-badge { --badge-ink: var(--white); }
-.today[data-level="yellow"] .status-badge { --badge-ink: var(--yellow); }
-.today[data-level="red"] .status-badge { --badge-ink: var(--red); }
 #levelBadge { margin-top: 18px; }
 
 /* 3. ask: questions filed like index cards */
@@ -498,7 +489,6 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
     </figure>
     <a class="now rise" style="--d:2" href="#today" id="now" aria-live="polite">
       <span class="now-place"><span data-i18n="nowIn">Right now in</span> <span id="nowPlace">Imperial Beach</span></span>
-      <span class="status-badge" id="nowBadge" hidden></span>
       <span class="now-level" id="nowLevel" data-level="green">Checking…</span>
       <span class="now-line" id="nowLine"></span>
     </a>
@@ -516,7 +506,6 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
     <div class="today-head">
       <div>
         <h2 id="today-h" class="rise"><span data-i18n="todayIn">Today in</span> <span id="placeName">Imperial Beach</span></h2>
-        <p class="status-badge rise" style="--d:1" id="levelBadge" hidden></p>
         <p class="level rise" style="--d:1" id="level" aria-live="polite">Checking…</p>
       </div>
     </div>
@@ -852,13 +841,10 @@ async function load() {
     const b = await r.json();
     if (my !== seq) return;
     state.level = b.overall; today.dataset.level = b.overall; tintBar(); setTimeout(tintBar, 560);
-    setLevel(t().levels[b.overall] || b.overall); setBadges(b.overall);
+    setLevel(t().levels[b.overall] || b.overall);
     $("headline").textContent = b.headline;
-    $("nowLevel").textContent = t().levels[b.overall] || b.overall; $("nowLevel").dataset.level = b.overall;
-    // the level word is already in the pill, so keep only what comes after "...today:"
-    const rest = b.headline.split(": ").slice(1).join(": ");
-    $("nowLine").textContent = rest ? rest[0].toUpperCase() + rest.slice(1) : b.headline;
-    $("mcLevel").textContent = $("nowLevel").textContent; $("mcLevel").dataset.level = b.overall; $("mcLine").textContent = $("nowLine").textContent;
+    setPills(b.overall);
+    $("nowLine").textContent = $("mcLine").textContent = b.headline;
     $("mapNote").textContent = "";
     if (spotMarker) spotMarker.getElement().querySelector(".pin").dataset.level = b.overall;
     const card = $("mapCard"); card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
@@ -870,7 +856,7 @@ async function load() {
     $("err").hidden = true;
   } catch (e) {
     if (my !== seq) return;
-    setBadges(null); $("level").textContent = "…"; $("headline").textContent = ""; $("nowLevel").textContent = $("mcLevel").textContent = "…"; $("nowLine").textContent = $("mcLine").textContent = ""; $("items").innerHTML = "";
+    $("level").textContent = "…"; $("headline").textContent = ""; $("nowLevel").textContent = $("mcLevel").textContent = "…"; $("nowLine").textContent = $("mcLine").textContent = ""; $("items").innerHTML = "";
     $("err").textContent = t().loadErr; $("err").hidden = false;
   }
   $("out").classList.remove("busy"); today.setAttribute("aria-busy", "false");
@@ -892,11 +878,11 @@ function renderCards() {
   fillAnswer(box, t().cards[openCard][1]);
 }
 class ApiMsg extends Error {}  // a message the server wrote on purpose (like the rate limit one), safe to show as is
-async function ask(question) {
-  const key = `${state.lang}|${placeKey()}|${state.mode}|${question}`;
+async function ask(question, history = []) {
+  const key = `${state.lang}|${placeKey()}|${state.mode}|${question}|${JSON.stringify(history)}`;
   if (answers.has(key)) return answers.get(key);
   const pr = fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, ...placeQuery(), lang: state.lang, demo: state.mode === "demo" }) })
+    body: JSON.stringify({ question, history, ...placeQuery(), lang: state.lang, demo: state.mode === "demo" }) })
     .then(async r => {
       let a = null;
       try { a = await r.json(); } catch (e) { /* an html error page or empty body is not an answer */ }
@@ -919,13 +905,13 @@ async function fillAnswer(box, question) {
 }
 // the status word swaps with a small blur-in so a change of level is noticed
 const LEVEL_ICON = { green: "✓", yellow: "!", red: "▲" };
-function setBadges(level) {
-  for (const id of ["nowBadge", "levelBadge"]) {
+// the big sentence ("Take care.") shows once, in Today. the hero and the map card get a short word instead
+function setPills(level) {
+  for (const id of ["nowLevel", "mcLevel"]) {
     const el = $(id);
-    if (!level) { el.hidden = true; el.textContent = ""; continue; }
+    el.dataset.level = level;
     // the icon is decoration; the word is what a screen reader hears
-    el.innerHTML = `<span class="ico" aria-hidden="true">${LEVEL_ICON[level]}</span><span>${esc(t().levelWord[level])}</span>`;
-    el.hidden = false;
+    el.innerHTML = `<span aria-hidden="true">${LEVEL_ICON[level]}</span> ${esc(t().levelWord[level])}`;
   }
 }
 function setLevel(text) {
@@ -962,6 +948,8 @@ function renderAiStatus() {
 }
 const words = text => esc(text).split(/(\s+)/).map((w, i) => /^\s+$/.test(w) ? w : `<span class="w" style="--w:${i >> 1}">${w}</span>`).join("");
 function scrollThread() { const th = $("thread"); th.scrollTo({ top: th.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+// what was said so far, sent along so follow-ups like "why?" work. kept in this tab only, starts over when the place changes
+let talk = { key: "", turns: [] };
 async function send(question) {
   question = question.trim();
   if (question.length < 2) { $("sq").focus(); return; }
@@ -975,7 +963,10 @@ async function send(question) {
   th.appendChild(li); scrollThread();
   $("sheetSend").disabled = true;
   try {
-    const a = await ask(question);
+    const key = `${state.lang}|${placeKey()}|${state.mode}`;
+    if (talk.key !== key) talk = { key, turns: [] };
+    const mine = talk, a = await ask(question, mine.turns.slice(-12));
+    mine.turns.push({ role: "user", text: question }, { role: "assistant", text: [...a.alerts, a.answer].join(" ").slice(0, 2000) });
     li.className = "bot"; li.removeAttribute("aria-label");
     li.innerHTML = answerHtml(a);
   } catch (e) {

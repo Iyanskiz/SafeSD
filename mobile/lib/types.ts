@@ -59,6 +59,7 @@ export type Verdict = "go" | "care" | "skip" | "na";
 export interface Insight { activity: Activity; verdict: Verdict; say: string; points: string[]; best: string | null }
 export interface Insights { place_label: string; coastal: boolean; activities: Insight[]; generated_at: string; language: Lang; demo_mode: boolean }
 
+export interface AskTurn { role: "user" | "assistant"; text: string }
 export interface AskAnswer {
   answer: string;
   alerts: string[]; // reviewed red level lines, shown above the answer

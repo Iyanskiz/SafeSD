@@ -89,7 +89,7 @@ HEADLINES = {
     "green": {"en": "Looks like a good day in {place}.", "es": "Parece un buen día en {place}."},
     "yellow": {"en": "Mostly fine in {place}, with a few things to know.",
                "es": "Todo bien en {place} en general, con algunas cosas a tener en cuenta."},
-    "red": {"en": "Take care in {place} today: {top}.", "es": "Tenga cuidado en {place} hoy: {top}."},
+    "red": {"en": "{top} in {place} today.", "es": "{top} en {place} hoy."},
 }
 
 HEADLINE_GAP = {"en": "We can't confirm conditions in {place} right now.",
@@ -190,7 +190,8 @@ def short_label(code: str, h: Hazard, lang: str) -> str:
 
 def headline(overall: str, place: Place, tops: list[str], lang: str) -> str:
     joiner = " y " if lang == "es" else " and "
-    return HEADLINES[overall][lang].format(place=place.label, top=joiner.join(tops))
+    top = joiner.join(tops)
+    return HEADLINES[overall][lang].format(place=place.label, top=top[:1].upper() + top[1:])
 
 
 # ---- ask sd: plain facts for things that don't have an advice line (good air, mild temps, tides) ----
@@ -208,6 +209,17 @@ ASK = {
     "no_topic": {
         "en": "I don't have data on that. I can answer about heat, air quality, beach water, surf and rip currents, tides, wind, fire weather and flooding in {place}.",
         "es": "No tengo datos sobre eso. Puedo responder sobre calor, calidad del aire, agua de playa, oleaje y corrientes, mareas, viento, riesgo de incendio e inundaciones en {place}."},
+    "hello": {
+        "en": "Hi! I can check today's conditions in {place}. Ask about swimming, surfing, your dog, a run, the kids, or which beach is open.",
+        "es": "¡Hola! Puedo revisar las condiciones de hoy en {place}. Pregunte sobre nadar, surfear, su perro, correr, los niños o qué playa está abierta."},
+    "thanks": {"en": "You're welcome. Check again before you head out, conditions change.",
+               "es": "De nada. Revise otra vez antes de salir, las condiciones cambian."},
+    "today_only": {"en": "I only have data for today, so I can't say about later days. For today:",
+                   "es": "Solo tengo datos de hoy, no puedo decir sobre otros días. Para hoy:"},
+    "open_beaches": {"en": "Of the beaches I check, no water closures or serious alerts at: {names}.",
+                     "es": "De las playas que reviso, sin cierres de agua ni alertas graves en: {names}."},
+    "no_open_beaches": {"en": "Every beach I could check has a water closure or a serious alert today: {names}.",
+                        "es": "Todas las playas que pude revisar tienen un cierre de agua o una alerta grave hoy: {names}."},
     "nothing": {
         "en": "No {topics} alerts for {place} right now.",
         "es": "No hay alertas de {topics} para {place} ahora."},
@@ -219,6 +231,24 @@ ASK = {
               "es": "Parte de estos datos son viejos, revise la fuente oficial."},
     "rate_limited": {"en": "That's a lot of questions. Try again in a few minutes.",
                      "es": "Son muchas preguntas. Intente de nuevo en unos minutos."},
+}
+
+# "why?" without the llm
+WHY = {
+    "water_quality": {"en": "Polluted water can carry germs that make you sick, even if it looks clean. The County keeps the sign up until the water is safe again.",
+                      "es": "El agua contaminada puede tener gérmenes que enferman, aunque se vea limpia. El Condado mantiene el aviso hasta que el agua vuelva a ser segura."},
+    "heat": {"en": "Heat builds up in your body faster than it feels, most of all for older people, small kids and pets.",
+             "es": "El cuerpo se calienta más rápido de lo que parece, sobre todo en personas mayores, niños pequeños y mascotas."},
+    "air_quality": {"en": "Fine particles and ozone irritate the lungs, and you breathe in more of them when you exercise.",
+                    "es": "Las partículas finas y el ozono irritan los pulmones, y se respiran más al hacer ejercicio."},
+    "rip_current": {"en": "Rip currents pull swimmers away from shore, and they are hard to see from the sand.",
+                    "es": "Las corrientes de resaca alejan a los nadadores de la orilla y son difíciles de ver desde la arena."},
+    "surf": {"en": "Big waves can knock people off rocks and jetties without warning.",
+             "es": "Las olas grandes pueden tirar a la gente de las rocas y los muelles sin aviso."},
+    "flood": {"en": "Moving water is stronger than it looks and can hide damaged roads.",
+              "es": "El agua en movimiento es más fuerte de lo que parece y puede ocultar daños en el camino."},
+    "fire_weather": {"en": "Dry air and wind let a small spark spread fast.",
+                     "es": "El aire seco y el viento hacen que una chispa se extienda rápido."},
 }
 
 TOPIC_NAMES = {

@@ -70,8 +70,9 @@ Off by default. Set `ANTHROPIC_API_KEY` in `.env` to turn it on (`LLM_MODEL` def
   1. Emergency words ("evacuate", "drowning", "fire near me", "911", Spanish too) get a fixed "call 911 and follow AlertSanDiego" answer. No llm.
   2. With a key: the llm answers from the place's current hazards only, and has to name sources. Same number check as above. Sources it names that we didn't give it are dropped.
   3. No key, or the llm fails: a rules answer. Keywords in English and Spanish pick topics (swim -> beach water, dog -> heat + air + water, ...), and it answers with the matching template lines plus the source and time. Out of scope questions get "I don't have data on that".
-  4. Red level alerts for the place always come back in `alerts`, so the app shows them above whatever the answer says.
-  5. 20 questions per hour per IP (`ASK_PER_HOUR`), then 429.
+  4. Red level alerts for the place come back in `alerts`, shown above the answer. One that's already in `history` isn't repeated.
+  5. `history` (optional, up to 12 `{role, text}` turns) makes follow-ups work. The client keeps it, the server never stores it. The llm also sees the activity verdicts, the hourly forecast and how the other presets compare. A reply that fails the checks gets one retry.
+  6. 20 questions per hour per IP (`ASK_PER_HOUR`), then 429.
 
 ## tests
 
