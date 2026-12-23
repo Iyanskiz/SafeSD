@@ -38,7 +38,8 @@
     "air_quality": "air quality",
     "tide": "tide",
     "water_quality": "water quality",
-    "other": "other"
+    "other": "other",
+    "gap": "missing data"
   },
   "common": {
     "checking": "Checking…",
@@ -63,7 +64,8 @@
     "noItems": "Nothing to flag for {{place}} today.",
     "official": "Official alert",
     "a11yStatus": "Status for {{place}}: {{word}}. {{headline}}",
-    "a11yRow": "{{severity}} {{type}}. {{text}}. Opens details."
+    "a11yRow": "{{severity}} {{type}}. {{text}}. Opens details.",
+    "plansH": "Your plans today"
   },
   "detail": {
     "title": "Details",
@@ -97,7 +99,7 @@
     "actsH": "What do you do outside?",
     "actsP": "Pick any that fit. This changes which tips you see.",
     "timeH": "Morning briefing time",
-    "timeP": "When should your daily briefing be ready? You can change this later.",
+    "timeP": "We'll send a reminder to check your briefing. You can change or turn it off later.",
     "finish": "See today's briefing",
     "step": "Step {{n}} of {{total}}"
   },
@@ -144,14 +146,14 @@
     "nameLabel": "Place name",
     "myLocation": "My location",
     "added": "Added {{place}}.",
-    "allAdded": "All the neighborhoods are already added."
+    "allAdded": "All the neighborhoods are already added.",
+    "already": "{{place}} is already in your places."
   },
   "settings": {
     "title": "Settings",
     "language": "Language",
     "activities": "What you do outside",
     "time": "Morning briefing time",
-    "timeNote": "Your choice is saved on this phone.",
     "largeText": "Large text",
     "largeTextOn": "On",
     "largeTextOff": "Off",
@@ -203,5 +205,21 @@
       ]
     ],
     "emergency": "In an emergency call 911 and follow AlertSanDiego."
+  },
+  "notify": {
+    "title": "Your SafeSD briefing",
+    "body": "Tap to check today's conditions in {{place}}.",
+    "channel": "Morning briefing",
+    "setting": "Morning notification",
+    "note": "Scheduled on this phone at the time above. It reminds you to check; it does not warn you about new alerts. Sign up for AlertSanDiego for emergency alerts.",
+    "blocked": "Notifications are off for SafeSD. Open phone settings to allow them.",
+    "web": "Your choice is saved here. Morning notifications work in the phone app only."
+  },
+  "zip": {
+    "or": "Or type a ZIP code",
+    "label": "ZIP code",
+    "ph": "92101",
+    "use": "Use ZIP",
+    "bad": "That isn't a San Diego County ZIP we know. Check it, or pick a neighborhood."
   }
 }

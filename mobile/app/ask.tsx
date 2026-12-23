@@ -146,7 +146,7 @@ const s = StyleSheet.create({
   sourceText: { color: colors.blue, fontSize: 14, fontWeight: "600", fontFamily: font.semibold },
   small: { color: colors.soft, fontSize: 14, lineHeight: 20, fontFamily: font.regular },
   bar: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#e2e2e2", backgroundColor: colors.white },
-  input: { flex: 1, minHeight: 52, borderRadius: radius, backgroundColor: colors.field, paddingHorizontal: 20, fontSize: 17, color: colors.ink, fontFamily: font.regular },
+  input: { flex: 1, minWidth: 0, minHeight: 52, borderRadius: radius, backgroundColor: colors.field, paddingHorizontal: 20, fontSize: 17, color: colors.ink, fontFamily: font.regular },
   send: { minHeight: 52, borderRadius: radius, backgroundColor: colors.blue, paddingHorizontal: 22, alignItems: "center", justifyContent: "center" },
   sendText: { color: colors.white, fontSize: 17, fontWeight: "600", fontFamily: font.semibold },
 });

@@ -38,7 +38,8 @@
     "air_quality": "calidad del aire",
     "tide": "marea",
     "water_quality": "calidad del agua",
-    "other": "otro"
+    "other": "otro",
+    "gap": "faltan datos"
   },
   "common": {
     "checking": "Revisando…",
@@ -63,7 +64,8 @@
     "noItems": "Nada que avisar hoy en {{place}}.",
     "official": "Alerta oficial",
     "a11yStatus": "Estado de {{place}}: {{word}}. {{headline}}",
-    "a11yRow": "{{severity}} {{type}}. {{text}}. Abre los detalles."
+    "a11yRow": "{{severity}} {{type}}. {{text}}. Abre los detalles.",
+    "plansH": "Tus planes de hoy"
   },
   "detail": {
     "title": "Detalles",
@@ -97,7 +99,7 @@
     "actsH": "¿Qué haces afuera?",
     "actsP": "Elige las que apliquen. Esto cambia los consejos que ves.",
     "timeH": "Hora del informe de la mañana",
-    "timeP": "¿A qué hora quieres tu informe diario? Lo puedes cambiar después.",
+    "timeP": "Te enviaremos un recordatorio para ver tu informe. Puedes cambiarlo o apagarlo después.",
     "finish": "Ver el informe de hoy",
     "step": "Paso {{n}} de {{total}}"
   },
@@ -144,14 +146,14 @@
     "nameLabel": "Nombre del lugar",
     "myLocation": "Mi ubicación",
     "added": "Se agregó {{place}}.",
-    "allAdded": "Ya agregaste todos los vecindarios."
+    "allAdded": "Ya agregaste todos los vecindarios.",
+    "already": "{{place}} ya está en tus lugares."
   },
   "settings": {
     "title": "Ajustes",
     "language": "Idioma",
     "activities": "Lo que haces afuera",
     "time": "Hora del informe de la mañana",
-    "timeNote": "Tu elección se guarda en este teléfono.",
     "largeText": "Texto grande",
     "largeTextOn": "Sí",
     "largeTextOff": "No",
@@ -203,5 +205,21 @@
       ]
     ],
     "emergency": "En una emergencia llama al 911 y sigue a AlertSanDiego."
+  },
+  "notify": {
+    "title": "Tu informe de SafeSD",
+    "body": "Toca para ver las condiciones de hoy en {{place}}.",
+    "channel": "Informe de la mañana",
+    "setting": "Notificación de la mañana",
+    "note": "Programada en este teléfono a la hora de arriba. Te recuerda revisar; no te avisa de alertas nuevas. Regístrate en AlertSanDiego para alertas de emergencia.",
+    "blocked": "Las notificaciones de SafeSD están desactivadas. Abre los ajustes del teléfono para permitirlas.",
+    "web": "Tu elección se guarda aquí. Las notificaciones de la mañana solo funcionan en la app del teléfono."
+  },
+  "zip": {
+    "or": "O escribe un código postal",
+    "label": "Código postal",
+    "ph": "92101",
+    "use": "Usar código",
+    "bad": "No reconocemos ese código postal del condado de San Diego. Revísalo o elige un vecindario."
   }
 }

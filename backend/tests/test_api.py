@@ -71,8 +71,27 @@ def test_every_source_down_still_works(monkeypatch, client):
     assert r.status_code == 200
     b = r.json()
     assert b["any_stale"] is True and all(s["is_stale"] for s in b["sources"])
+    # old saved data must never turn into "all clear"
+    assert b["overall"] != "green" and "DATA_GAP" in [i["advice_code"] for i in b["items"]]
+    acts = client.get("/insights", params={"place_id": "imperial_beach"}).json()["activities"]
+    assert all(a["verdict"] != "go" and not a["say"].startswith("Go") for a in acts)
+    ask = client.post("/ask", json={"question": "Is it safe to swim?", "place_id": "imperial_beach"}).json()
+    assert "couldn't get current data" in ask["answer"]
     health = client.get("/health").json()["sources"]
     assert health["county_beach"]["last_error"].startswith("ConnectError")
+
+
+@pytest.mark.parametrize("lang,words", [("en", "can't confirm"), ("es", "No podemos confirmar")])
+def test_no_data_at_all_is_not_all_clear(monkeypatch, client, lang, words):
+    """a custom place has no saved fixtures, so with everything down there is nothing at all to go on"""
+    monkeypatch.setattr(sources, "client", lambda: DeadClient())
+    real_sleep = asyncio.sleep
+    monkeypatch.setattr(sources.asyncio, "sleep", lambda s: real_sleep(0))
+    b = client.get("/briefing", params={"lat": 32.80, "lon": -116.95, "lang": lang}).json()
+    assert b["overall"] == "yellow" and b["any_stale"] is True and words in b["headline"]
+    assert [i["advice_code"] for i in b["items"]] == ["DATA_GAP"]
+    over = client.get("/overview", params={"lang": lang}).json()
+    assert all(p["overall"] != "green" for p in over["places"])
 
 
 def test_cached_falls_back_to_last_good(monkeypatch):

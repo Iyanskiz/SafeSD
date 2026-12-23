@@ -55,6 +55,10 @@ export interface HazardsResponse { hazards: Hazard[]; sources: SourceRef[] }
 export interface SavedPlace { id: string; label: string; lat: number; lon: number; preset: boolean }
 export interface ApiPlace { id: string; label: string; lat: number; lon: number; tide_station: string; coastal: boolean }
 
+export type Verdict = "go" | "care" | "skip" | "na";
+export interface Insight { activity: Activity; verdict: Verdict; say: string; points: string[]; best: string | null }
+export interface Insights { place_label: string; coastal: boolean; activities: Insight[]; generated_at: string; language: Lang; demo_mode: boolean }
+
 export interface AskAnswer {
   answer: string;
   alerts: string[]; // reviewed red level lines, shown above the answer

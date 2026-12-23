@@ -251,10 +251,11 @@ async def polish_briefing(b: Briefing) -> Briefing:
     provider = get_provider()
     if provider is None:
         return b
-    eligible = {i.hazard_id: i for i in b.items if i.severity in LLM_SEVERITIES}
+    eligible = {i.hazard_id: i for i in b.items if i.severity in LLM_SEVERITIES and i.advice_code != "DATA_GAP"}
     if not eligible:
         return b
-    write_headline = b.overall != "red"  # red days keep the reviewed headline
+    # red days and days with missing data keep the reviewed headline
+    write_headline = b.overall != "red" and all(i.advice_code != "DATA_GAP" for i in b.items)
     payload = {
         "place": b.place_label, "overall": b.overall, "write_headline": write_headline,
         "any_stale": b.any_stale,

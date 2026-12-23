@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Txt as Text } from "../components/Txt";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { Chip } from "../components/Chip";
 import { API_URL } from "../lib/api";
+import { askToNotify, canNotify } from "../lib/notifications";
 import { useSettings } from "../lib/settings";
 import { colors, font, MIN_TOUCH } from "../lib/theme";
 import { ACTIVITIES, type Activity } from "../lib/types";
@@ -19,6 +20,12 @@ export default function Settings() {
   const insets = useSafeAreaInsets();
   const toggle = (a: Activity) =>
     update({ activities: settings.activities.includes(a) ? settings.activities.filter((x) => x !== a) : [...settings.activities, a] });
+  const [blocked, setBlocked] = useState(false);
+  const turnOn = async () => {
+    const ok = await askToNotify(t("notify.channel"));
+    setBlocked(!ok);
+    update({ notify: ok });
+  };
   const lines = t("settings.privacyLines", { returnObjects: true }) as string[];
   const services = t("settings.services", { returnObjects: true }) as [string, string, string][];
   const on = { fg: colors.blue, bg: colors.white };
@@ -46,7 +53,23 @@ export default function Settings() {
           <Chip key={v} label={timeLabel(v)} selected={settings.briefingTime === v} {...on} onPress={() => update({ briefingTime: v })} />
         ))}
       </View>
-      <Text style={s.note}>{t("settings.timeNote")}</Text>
+      {canNotify ? (
+        <>
+          <Text style={[s.body, { marginTop: 16 }]}>{t("notify.setting")}</Text>
+          <View style={s.wrap}>
+            <Chip label={t("settings.largeTextOn")} selected={settings.notify} {...on} onPress={turnOn} />
+            <Chip label={t("settings.largeTextOff")} selected={!settings.notify} {...on} onPress={() => { setBlocked(false); update({ notify: false }); }} />
+          </View>
+          {blocked && (
+            <Pressable onPress={() => Linking.openSettings()} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: "center" }}>
+              <Text style={[s.note, { color: colors.blue, textDecorationLine: "underline" }]}>{t("notify.blocked")}</Text>
+            </Pressable>
+          )}
+          <Text style={s.note}>{t("notify.note")}</Text>
+        </>
+      ) : (
+        <Text style={s.note}>{t("notify.web")}</Text>
+      )}
 
       <Text style={s.h2} accessibilityRole="header">{t("settings.largeText")}</Text>
       <View style={s.wrap}>

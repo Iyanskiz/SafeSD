@@ -8,7 +8,8 @@ import type { BriefingItem } from "../lib/types";
 export function HazardRow({ item, fg, onPress }: { item: BriefingItem; fg: string; onPress: () => void }) {
   const { t } = useTranslation();
   const severity = t(`sev.${item.severity}`);
-  const type = t(`types.${item.type}`);
+  const gap = item.advice_code === "DATA_GAP"; // our own "couldn't check" line, not a hazard with a level
+  const type = gap ? t("types.gap") : t(`types.${item.type}`);
   return (
     <Pressable
       onPress={onPress}
@@ -18,7 +19,7 @@ export function HazardRow({ item, fg, onPress }: { item: BriefingItem; fg: strin
     >
       <Text style={[s.text, { color: fg }]}>{item.text}</Text>
       <Text style={[s.meta, { color: fg }]}>
-        {type} · {severity}
+        {gap ? type : `${type} · ${severity}`}
         {item.text_source === "ai" ? ` · ${t("common.ai")}` : ""}
       </Text>
     </Pressable>

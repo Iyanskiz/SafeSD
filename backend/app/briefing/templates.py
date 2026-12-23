@@ -77,6 +77,9 @@ TEMPLATES: dict[str, dict[str, str]] = {
     "OFFICIAL_ALERT": {
         "en": "{event}{span}. Tap for the official details.",
         "es": "{event}{span}. Toque para ver los detalles oficiales."},
+    "DATA_GAP": {
+        "en": "We couldn't get current data on {missing}. Check the official sources before you go.",
+        "es": "No pudimos obtener datos actuales sobre {missing}. Revise las fuentes oficiales antes de salir."},
     "ALL_CLEAR": {
         "en": "Nothing to worry about in {place} right now. Enjoy your day.",
         "es": "Nada de qué preocuparse en {place} por ahora. Disfrute su día."},
@@ -88,6 +91,21 @@ HEADLINES = {
                "es": "Todo bien en {place} en general, con algunas cosas a tener en cuenta."},
     "red": {"en": "Take care in {place} today: {top}.", "es": "Tenga cuidado en {place} hoy: {top}."},
 }
+
+HEADLINE_GAP = {"en": "We can't confirm conditions in {place} right now.",
+                "es": "No podemos confirmar las condiciones en {place} en este momento."}
+
+MISSING = {
+    "nws_alerts": {"en": "weather alerts", "es": "alertas del tiempo"},
+    "nws_forecast": {"en": "the forecast", "es": "el pronóstico"},
+    "air": {"en": "air quality", "es": "la calidad del aire"},
+    "beach": {"en": "beach water", "es": "el agua de las playas"},
+}
+
+
+def missing_text(h: Hazard, lang: str) -> str:
+    return ", ".join(MISSING[m][lang] for m in h.details.get("missing", []))
+
 
 SHORT = {
     "BEACH_CLOSED_NO_SWIM": {"en": "beach closed", "es": "playa cerrada"},
@@ -145,10 +163,11 @@ def _value(h: Hazard) -> str:
 
 
 def render(code: str, h: Hazard | None, place: Place, lang: str, now: datetime) -> str:
-    ctx = {"place": place.label, "event": "", "span": "", "value": "", "time": "", "sites": "", "date": "", "category": ""}
+    ctx = {"place": place.label, "event": "", "span": "", "value": "", "time": "", "sites": "", "date": "", "category": "", "missing": ""}
     if h is not None:
         as_of = h.details.get("data_as_of")
         ctx.update(
+            missing=missing_text(h, lang),
             event=event_name(h.title, lang) if h.kind == "nws_alert" else h.title,
             span=span_text(h.starts_at, h.ends_at, now, lang) if h.kind == "nws_alert" else "",
             value=_value(h),

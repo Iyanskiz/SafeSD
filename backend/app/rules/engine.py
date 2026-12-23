@@ -113,6 +113,8 @@ def overall(severities: list[str]) -> str:
 
 def _pick(h: Hazard, activities: set[str]) -> tuple[str | None, object]:
     k = h.kind
+    if k == "source_gap":
+        return "DATA_GAP", ALL
     if k == "nws_alert":
         e = h.title.lower()
         if "evacuation" in e or "shelter in place" in e or e == "fire warning":
