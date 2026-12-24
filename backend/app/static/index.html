@@ -467,7 +467,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .today, .plans, .mapsec, .ask, .how, .list, .close { padding-top: 72px; }
   .plans, .ask, .how { padding-bottom: 72px; }
   /* places: one row you swipe instead of three rows of big pills */
-  .places { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 28px calc(var(--m) * -1) 0; padding: 0 var(--m) 4px; scroll-snap-type: x proximity; }
+  .places { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 28px calc(var(--m) * -1) 0; padding: 0 var(--m) 4px; scroll-snap-type: x proximity; scroll-padding: 0 var(--m); }
   .places::-webkit-scrollbar { display: none; }
   .places button { min-height: 52px; padding: 0 22px; font-size: var(--step-body); scroll-snap-align: start; background: color-mix(in srgb, currentColor 16%, transparent); }
   .brief { margin-top: 36px; }
@@ -1232,7 +1232,9 @@ function onScroll() {
   tintBar();
   const vh = innerHeight, y = scrollY, left = document.documentElement.scrollHeight - (y + vh);
   // the pill shows once you're past the hero and steps aside at the very end so the big word stays clear
-  const askBox = $("ask").getBoundingClientRect(), askOnScreen = askBox.top < vh * .7 && askBox.bottom > vh * .3;
+  // the ask chapter and today's briefing both have their own ask button, so the pill steps aside over them
+  const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < vh * .7 && r.bottom > vh * .3; };
+  const askOnScreen = onScreen($("ask")) || (innerWidth <= 600 && onScreen($("today")));
   $("fab").dataset.show = String(!document.body.classList.contains("asking") && y > hero.offsetHeight * .6 && left > vh * .2 && !askOnScreen);
   if (still.matches) return;
   const p = clamp01(y / hero.offsetHeight);
