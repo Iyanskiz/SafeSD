@@ -53,6 +53,8 @@ P = {
         "water_old": "Beach water data is {days} days old, check the County site.",
         "water_ok": "No closures or advisories nearby.",
         "alert": "{event} in effect.",
+        "fire": "{name} Fire is about {dist} miles away, {contained}% contained.",
+        "quake": "Magnitude {mag} earthquake nearby today, expect aftershocks.",
         "high": "High of {temp}°F around {time}.",
         "aqi": "Air quality is {cat} (AQI {aqi}).",
         "tides": "Tides: {list}.",
@@ -76,6 +78,8 @@ P = {
         "water_old": "Los datos del agua tienen {days} días, revisa el sitio del Condado.",
         "water_ok": "No hay cierres ni avisos cerca.",
         "alert": "{event} vigente.",
+        "fire": "El incendio {name} está a unas {dist} millas, {contained}% contenido.",
+        "quake": "Sismo de magnitud {mag} cerca hoy, espere réplicas.",
         "high": "Máxima de {temp}°F cerca de {time}.",
         "aqi": "La calidad del aire es {cat} (AQI {aqi}).",
         "tides": "Mareas: {list}.",
@@ -118,6 +122,8 @@ class Today:
         self.gap = next(iter(by("source_gap")), None)
         self.king = next(iter(by("king_tide")), None)
         self.extreme = next((h for h in self.alerts if h.severity == "extreme"), None)
+        self.fire = next(iter(sorted(by("wildfire"), key=lambda h: -engine.rank(h.severity))), None)
+        self.quake = next(iter(sorted(by("earthquake"), key=lambda h: -engine.rank(h.severity))), None)
         hours = (self.forecast.details.get("hours") if self.forecast else None) or []
         self.hours = [h for h in hours if h.get("day") and datetime.fromisoformat(h["t"]) >= now.replace(minute=0, second=0, microsecond=0)]
 
@@ -290,6 +296,15 @@ def build(activity: str, d: Today, place: Place, lang: str) -> Insight:
     if d.gap:
         c.points.insert(0, P[lang]["gap"].format(missing=missing_text(d.gap, lang)))
         c.bump("care")
+
+    # a wildfire or quake nearby matters for every plan outside
+    if d.quake and engine.rank(d.quake.severity) >= engine.rank("moderate"):
+        c.points.insert(0, P[lang]["quake"].format(mag=d.quake.details.get("mag", "")))
+        c.bump("care")
+    if d.fire:
+        c.points.insert(0, P[lang]["fire"].format(name=d.fire.details.get("name", ""), dist=d.fire.details.get("dist_mi", ""),
+                                                  contained=d.fire.details.get("contained", "0")))
+        c.bump("care" if d.fire.severity != "high" or activity in ("beach", "surf") else "skip")
 
     # an evacuation or other extreme alert overrides everything
     if d.extreme:

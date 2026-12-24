@@ -3,7 +3,7 @@ import asyncio
 import logging
 from datetime import datetime
 
-from app.adapters import airnow, beach_water, noaa_tides, nws
+from app.adapters import airnow, beach_water, noaa_tides, nws, threats
 from app.adapters.common import make_id
 from app.models import Hazard, Place, SourceRef
 from app.rules import engine
@@ -29,6 +29,9 @@ async def collect(place: Place, now: datetime) -> tuple[list[Hazard], list[Sourc
         "nws_alerts": nws.alert_hazards(place, now),
         "nws_forecast": nws.forecast_hazards(place, now),
         "air": airnow.air_hazards(place, now),
+        # nearby wildfires and earthquakes. not core: a quiet day is the normal answer, so a miss doesn't block "clear"
+        "wildfire": threats.fire_hazards(place, now),
+        "quakes": threats.quake_hazards(place, now),
     }
     if place.coastal:
         jobs["tides"] = noaa_tides.tide_hazards(place, now)

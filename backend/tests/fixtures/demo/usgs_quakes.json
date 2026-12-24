@@ -1,0 +1,22 @@
+{
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 3.6,
+    "place": "12 km NE of Borrego Springs, CA (demo)",
+    "time": 1797004800000,
+    "url": "https://earthquake.usgs.gov/earthquakes/map/",
+    "tsunami": 0
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -116.3,
+     33.33,
+     9.0
+    ]
+   }
+  }
+ ]
+}
