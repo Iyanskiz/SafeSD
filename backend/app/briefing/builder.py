@@ -52,10 +52,13 @@ def build_briefing(place: Place, profile: Profile, hazards: list[Hazard], source
             if label not in tops:
                 tops.append(label)
     merged = _merge_sources(sources)
+    headline = templates.headline(overall, place, tops[:2], lang)
+    if overall != "red" and any(code == "DATA_GAP" for _, code in picked):
+        headline = templates.HEADLINE_GAP[lang].format(place=place.label)
 
     return Briefing(
-        place_label=place.label, overall=overall, headline=templates.headline(overall, place, tops[:2], lang),
+        place_label=place.label, overall=overall, headline=headline,
         items=items, sources=merged, generated_at=utcnow(), language=lang,
-        any_stale=any(x.is_stale for x in merged), demo_mode=is_demo(),
+        any_stale=any(x.is_stale for x in merged) or any(h.kind == "source_gap" for h in hazards), demo_mode=is_demo(),
         disclaimer=templates.DISCLAIMER[lang].format(app=s.app_name),
     )

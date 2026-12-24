@@ -1,3 +1,5 @@
+import asyncio
+import logging
 import time
 from collections import defaultdict, deque
 from typing import Literal
@@ -6,15 +8,25 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.briefing import templates
-from app.briefing.ask import AskAnswer, answer
+from app.briefing.ask import AskAnswer, answer, is_emergency, wants_other_places
+from app.briefing.builder import build_briefing
+from app.briefing.llm import get_provider
 from app.config import demo_request, get_settings
-from app.places import resolve_place
+from app.models import Place, Profile
+from app.places import PRESETS, resolve_place
 from app.service import collect
 from app.sources import current_now
 
+log = logging.getLogger("safesd.ask")
 router = APIRouter()
+OTHERS_TIMEOUT = 4  # comparing places is a bonus, never hold the answer up for it
 
 _hits: dict[str, deque] = defaultdict(deque)
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=2000)
 
 
 class AskRequest(BaseModel):
@@ -25,6 +37,7 @@ class AskRequest(BaseModel):
     label: str | None = Field(None, max_length=40)
     lang: Literal["en", "es"] = "en"
     demo: bool = False
+    history: list[Turn] = Field(default=[], max_length=12)  # earlier turns, sent by the client. never stored
 
 
 def client_key(request: Request) -> str:
@@ -50,6 +63,21 @@ def reset_limits() -> None:
     _hits.clear()
 
 
+async def other_places(here: Place, lang: str, now) -> list[dict]:
+    """how the preset places compare, so "which beach is better?" has an answer"""
+    async def one(p: Place) -> dict:
+        b = build_briefing(p, Profile(language=lang), *await collect(p, now), now)
+        return {"place": p.label, "coastal": p.coastal, "level": b.overall, "headline": b.headline,
+                "confirmed": all(i.advice_code != "DATA_GAP" for i in b.items)}
+    try:
+        got = await asyncio.wait_for(asyncio.gather(*(one(p) for p in PRESETS if p.id != here.id), return_exceptions=True),
+                                     OTHERS_TIMEOUT)
+        return [o for o in got if isinstance(o, dict)]
+    except asyncio.TimeoutError:
+        log.warning("ask: comparing places took too long, answering without it")
+        return []
+
+
 @router.post("/ask", response_model=AskAnswer)
 async def ask(body: AskRequest, request: Request):
     """answers a question about one place from the current hazard data only, and says where it came from"""
@@ -59,4 +87,8 @@ async def ask(body: AskRequest, request: Request):
     place = resolve_place(body.lat, body.lon, body.place_id, body.label)
     now = current_now()
     hazards, sources = await collect(place, now)
-    return await answer(body.question, place, body.lang, hazards, sources, now)
+    others = []
+    if not is_emergency(body.question) and (get_provider() or wants_other_places(body.question)):
+        others = await other_places(place, body.lang, now)
+    return await answer(body.question, place, body.lang, hazards, sources, now,
+                        [t.model_dump() for t in body.history], others)

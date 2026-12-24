@@ -321,3 +321,63 @@ def test_openai_compat_errors_become_llmerror(monkeypatch, resp):
     p = llm.OpenAICompatProvider("groq", "gk", "m", "https://x")
     with pytest.raises(llm.LLMError):
         asyncio.run(p.json("s", "u", {}, max_tokens=5, timeout=1))
+
+
+# ---- conversation ----
+
+def turns(*pairs):
+    return [{"role": r, "text": x} for r, x in pairs]
+
+
+def test_history_reaches_llm_and_seen_alerts_are_not_repeated(client):
+    fake = FakeLLM({"answer": "Because sewage reached the water.", "sources_used": ["SD County DEH"]})
+    llm.set_provider(fake)
+    first = ask(client, "Can I swim?").json()
+    assert first["alerts"]
+    shown = " ".join(first["alerts"] + [first["answer"]])
+    r = ask(client, "why?", history=turns(("user", "Can I swim?"), ("assistant", shown))).json()
+    assert r["alerts"] == [] and r["answered_by"] == "ai"
+    sent = fake.calls[-1]["user"]
+    assert "Resident: Can I swim?" in sent and '"other_places"' in sent and "La Jolla Shores" in sent
+    # half the alerts seen: the other half still shows
+    r = ask(client, "ok?", history=turns(("assistant", first["alerts"][0]))).json()
+    assert r["alerts"] == first["alerts"][1:]
+
+
+def test_rejected_answer_gets_one_retry(client):
+    replies = iter([{"answer": "Bacteria is at 12345.", "sources_used": []}, {"answer": "No, the water is closed.", "sources_used": []}])
+    fake = FakeLLM(lambda _u: next(replies))
+    llm.set_provider(fake)
+    r = ask(client, "Can I swim?").json()
+    assert r["answered_by"] == "ai" and r["answer"] == "No, the water is closed."
+    assert len(fake.calls) == 2 and "rejected" in fake.calls[1]["user"]
+
+
+def test_emergency_in_a_conversation(client):
+    fake = FakeLLM({"answer": "chill", "sources_used": []})
+    llm.set_provider(fake)
+    r = ask(client, "my friend is drowning", history=turns(("user", "hi"), ("assistant", "Hi!"))).json()
+    assert r["answered_by"] == "emergency" and fake.calls == []
+
+
+def test_rules_answers_differ_by_question(client):
+    qs = ["hi", "thanks!", "Can I swim?", "Can I walk my dog?", "Is the air ok?", "Which beach is open?", "Will it be hot tomorrow?"]
+    got = [ask(client, q).json()["answer"] for q in qs]
+    assert len(set(got)) == len(qs)
+    assert got[2].startswith("Skip it today.") and "only have data for today" in got[6]
+    assert "Mission Beach" in got[5] and "Imperial Beach" not in got[5]
+
+
+def test_rules_follow_up_keeps_the_topic(client):
+    r = ask(client, "why?", history=turns(("user", "Can I swim?"), ("assistant", "Skip it today."))).json()
+    assert "Beach closed" in r["answer"] and "germs" in r["answer"] and "Skip it" not in r["answer"]
+
+
+def test_history_limits(client):
+    assert ask(client, "hot?", history=turns(*[("user", "x")] * 13)).status_code == 422
+    assert ask(client, "hot?", history=[{"role": "system", "text": "x"}]).status_code == 422
+
+
+def test_red_headline_does_not_repeat_the_status(client):
+    assert get_briefing(client)["headline"] == "Heat advisory and beach closed in Imperial Beach today."
+    assert get_briefing(client, lang="es")["headline"].endswith("en Imperial Beach hoy.")

@@ -5,8 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-HazardType = Literal["heat", "flood", "fire_weather", "surf", "rip_current", "beach_hazard", "wind",
-                     "air_quality", "tide", "water_quality", "other"]
+HazardType = Literal["heat", "flood", "fire_weather", "fire", "earthquake", "tsunami", "surf", "rip_current",
+                     "beach_hazard", "wind", "air_quality", "tide", "water_quality", "other"]
 Severity = Literal["info", "low", "moderate", "high", "extreme"]
 Activity = Literal["beach", "surf", "dog", "exercise", "kids", "sensitive"]
 

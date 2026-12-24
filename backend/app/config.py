@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     app_name: str = "SafeSD"
     user_agent: str = "SafeSD/0.1 (github.com/Iyanskiz/SafeSD)"
     airnow_api_key: str = ""
+    purpleair_api_key: str = ""  # optional: smoke from nearby purpleair sensors on the watch list
     database_url: str = Field(default_factory=lambda: "sqlite:////tmp/safesd.db" if on_vercel() else "sqlite:///./safesd.db")
     king_tide_ft: float | None = None  # overrides the per station numbers when set
     demo_mode: bool = False

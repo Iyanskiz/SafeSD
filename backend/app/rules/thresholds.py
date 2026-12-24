@@ -35,6 +35,10 @@ NWS_EVENT_SEVERITY = {
     "Extreme Wind Warning": "extreme",
     "Shelter In Place Warning": "extreme",
     "Civil Danger Warning": "extreme",
+    "Hazardous Materials Warning": "extreme",
+    "Earthquake Warning": "extreme",
+    "Nuclear Power Plant Warning": "extreme",
+    "Radiological Hazard Warning": "extreme",
     # high
     "Heat Advisory": "high",
     "Red Flag Warning": "high",
@@ -47,6 +51,8 @@ NWS_EVENT_SEVERITY = {
     "Dust Storm Warning": "high",
     "Civil Emergency Message": "high",
     "Local Area Emergency": "high",
+    "Child Abduction Emergency": "high",
+    "Law Enforcement Warning": "high",
     # moderate
     "Flood Advisory": "moderate",
     "Flood Watch": "moderate",
@@ -66,6 +72,8 @@ NWS_EVENT_SEVERITY = {
     "Hard Freeze Warning": "moderate",
     "Blowing Dust Advisory": "moderate",
     "Tsunami Watch": "moderate",
+    "911 Telephone Outage Emergency": "moderate",
+    "Blue Alert": "moderate",
     # low / info
     "Dense Fog Advisory": "low",
     "Frost Advisory": "low",

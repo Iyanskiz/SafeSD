@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "SafeSD",
+    "slug": "safesd",
+    "scheme": "safesd",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#3550ff",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.iyanskiz.safesd",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.iyanskiz.safesd",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#3550ff"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SafeSD uses your location only while the app is open, to check hazards near you. It stays on your phone."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#3550ff"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#3550ff"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "icon": "./assets/icon.png"
+  }
+}

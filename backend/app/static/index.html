@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SafeSD · Safe today? ¿Seguro hoy?</title>
 <meta name="description" content="One daily safety briefing for San Diego: beach closures, heat, air, tides and weather alerts in plain English or Spanish.">
-<meta name="theme-color" content="#2436ff">
+<meta name="theme-color" content="#3550ff">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://upload.wikimedia.org">
@@ -160,6 +160,7 @@ section, footer { position: relative; scroll-margin-top: 0; }
 [hidden] { display: none !important; }
 .demo-tag { display: inline-block; font-size: var(--step-small); font-weight: 600; background: var(--ink); color: var(--white); border-radius: var(--radius); padding: 4px 12px; margin-top: 14px; }
 .err { font-size: var(--step-lead); max-width: 34ch; margin-top: 28px; }
+#levelBadge { margin-top: 18px; }
 
 /* 3. ask: questions filed like index cards */
 .ask { background: var(--white); color: var(--ink); padding: 140px var(--m) 140px; overflow: clip; }
@@ -328,9 +329,20 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 .tabs button:hover { background: rgba(255, 255, 255, .2); }
 .tabs button:active { transform: scale(.95); }
 .tabs button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
-.vd { width: 12px; height: 12px; border-radius: 50%; flex: none; background: rgba(255, 255, 255, .3); transition: background-color .3s var(--ease); }
+.vd { width: 20px; height: 20px; border-radius: 50%; flex: none; background: rgba(255, 255, 255, .3); transition: background-color .3s var(--ease); }
 .vd[data-v="go"] { background: var(--blue); } .vd[data-v="care"] { background: var(--yellow); }
 .vd[data-v="skip"] { background: var(--red); } .vd[data-v="na"] { background: #8a8a8a; }
+/* a symbol in every status dot, so go / care / skip and the pin levels are not told apart by color alone.
+   "/ ''" marks the symbol decorative for screen readers; the plain line before it is the fallback for older browsers */
+.vd, .pin-dot { display: inline-grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; color: var(--ink); }
+.vd[data-v="go"] { color: var(--white); }
+.vd[data-v="go"]::after { content: "✓"; content: "✓" / ""; } .vd[data-v="care"]::after { content: "!"; content: "!" / ""; }
+.vd[data-v="skip"]::after { content: "✕"; content: "✕" / ""; } .vd[data-v="na"]::after { content: "–"; content: "–" / ""; }
+.pin-dot { font-size: 11px; }
+.pin[data-level="green"] .pin-dot::after { content: "✓"; content: "✓" / ""; } .pin[data-level="yellow"] .pin-dot::after { content: "!"; content: "!" / ""; }
+.pin[data-level="red"] .pin-dot::after { content: "▲"; content: "▲" / ""; }
+.pin[data-level="green"][aria-pressed="true"] .pin-dot, .pin.spot[data-level="green"] .pin-dot { color: var(--white); }
+.pin.spot[data-level="yellow"] .pin-dot { color: var(--yellow); }
 .plan { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); margin-top: 56px; align-items: start; }
 .plan-for { font-size: var(--step-body); font-weight: 600; margin-bottom: 16px; }
 .verdict {
@@ -373,6 +385,8 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 .map-card .btn { margin-top: 6px; background: var(--yellow); color: var(--ink); }
 .map-card .btn:hover { background: var(--white); }
 .map-note { font-size: var(--step-small); color: #c9c9c9; }
+.mapsec.nomap #map { display: none; }
+.mapsec.nomap .map-note { display: block; margin-top: 4px; }
 .map-card .now-place::first-letter, .pin.spot span::first-letter { text-transform: uppercase; }
 .pin {
   display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 9px 15px 9px 10px; cursor: pointer; white-space: nowrap;
@@ -381,7 +395,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 }
 .pin:hover { transform: translateY(-3px) scale(1.06); }
 .pin[aria-pressed="true"] { background: var(--white); color: var(--ink); transform: scale(1.16); }
-.pin-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; background: #8a8a8a; }
+.pin-dot { width: 18px; height: 18px; border-radius: 50%; flex: none; background: #8a8a8a; }
 .pin[data-level="green"] .pin-dot { background: var(--white); }
 .pin[data-level="green"][aria-pressed="true"] .pin-dot, .pin.spot[data-level="green"] .pin-dot { background: var(--blue); }
 .pin[data-level="yellow"] .pin-dot { background: var(--yellow); }
@@ -437,8 +451,344 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .coast { grid-template-columns: 1fr; }
   .coast img:last-of-type { display: none; }
   .close { padding-top: 104px; }
-  .mark { font-size: 34vw; }
+  .mark { font-size: 25vw; }
   .close h2 { font-size: clamp(1.75rem, 8.6vw, 3rem); }
+}
+@media (max-width: 600px) {
+  /* hero: the status gets the full width, the sign sits under it instead of squeezing it */
+  .hero { grid-template-rows: auto auto auto auto; padding-top: calc(12svh + 24px); }
+  .now { max-width: 100%; margin: 24px 0 8px; }
+  .hero-sign { position: relative; top: auto; right: auto; bottom: auto; width: 64%; margin: 0 -2vw 24px auto; grid-row: 3; }
+  .hero-sign img { aspect-ratio: 4 / 3; }
+  .hero-foot { grid-row: 4; }
+  /* header: logo, language and one button fit at 375 px */
+  .bar .btn { display: none; }
+  /* less empty colour between chapters */
+  .today, .plans, .mapsec, .ask, .how, .list, .close { padding-top: 72px; }
+  .plans, .ask, .how { padding-bottom: 72px; }
+  /* places: one row you swipe instead of three rows of big pills */
+  .places { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 28px calc(var(--m) * -1) 0; padding: 0 var(--m) 4px; scroll-snap-type: x proximity; scroll-padding: 0 var(--m); }
+  .places::-webkit-scrollbar { display: none; }
+  .places button { min-height: 52px; padding: 0 22px; font-size: var(--step-body); scroll-snap-align: start; background: color-mix(in srgb, currentColor 16%, transparent); }
+  .brief { margin-top: 36px; }
+  /* map: shorter, and the card under it reads as part of the map */
+  #map { height: 46svh; }
+  /* ask: tabs line up on the left, photo goes (it only pushed the cards around) */
+  .card .tab { margin-left: 0; }
+  .ask-photo { display: none; }
+  /* how it decides: words inside the coloured blocks, no empty boxes */
+  .stage { border-radius: 0; }
+  .stage .seg, .stage:nth-child(n) .seg { min-height: 0; height: auto; padding: 18px 20px 0; background: none; color: inherit; }
+  .stage p { margin: 8px 0 0; padding: 0 20px 20px; max-width: none; }
+  .stage:nth-child(1) { background: var(--blue); color: var(--white); }
+  .stage:nth-child(2) { background: var(--yellow); color: var(--ink); }
+  .stage:nth-child(3) { background: var(--red); color: var(--ink); }
+  .stage:nth-child(4) { background: var(--white); color: var(--ink); }
+  /* the floating ask pill: smaller, in the corner, so it stops covering text */
+  .fab { right: 16px; translate: none; min-height: 48px; padding: 0 20px; }
+  main section:last-of-type, .today, .map-card { padding-bottom: 88px; }
+}
+/* phone, second pass: cards and a clearer type scale, same colours */
+@media (max-width: 600px) {
+  .today h2, .plans h2, .mapsec h2, .ask h2, .how h2, .list h2 { font-size: clamp(2rem, 9vw, 2.5rem); line-height: 1.05; }
+  .plans-intro, .map-intro, .ask-intro, .list .lede { font-size: var(--step-body); line-height: 1.45; margin-top: 12px; }
+  /* hero: the live answer sits on its own glass card */
+  .hero h1 { font-size: clamp(2.6rem, 13vw, 3.6rem); }
+  .now { background: rgba(255, 255, 255, .12); border-radius: 24px; padding: 16px 18px 18px; gap: 8px; }
+  .now-level { font-size: clamp(1.9rem, 9vw, 2.4rem); }
+  .hero-foot p { font-size: var(--step-body); }
+  /* today: every line is its own card with a coloured severity badge */
+  .level { font-size: clamp(3rem, 15vw, 4.2rem); margin-top: 10px; }
+  .headline { font-size: 1.25rem; line-height: 1.3; }
+  .items { gap: 10px; margin-top: 18px; }
+  .items li { max-width: none; background: var(--white); color: var(--ink); border-radius: 20px; padding: 14px 16px 12px; font-size: 1rem; line-height: 1.45; }
+  .today[data-level="green"] .items li { background: #f0f2ff; }
+  .items .meta { display: table; margin-top: 10px; padding: 3px 10px; border-radius: var(--radius); font-size: .8125rem; background: #ececec; color: var(--ink); }
+  .items li[data-sev="high"] .meta, .items li[data-sev="extreme"] .meta { background: var(--red); }
+  .items li[data-sev="moderate"] .meta { background: var(--yellow); }
+  .items li[data-sev="low"] .meta { background: #dfe3ff; }
+  .ask-today { margin-top: 18px; width: 100%; justify-content: center; }
+  .side { background: color-mix(in srgb, currentColor 8%, transparent); border-radius: 24px; padding: 18px; gap: 20px; }
+  .side h3 { font-size: 1rem; margin-bottom: 8px; }
+  .acts button, .mode button { min-height: 40px; padding: 0 14px; }
+  .sources { line-height: 1.6; }
+  /* plans: verdict and each reason as cards */
+  .tabs { gap: 8px; margin-top: 28px; }
+  .tabs button { min-height: 44px; font-size: 1rem; }
+  .plan { margin-top: 28px; gap: 16px; }
+  .verdict { font-size: clamp(2.25rem, 11vw, 3rem); }
+  .facts { gap: 8px; margin-top: 18px; }
+  .facts li { max-width: none; font-size: 1.0625rem; background: rgba(255, 255, 255, .08); border-radius: 18px; padding: 12px 16px; }
+  .best { background: rgba(255, 255, 255, .08); border-radius: 22px; padding: 18px; }
+  .best .btn { margin-top: 16px; }
+  /* map card and sources: rounded cards instead of edge to edge strips */
+  .map-card { margin: 0 var(--m); border-radius: 24px; transform: translateY(-28px); }
+  .mapsec.nomap .map-card { transform: none; margin-bottom: 32px; }
+  table { margin-top: 28px; }
+  tr { background: rgba(255, 255, 255, .07); border-radius: 18px; padding: 14px 16px; margin-bottom: 8px; }
+  td { font-size: 1.125rem; }
+  .coast { margin-top: 48px; }
+  /* ask cards a touch tighter */
+  .cards { margin-top: 28px; }
+  .card .body { padding: 18px 20px 22px; }
+}
+/* ===== redesign (Dec 24): one cool family (navy + ocean blue), one warm accent (sand),
+   green / amber / red only for status. everything below overrides the colours above ===== */
+:root {
+  --ink: #0b1630; --black: #0b1630; --navy: #0e1b3d; --soft: #4a546e; --muted: #6b7489;
+  --blue: #3550ff; --brand-deep: #1d2fb8; --yellow: #ffc04d; --red: #ef4438;
+  --bg: #f5f7fb; --card: #ffffff; --line: rgba(11, 22, 48, .09);
+  --safe: #18b47b; --care: #f5a524; --danger: #ef4438;
+  --safe-ink: #0b7a52; --care-ink: #8f5300; --danger-ink: #c2281d;
+  --shadow: 0 1px 2px rgba(11, 22, 48, .05), 0 6px 20px -8px rgba(11, 22, 48, .14);
+  --shadow-up: 0 2px 4px rgba(11, 22, 48, .06), 0 14px 32px -12px rgba(11, 22, 48, .22);
+  --spring: cubic-bezier(.32, .72, 0, 1);
+}
+body { background: var(--bg); }
+::selection { background: color-mix(in srgb, var(--blue) 22%, transparent); }
+
+/* buttons: brand, then deep brand on hover; on dark, sand then brand */
+.btn:hover { background: var(--brand-deep); }
+.btn.on-blue { background: var(--white); color: var(--blue); }
+.btn.on-blue:hover { background: var(--yellow); color: var(--ink); }
+
+/* header: frosted glass in the colour of the section under it, once you scroll */
+.bar { transition: color .3s var(--ease), background-color .3s var(--ease), box-shadow .3s var(--ease); }
+.bar.frost {
+  background: color-mix(in srgb, var(--bar-bg, var(--blue)) 74%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent);
+}
+.bar:not([data-ink="dark"]) .lang button[aria-pressed="true"] span, .bar .btn span { color: var(--blue); }
+.bar[data-ink="dark"] .lang button[aria-pressed="true"] span, .bar[data-ink="dark"] .btn span { color: var(--white); }
+
+/* the live answer: a white pill with a status dot, the one place green / amber / red lives up top */
+.now-level, .now-level[data-level="yellow"], .now-level[data-level="red"] { background: var(--white); color: var(--ink); display: inline-flex; align-items: center; gap: .32em; }
+.now-level::before { content: none; }
+/* the level's own symbol sits inside a status dot, so the level never rests on colour alone */
+.now-level > span[aria-hidden] { display: inline-grid; place-items: center; flex: none; width: 1.9em; height: 1.9em; font-size: .44em; border-radius: 50%;
+  background: var(--safe); color: var(--white); font-family: system-ui, sans-serif; font-weight: 700; transition: background-color .4s var(--ease); }
+.now-level[data-level="yellow"] > span[aria-hidden] { background: var(--care); color: var(--ink); }
+.now-level[data-level="red"] > span[aria-hidden] { background: var(--danger); }
+.verdict::before { content: ""; flex: none; width: .4em; height: .4em; border-radius: 50%; background: var(--safe); box-shadow: 0 0 0 .1em color-mix(in srgb, var(--safe) 28%, transparent); transition: background-color .4s var(--ease), box-shadow .4s var(--ease); }
+
+/* today: a calm light field with a soft status tint, not a full red or yellow flood */
+.today[data-level] { background: var(--bg); color: var(--ink); }
+.today[data-level="green"] { background: color-mix(in srgb, var(--safe) 8%, var(--bg)); }
+.today[data-level="yellow"] { background: color-mix(in srgb, var(--care) 11%, var(--bg)); }
+.today[data-level="red"] { background: color-mix(in srgb, var(--danger) 8%, var(--bg)); }
+.today[data-level="green"] .level { color: var(--safe-ink); }
+.today[data-level="yellow"] .level { color: var(--care-ink); }
+.today[data-level="red"] .level { color: var(--danger-ink); }
+.headline { color: var(--ink); }
+
+/* place and plan pickers: one pill that slides to the one you pick */
+.places, .tabs { position: relative; isolation: isolate; }
+.ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+  transition: transform .5s var(--spring), width .5s var(--spring), height .5s var(--spring), opacity .2s var(--ease); }
+.ind.on { opacity: 1; }
+.places .ind { background: var(--ink); }
+.tabs .ind { background: var(--white); }
+.places button, .tabs button { position: relative; z-index: 1; transition: color .3s var(--ease), background-color .2s var(--ease), transform .18s var(--ease); }
+.places button, .today[data-level] .places button { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.places button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.places button[aria-pressed="true"], .places button[aria-pressed="true"]:hover { background: transparent; }
+.places button[aria-pressed="true"] span, .today[data-level] .places button[aria-pressed="true"] span { color: var(--white); }
+.places.no-ind button[aria-pressed="true"] { background: var(--ink); }
+.tabs button { background: rgba(255, 255, 255, .07); }
+.tabs button[aria-pressed="true"], .tabs button[aria-pressed="true"]:hover { background: transparent; color: var(--ink); }
+.tabs.no-ind button[aria-pressed="true"] { background: var(--white); }
+
+/* activity and data toggles: quiet chips, ink when on */
+.acts button, .mode button { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.acts button:hover, .mode button:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.acts button[aria-pressed="true"], .mode button[aria-pressed="true"] { background: var(--ink); }
+.acts button[aria-pressed="true"] span, .mode button[aria-pressed="true"] span,
+.today[data-level] .acts button[aria-pressed="true"] span, .today[data-level] .mode button[aria-pressed="true"] span { color: var(--white); }
+
+/* briefing lines: white cards, a status pill with a dot, a small lift under the pointer */
+.items { gap: 10px; }
+.items li, .today[data-level] .items li {
+  max-width: 62ch; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px;
+  padding: 16px 18px 14px; box-shadow: var(--shadow); transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .items li:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); } }
+.items li .meta { display: flex; width: max-content; max-width: 100%; align-items: center; gap: 6px; margin-top: 10px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  font-size: .8125rem; font-weight: 600; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--soft); }
+.items li .meta::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.items li[data-sev="high"] .meta, .items li[data-sev="extreme"] .meta { background: color-mix(in srgb, var(--danger) 12%, var(--white)); color: var(--danger-ink); }
+.items li[data-sev="moderate"] .meta { background: color-mix(in srgb, var(--care) 18%, var(--white)); color: var(--care-ink); }
+.items li[data-sev="low"] .meta { background: color-mix(in srgb, var(--blue) 10%, var(--white)); color: var(--brand-deep); }
+
+/* loading: a soft shimmer on the lines instead of fading the whole block */
+.busy { opacity: 1; }
+#out.busy .headline, #out.busy .items li { color: transparent; border-color: transparent; box-shadow: none;
+  background: linear-gradient(100deg, #e9edf4 30%, #f7f8fb 50%, #e9edf4 70%) 0 0 / 220% 100%; animation: shimmer 1.3s linear infinite; border-radius: 16px; }
+#out.busy .items li .meta { visibility: hidden; }
+@keyframes shimmer { to { background-position: -220% 0; } }
+
+/* side panel: one white card */
+.side { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); }
+.sources, .disc { color: var(--soft); }
+.sources a { color: var(--ink); }
+.ask-today, .ask-today:hover { background: var(--ink); color: var(--white); }
+.ask-today:hover { background: var(--brand-deep); }
+
+/* plans: navy field, white sliding pill, verdict as a white pill with a status dot */
+.plans { background: var(--ink); }
+.vd[data-v="go"] { background: var(--safe); color: var(--white); }
+.vd[data-v="care"] { background: var(--care); color: var(--ink); }
+.vd[data-v="skip"] { background: var(--danger); color: var(--white); }
+.verdict, .verdict[data-v] { background: var(--white); color: var(--ink); display: inline-flex; align-items: center; gap: .3em; }
+.verdict[data-v="care"]::before { background: var(--care); box-shadow: 0 0 0 .1em color-mix(in srgb, var(--care) 30%, transparent); }
+.verdict[data-v="skip"]::before { background: var(--danger); box-shadow: 0 0 0 .1em color-mix(in srgb, var(--danger) 28%, transparent); }
+.verdict[data-v="na"]::before, .verdict:not([data-v])::before, .verdict[data-v=""]::before { background: #9aa1b2; box-shadow: none; }
+.facts li { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; padding: 14px 18px; }
+.best { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); border-radius: 24px; padding: 22px; }
+.best .btn, .map-card .btn { background: var(--yellow); color: var(--ink); }
+.best .btn:hover, .map-card .btn:hover { background: var(--blue); color: var(--white); }
+
+/* map: light field, ocean in brand blue, status only on the dots */
+.mapsec { background: var(--bg); color: var(--ink); }
+#map { background: var(--blue); border-radius: 0; }
+.legend i { border: 0; box-shadow: 0 0 0 3px var(--white); }
+.legend .lg-red { background: var(--danger); } .legend .lg-yellow { background: var(--care); }
+.map-card { background: var(--ink); box-shadow: var(--shadow-up); }
+.pin { background: var(--ink); box-shadow: 0 6px 16px -8px rgba(11, 22, 48, .5); }
+.pin[data-level="green"] .pin-dot, .pin[data-level="green"][aria-pressed="true"] .pin-dot, .pin.spot[data-level="green"] .pin-dot { background: var(--safe); color: var(--white); }
+.pin[data-level="yellow"] .pin-dot, .pin.spot[data-level="yellow"] .pin-dot { background: var(--care); color: var(--ink); }
+.pin[data-level="red"] .pin-dot { background: var(--danger); color: var(--white); }
+.pin.spot { background: var(--yellow); color: var(--ink); }
+
+/* ask: light field, index cards in brand, white and navy */
+.ask { background: var(--bg); }
+.card .tab, .card .body { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.card:nth-child(3n+1) .tab, .card:nth-child(3n+1) .body { background: var(--blue); color: var(--white); }
+.card:nth-child(3n+2) .tab, .card:nth-child(3n+2) .body { background: var(--card); color: var(--ink); }
+.card:nth-child(3n+2) .body { box-shadow: var(--shadow); }
+.card:nth-child(3n+3) .tab, .card:nth-child(3n+3) .body { background: var(--ink); color: var(--white); }
+.card:active .body { transform: scale(.99); }
+.own input { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.scrim { background: rgba(11, 22, 48, .42); }
+.fab { box-shadow: 0 12px 32px -12px rgba(11, 22, 48, .55); }
+.thread { overscroll-behavior: contain; }
+
+/* how it decides: brand, a darker brand, sand, white. no traffic colours */
+.how { background: var(--ink); }
+.stage:nth-child(1) .seg { background: var(--blue); color: var(--white); }
+.stage:nth-child(2) .seg { background: color-mix(in srgb, var(--blue) 55%, var(--ink)); color: var(--white); }
+.stage:nth-child(3) .seg { background: var(--yellow); color: var(--ink); }
+.stage:nth-child(4) .seg { background: var(--white); color: var(--ink); }
+
+/* sources and coast */
+.list { background: var(--navy); }
+.coast figcaption { background: var(--blue); color: var(--white); }
+
+/* close: brand blue deepening to navy */
+.close { background: linear-gradient(180deg, var(--blue) 0%, var(--brand-deep) 100%); color: var(--white); }
+.close h2, .close h2 span { color: var(--white); }
+.close h2 span[lang] { color: var(--yellow); }
+.btn.on-red { background: var(--white); color: var(--ink); }
+.btn.on-red:hover { background: var(--yellow); color: var(--ink); }
+.mark { color: rgba(255, 255, 255, .92); }
+
+@media (max-width: 600px) {
+  .now { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .items li, .today[data-level] .items li { padding: 14px 16px 12px; }
+  .side { padding: 18px; }
+  .stage:nth-child(1) { background: var(--blue); color: var(--white); }
+  .stage:nth-child(2) { background: color-mix(in srgb, var(--blue) 55%, var(--ink)); color: var(--white); }
+  .stage:nth-child(3) { background: var(--yellow); color: var(--ink); }
+  .stage:nth-child(4) { background: var(--white); color: var(--ink); }
+  .stage:nth-child(n) .seg { background: none; color: inherit; }
+  .stage { border-radius: 18px; overflow: hidden; }
+  .stages { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ind, .now-level, .now-level::before, .verdict::before, .items li, .card .tab, .card .body, .bar { transition: none; }
+  #out.busy .headline, #out.busy .items li { animation: none; }
+  .hero h1 .l1, .hero h1 .l2, .hero-sign, .tower { translate: none; rotate: none; }
+}
+
+
+/* ===== motion pass: cards land one after another, live status breathes, the header tracks your scroll ===== */
+@keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+.items li { animation: cardIn .6s var(--spring) both; animation-delay: calc(min(var(--i, 0), 6) * 60ms); }
+.side { animation: cardIn .7s var(--spring) .2s both; }
+.facts li { animation: cardIn .55s var(--spring) both; animation-delay: calc(min(var(--i, 0), 6) * 60ms); }
+/* a slow ring around the status dot while a place is on amber or red; still on green */
+.now-level > span[aria-hidden] { position: relative; isolation: isolate; }
+.now-level[data-level="red"] > span[aria-hidden]::after, .now-level[data-level="yellow"] > span[aria-hidden]::after,
+.pin[data-level="red"] .pin-dot::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; z-index: -1; animation: ring 2.4s var(--ease) infinite;
+}
+.pin-dot { position: relative; isolation: isolate; }
+@keyframes ring { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
+/* the status word lands with a small spring instead of a plain fade */
+.level.swap { animation: levelIn .7s var(--spring); }
+@keyframes levelIn { from { opacity: 0; transform: translateY(.22em) scale(.96); filter: blur(8px); } }
+.now-level { transition: transform .35s var(--spring); }
+.now.bump .now-level { animation: pop2 .6s var(--spring); }
+@keyframes pop2 { 40% { transform: scale(1.06); } }
+/* thin progress line under the header */
+.bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); }
+/* buttons and chips give a little under the finger */
+.btn, .acts button, .mode button, .sugs button { transition: transform .25s var(--spring), background-color .2s var(--ease), color .2s var(--ease); }
+.btn:active, .acts button:active, .mode button:active, .places button:active, .tabs button:active { transform: scale(.95); }
+/* section headings slide up a touch further and settle */
+.js h2.rise { transform: translateY(34px); transition-duration: .9s; transition-timing-function: var(--spring); }
+.js h2.rise.in { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .items li, .side, .facts li, .level.swap, .now.bump .now-level { animation: none; }
+  .now-level > span[aria-hidden]::after, .pin-dot::before { animation: none; display: none; }
+  .bar::after { display: none; }
+}
+
+/* ===== watch list: one card per thing we keep an eye on, status dot + value + source ===== */
+.watch { background: var(--bg); color: var(--ink); padding: 120px var(--m) 120px; }
+.watch h2 { font-size: var(--step-head); max-width: 16ch; }
+.watch-intro { font-size: var(--step-lead); line-height: 1.35; max-width: 40ch; margin-top: 18px; color: var(--soft); }
+.wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 40px; }
+.wcard { display: grid; align-content: start; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px 16px;
+  box-shadow: var(--shadow); animation: cardIn .6s var(--spring) both; animation-delay: calc(min(var(--i, 0), 8) * 50ms);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .wcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); } }
+.wtop { display: flex; align-items: center; gap: 10px; }
+.wtop h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; color: var(--soft); }
+.wdot { width: 10px; height: 10px; border-radius: 50%; background: #9aa1b2; flex: none; position: relative; isolation: isolate; }
+.wcard[data-level="green"] .wdot { background: var(--safe); }
+.wcard[data-level="yellow"] .wdot { background: var(--care); }
+.wcard[data-level="red"] .wdot { background: var(--danger); }
+.wcard[data-level="info"] .wdot { background: var(--blue); }
+.wcard[data-level="red"] .wdot::after, .wcard[data-level="yellow"] .wdot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; z-index: -1; animation: ring 2.4s var(--ease) infinite; }
+.wcard[data-level="red"] { border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 5%, var(--card)); }
+.wcard[data-level="yellow"] { border-color: color-mix(in srgb, var(--care) 40%, transparent); background: color-mix(in srgb, var(--care) 6%, var(--card)); }
+.wvalue { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.wdetail { font-size: var(--step-small); line-height: 1.45; color: var(--soft); }
+.wsrc { font-size: .8125rem; color: var(--muted); text-decoration: none; margin-top: 4px; }
+.wsrc:hover { text-decoration: underline; }
+.watch.loading .wgrid:empty::before { content: ""; display: block; height: 140px; border-radius: 22px; grid-column: 1 / -1;
+  background: linear-gradient(100deg, #e9edf4 30%, #f7f8fb 50%, #e9edf4 70%) 0 0 / 220% 100%; animation: shimmer 1.3s linear infinite; }
+.werr { color: var(--soft); }
+.ready-h { font-size: var(--step-lead); font-weight: 600; letter-spacing: -0.01em; margin-top: 56px; }
+.ready { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; }
+.ready a { display: grid; gap: 2px; padding: 14px 18px; border-radius: 18px; text-decoration: none; background: color-mix(in srgb, var(--ink) 5%, transparent);
+  transition: background-color .2s var(--ease), transform .25s var(--spring); }
+.ready a:hover { background: color-mix(in srgb, var(--blue) 10%, transparent); }
+.ready a:active { transform: scale(.98); }
+.ready strong { font-weight: 600; }
+.ready strong::after { content: " ↗"; color: var(--blue); }
+.ready span { font-size: var(--step-small); color: var(--soft); line-height: 1.4; }
+@media (max-width: 600px) {
+  .watch { padding: 72px var(--m); }
+  .watch h2 { font-size: clamp(2rem, 9vw, 2.5rem); line-height: 1.05; }
+  .watch-intro { font-size: var(--step-body); margin-top: 12px; }
+  .wgrid { margin-top: 24px; gap: 10px; }
+  .wcard { padding: 16px 18px 14px; }
+  .ready-h { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wcard, .wcard .wdot::after, .watch.loading .wgrid:empty::before { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -524,6 +874,14 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
     </div>
   </section>
 
+  <section class="watch" id="watch" data-ink="dark" aria-labelledby="watch-h" aria-busy="true">
+    <h2 id="watch-h" class="rise" data-i18n="watchH">What we're watching</h2>
+    <p class="watch-intro rise" style="--d:1" data-i18n="watchIntro">Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.</p>
+    <div class="wgrid" id="wgrid" aria-live="polite"></div>
+    <h3 class="ready-h rise" data-i18n="readyH">Be ready</h3>
+    <ul class="ready" id="ready"></ul>
+  </section>
+
   <section class="plans" id="plans" data-ink="light" aria-labelledby="plans-h">
     <h2 id="plans-h" class="rise" data-i18n="plansH">Your plans, checked</h2>
     <p class="plans-intro rise" style="--d:1" data-i18n="plansIntro">Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.</p>
@@ -573,7 +931,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
         <div class="cards" id="cards"></div>
         <form class="own" id="askForm" autocomplete="off">
           <label for="q" data-i18n="ownLabel">Your own question</label>
-          <input id="q" name="question" type="text" maxlength="300" autocomplete="off" spellcheck="true" placeholder="Is the water safe at Mission Beach…">
+          <input id="q" name="question" type="text" enterkeyhint="send" maxlength="300" autocomplete="off" spellcheck="true" placeholder="Is the water safe at Mission Beach…">
           <button class="btn" type="submit" id="askBtn" data-i18n="askBtn">Ask SafeSD</button>
         </form>
       </div>
@@ -613,7 +971,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   </section>
 </main>
 
-<footer class="close" id="close" data-ink="dark" aria-labelledby="close-h">
+<footer class="close" id="close" data-ink="light" aria-labelledby="close-h">
   <div class="close-top">
     <div>
       <h2 id="close-h" class="rise"><span data-i18n="closeL1">Know before you go.</span><span lang="es">Sepa antes de ir.</span></h2>
@@ -648,7 +1006,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   <div class="sugs" id="sugs" role="group" data-i18n-label="sugsLabel" aria-label="Suggested questions"></div>
   <form class="sheet-form" id="sheetForm" autocomplete="off">
     <label class="sr" for="sq" data-i18n="ownLabel">Your own question</label>
-    <input id="sq" type="text" maxlength="300" autocomplete="off" spellcheck="true">
+    <input id="sq" name="question" type="text" enterkeyhint="send" maxlength="300" autocomplete="off" spellcheck="true">
     <button class="btn" type="submit" id="sheetSend"><span data-i18n="send">Ask</span></button>
   </form>
 </section>
@@ -660,8 +1018,9 @@ document.documentElement.classList.add("js");
 const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
+    watchH: "What we're watching", watchIntro: "Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.", readyH: "Be ready", watchErr: "The watch list couldn't load. Try again in a moment.",
     plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
-    planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.",
+    planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.", noBestSkip: "Not today.",
     planQ: { beach: "Is it a good day to swim here?", surf: "Is it a good day to surf here?", dog: "Is it safe to walk my dog today?",
              exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
     mapH: "The whole coast, right now", mapIntro: "Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.",
@@ -673,14 +1032,14 @@ const T = {
     heroSub: "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
     signCap: "The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.",
     todayIn: "Today in", nowIn: "Right now in", actsH: "What are you doing outside?", modeH: "Data", live: "Live data", demo: "Demo scenario",
-    demoTag: "Demo data, not today's", levels: { green: "All clear.", yellow: "Heads up.", red: "Take care." },
+    demoTag: "Demo data, not today's", levels: { green: "All clear.", yellow: "Heads up.", red: "Take care." }, levelWord: { green: "All clear", yellow: "Caution", red: "Warning" },
     checking: "Checking…", acts: { beach: "Beach", surf: "Surf", dog: "Dog walks", exercise: "Running", kids: "Kids", sensitive: "Health sensitive" },
     sev: { extreme: "extreme", high: "high", moderate: "moderate", low: "low", info: "info" },
-    types: { heat: "heat", flood: "flood", fire_weather: "fire weather", surf: "surf", rip_current: "rip current", beach_hazard: "beach", wind: "wind", air_quality: "air quality", tide: "tide", water_quality: "water quality", other: "other" },
+    types: { heat: "heat", flood: "flood", fire_weather: "fire weather", fire: "wildfire", earthquake: "earthquake", tsunami: "tsunami", surf: "surf", rip_current: "rip current", beach_hazard: "beach", wind: "wind", air_quality: "air quality", tide: "tide", water_quality: "water quality", other: "other" },
     ai: "AI wording", stale: "older data", checked: "checked",
     loadErr: "Couldn't load the briefing. Check your connection, then pick the place again.",
     askH: "Ask before you go", askIntro: "Answers come from the same live data as the briefing, with the source and the time it was checked.",
-    ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…",
+    ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…", phShort: "Ask about today…",
     thinking: "Checking the data…", askErr: "Couldn't get an answer. Try again in a moment.", aiAnswer: "AI answer",
     askToday: "Ask about today", sheetH: "Ask about", send: "Ask", close: "Close", sugsLabel: "Suggested questions",
     sheetPh: "Ask about the water, air, heat or tides…", fromRules: "from the rules", nowAsking: "Now asking about",
@@ -706,8 +1065,9 @@ const T = {
     credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
   },
   es: {
+    watchH: "Lo que vigilamos", watchIntro: "Incendios, sismos, oleaje, sol, refugios y más, revisados en fuentes públicas para este lugar.", readyH: "Esté preparado", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
     plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
-    planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.",
+    planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.", noBestSkip: "Hoy no.",
     planQ: { beach: "¿Es buen día para nadar aquí?", surf: "¿Es buen día para surfear aquí?", dog: "¿Es seguro pasear a mi perro hoy?",
              exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
     mapH: "Toda la costa, ahora mismo", mapIntro: "Toca un lugar para cambiar el informe. Toca cualquier otro punto del condado de San Diego para revisar ese lugar exacto.",
@@ -719,14 +1079,14 @@ const T = {
     heroSub: "San Diego publica sus alertas en una docena de sitios. SafeSD las lee todas y te dice qué hacer hoy, en inglés o en español.",
     signCap: "El letrero real en la frontera, Imperial Beach. Foto: Tony Webster, CC BY 2.0.",
     todayIn: "Hoy en", nowIn: "Ahora mismo en", actsH: "¿Qué vas a hacer afuera?", modeH: "Datos", live: "En vivo", demo: "Escenario de prueba",
-    demoTag: "Datos de prueba, no de hoy", levels: { green: "Todo bien.", yellow: "Atención.", red: "Cuidado." },
+    demoTag: "Datos de prueba, no de hoy", levels: { green: "Todo bien.", yellow: "Atención.", red: "Cuidado." }, levelWord: { green: "Todo bien", yellow: "Precaución", red: "Advertencia" },
     checking: "Revisando…", acts: { beach: "Playa", surf: "Surf", dog: "Perro", exercise: "Correr", kids: "Niños", sensitive: "Salud sensible" },
     sev: { extreme: "extremo", high: "alto", moderate: "moderado", low: "bajo", info: "info" },
-    types: { heat: "calor", flood: "inundación", fire_weather: "riesgo de incendio", surf: "oleaje", rip_current: "corriente de resaca", beach_hazard: "playa", wind: "viento", air_quality: "calidad del aire", tide: "marea", water_quality: "calidad del agua", other: "otro" },
+    types: { heat: "calor", flood: "inundación", fire_weather: "riesgo de incendio", fire: "incendio", earthquake: "sismo", tsunami: "tsunami", surf: "oleaje", rip_current: "corriente de resaca", beach_hazard: "playa", wind: "viento", air_quality: "calidad del aire", tide: "marea", water_quality: "calidad del agua", other: "otro" },
     ai: "texto con IA", stale: "datos viejos", checked: "revisado",
     loadErr: "No se pudo cargar el informe. Revisa tu conexión y vuelve a elegir el lugar.",
     askH: "Pregunta antes de ir", askIntro: "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
-    ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…",
+    ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…", phShort: "Pregunta sobre hoy…",
     thinking: "Revisando los datos…", askErr: "No se pudo obtener una respuesta. Intenta de nuevo en un momento.", aiAnswer: "respuesta con IA",
     askToday: "Pregunta sobre hoy", sheetH: "Pregunta sobre", send: "Preguntar", close: "Cerrar", sugsLabel: "Preguntas sugeridas",
     sheetPh: "Pregunta sobre el agua, el aire, el calor o las mareas…", fromRules: "según las reglas", nowAsking: "Ahora preguntas sobre",
@@ -797,7 +1157,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { const v = t()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
   document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", t()[el.dataset.i18nLabel]));
   pressed(document.querySelector(".lang"), "lang", state.lang);
-  $("q").placeholder = t().ph; $("sq").placeholder = t().sheetPh;
+  $("q").placeholder = innerWidth < 600 ? t().phShort : t().ph; $("sq").placeholder = t().sheetPh;
   renderActs(); renderCards(); renderRows(); renderSugs(); renderAiStatus(); renderPlans();
 }
 function renderPlaces() {
@@ -820,7 +1180,7 @@ async function load() {
   syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
   const label = placeLabel();
   for (const id of ["placeName", "sheetPlace", "nowPlace", "mcPlace"]) $(id).textContent = label;
-  markPressed(); placeSpot(); loadInsights(my);
+  markPressed(); placeSpot(); loadInsights(my); loadWatch(my);
   const q = new URLSearchParams({ ...placeQuery(), lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
@@ -831,15 +1191,12 @@ async function load() {
     state.level = b.overall; today.dataset.level = b.overall; tintBar(); setTimeout(tintBar, 560);
     setLevel(t().levels[b.overall] || b.overall);
     $("headline").textContent = b.headline;
-    $("nowLevel").textContent = t().levels[b.overall] || b.overall; $("nowLevel").dataset.level = b.overall;
-    // the level word is already in the pill, so keep only what comes after "...today:"
-    const rest = b.headline.split(": ").slice(1).join(": ");
-    $("nowLine").textContent = rest ? rest[0].toUpperCase() + rest.slice(1) : b.headline;
-    $("mcLevel").textContent = $("nowLevel").textContent; $("mcLevel").dataset.level = b.overall; $("mcLine").textContent = $("nowLine").textContent;
+    setPills(b.overall);
+    $("nowLine").textContent = $("mcLine").textContent = b.headline;
     $("mapNote").textContent = "";
     if (spotMarker) spotMarker.getElement().querySelector(".pin").dataset.level = b.overall;
     const card = $("mapCard"); card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
-    $("items").innerHTML = b.items.map(i => `<li>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
+    $("items").innerHTML = b.items.map((i, n) => `<li data-sev="${esc(i.severity)}" style="--i:${n}">${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
     $("disc").textContent = b.disclaimer;
     lastSources = b.sources;
@@ -868,12 +1225,19 @@ function renderCards() {
   const box = $(`a${openCard}`);
   fillAnswer(box, t().cards[openCard][1]);
 }
-async function ask(question) {
-  const key = `${state.lang}|${placeKey()}|${state.mode}|${question}`;
+class ApiMsg extends Error {}  // a message the server wrote on purpose (like the rate limit one), safe to show as is
+async function ask(question, history = []) {
+  const key = `${state.lang}|${placeKey()}|${state.mode}|${question}|${JSON.stringify(history)}`;
   if (answers.has(key)) return answers.get(key);
   const pr = fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, ...placeQuery(), lang: state.lang, demo: state.mode === "demo" }) })
-    .then(async r => { const a = await r.json(); if (!r.ok) throw new Error(typeof a.detail === "string" ? a.detail : `HTTP ${r.status}`); return a; });
+    body: JSON.stringify({ question, history, ...placeQuery(), lang: state.lang, demo: state.mode === "demo" }) })
+    .then(async r => {
+      let a = null;
+      try { a = await r.json(); } catch (e) { /* an html error page or empty body is not an answer */ }
+      if (!r.ok) throw typeof (a && a.detail) === "string" ? new ApiMsg(a.detail) : new Error(`HTTP ${r.status}`);
+      if (!a || typeof a.answer !== "string") throw new Error("bad response");
+      return a;
+    });
   answers.set(key, pr); pr.catch(() => answers.delete(key));
   return pr;
 }
@@ -888,6 +1252,18 @@ async function fillAnswer(box, question) {
   catch (e) { if (box.isConnected) box.textContent = t().askErr; }
 }
 // the status word swaps with a small blur-in so a change of level is noticed
+const LEVEL_ICON = { green: "✓", yellow: "!", red: "▲" };
+// the big sentence ("Take care.") shows once, in Today. the hero and the map card get a short word instead
+function setPills(level) {
+  const nowEl = $("now");
+  if (nowEl && $("nowLevel").dataset.level !== level) { nowEl.classList.remove("bump"); void nowEl.offsetWidth; nowEl.classList.add("bump"); }
+  for (const id of ["nowLevel", "mcLevel"]) {
+    const el = $(id);
+    el.dataset.level = level;
+    // the icon is decoration; the word is what a screen reader hears
+    el.innerHTML = `<span aria-hidden="true">${LEVEL_ICON[level]}</span> ${esc(t().levelWord[level])}`;
+  }
+}
 function setLevel(text) {
   const el = $("level");
   if (el.textContent === text) return;
@@ -896,7 +1272,8 @@ function setLevel(text) {
 
 // the sheet: one conversation about the place you're looking at, open from anywhere
 let lastFocus = null, threadPlace = null;
-const placeLabel = () => state.at ? t().pin : (state.places.find(x => x.id === state.place) || {}).label || state.place;
+const pretty = id => String(id || "").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+const placeLabel = () => state.at ? t().pin : (state.places.find(x => x.id === state.place) || {}).label || pretty(state.place);
 function openSheet() {
   if (document.body.classList.contains("asking")) { $("sq").focus(); return; }
   lastFocus = document.activeElement;
@@ -922,6 +1299,8 @@ function renderAiStatus() {
 }
 const words = text => esc(text).split(/(\s+)/).map((w, i) => /^\s+$/.test(w) ? w : `<span class="w" style="--w:${i >> 1}">${w}</span>`).join("");
 function scrollThread() { const th = $("thread"); th.scrollTo({ top: th.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+// what was said so far, sent along so follow-ups like "why?" work. kept in this tab only, starts over when the place changes
+let talk = { key: "", turns: [] };
 async function send(question) {
   question = question.trim();
   if (question.length < 2) { $("sq").focus(); return; }
@@ -935,12 +1314,15 @@ async function send(question) {
   th.appendChild(li); scrollThread();
   $("sheetSend").disabled = true;
   try {
-    const a = await ask(question);
+    const key = `${state.lang}|${placeKey()}|${state.mode}`;
+    if (talk.key !== key) talk = { key, turns: [] };
+    const mine = talk, a = await ask(question, mine.turns.slice(-12));
+    mine.turns.push({ role: "user", text: question }, { role: "assistant", text: [...a.alerts, a.answer].join(" ").slice(0, 2000) });
     li.className = "bot"; li.removeAttribute("aria-label");
     li.innerHTML = answerHtml(a);
   } catch (e) {
     li.className = "bot"; li.removeAttribute("aria-label");
-    li.textContent = e.message && !/^HTTP/.test(e.message) ? e.message : t().askErr;
+    li.textContent = e instanceof ApiMsg ? e.message : t().askErr;
   }
   $("sheetSend").disabled = false;
   scrollThread();
@@ -973,6 +1355,28 @@ function pickPlace(id) {
 
 // plans: one verdict per activity from /insights, all rules
 let insights;
+// the watch list: fires, quakes, surf, uv, shelters, border waits, drought, tsunami, plus official links
+async function loadWatch(my) {
+  const q = new URLSearchParams({ ...placeQuery(), lang: state.lang });
+  if (state.mode === "demo") q.set("demo", "true");
+  const sec = $("watch"); sec.setAttribute("aria-busy", "true"); sec.classList.add("loading");
+  try {
+    const r = await fetch(`/watch?${q}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const w = await r.json();
+    if (my !== seq) return;
+    $("wgrid").innerHTML = w.cards.map((c, n) => `<article class="wcard" data-level="${esc(c.level)}" data-kind="${esc(c.kind)}" style="--i:${n}">
+      <div class="wtop"><span class="wdot" aria-hidden="true"></span><h3>${esc(c.title)}</h3></div>
+      <p class="wvalue">${esc(c.value)}</p><p class="wdetail">${esc(c.detail)}</p>
+      <a class="wsrc" href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)}${c.fetched_at ? ` · ${esc(ago(c.fetched_at))}` : ""}${c.is_stale ? ` · ${esc(t().stale)}` : ""}</a>
+    </article>`).join("");
+    $("ready").innerHTML = w.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(l.title)}</strong><span>${esc(l.detail)}</span></a></li>`).join("");
+  } catch (e) {
+    if (my !== seq) return;
+    $("wgrid").innerHTML = `<p class="werr">${esc(t().watchErr)}</p>`;
+  }
+  sec.setAttribute("aria-busy", "false"); sec.classList.remove("loading");
+}
 async function loadInsights(my) {
   const q = new URLSearchParams({ ...placeQuery(), lang: state.lang });
   if (state.mode === "demo") q.set("demo", "true");
@@ -995,7 +1399,7 @@ function renderPlans(animate) {
   if (animate || v.textContent !== text) { v.textContent = text; v.classList.remove("swap"); void v.offsetWidth; if (!still.matches) v.classList.add("swap"); }
   v.dataset.v = i ? i.verdict : "";
   $("facts").innerHTML = i ? i.points.map((p, n) => `<li style="--i:${n}">${esc(p)}</li>`).join("") : "";
-  $("bestTime").textContent = i ? i.best || t().noBest : "";
+  $("bestTime").textContent = !i ? "" : i.verdict === "skip" ? t().noBestSkip : i.verdict === "na" ? "" : i.best || t().noBest;
 }
 $("askPlan").onclick = () => send(t().planQ[state.plan]);
 
@@ -1003,7 +1407,7 @@ $("askPlan").onclick = () => send(t().planQ[state.plan]);
 const ML = { js: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js", jsSri: "sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF",
              css: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css", cssSri: "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" };
 const COUNTY = { s: 32.5, n: 33.55, w: -117.65, e: -116.05 };
-const INK = "#0a0a0a", BLUE = "#2436ff", RED = "#ff3b1f", YELLOW = "#ffd400";
+const INK = "#0b1630", BLUE = "#3550ff", RED = "#ef4438", YELLOW = "#f5a524";
 let map = null, mapReady = false, mapSeen = false, flown = false, overview = null, spotMarker = null, popup = null;
 const pinMarkers = {};
 function loadMapLib() {
@@ -1024,9 +1428,9 @@ async function loadOverview() {
 function recolor() {
   for (const l of map.getStyle().layers) {
     const id = l.id, set = (k, v) => { try { map.setPaintProperty(id, k, v); } catch (e) { /* layer without that paint */ } };
-    if (l.type === "background") set("background-color", "#ffffff");
+    if (l.type === "background") set("background-color", "#f5f7fb");
     else if (id === "water") set("fill-color", BLUE);
-    else if (l.type === "fill") set("fill-color", id === "park" || id.startsWith("landcover") ? "#eceeff" : "#f2f2f2");
+    else if (l.type === "fill") set("fill-color", id === "park" || id.startsWith("landcover") ? "#e4f2ea" : "#eef1f6");
     else if (l.type === "line") set("line-color", id.startsWith("waterway") ? BLUE : id.startsWith("boundary") ? "#c4c4c4" : "#e0e0e0");
     else if (l.type === "symbol") {
       const sea = id.startsWith("water");
@@ -1087,8 +1491,13 @@ function flyIn() {
   flown = true;
   map.fitBounds([[-117.32, 32.53], [-116.82, 33.08]], { padding: 56, duration: still.matches ? 0 : 2800, essential: true });
 }
+function hasWebGL() {
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
+}
 async function initMap() {
-  try { await loadMapLib(); } catch (e) { $("mapNote").textContent = t().mapFail; return; }
+  const noMap = () => { $("mapsec").classList.add("nomap"); $("mapNote").textContent = t().mapFail; };
+  if (!hasWebGL()) return noMap();
+  try { await loadMapLib(); } catch (e) { return noMap(); }
   map = new maplibregl.Map({
     container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [-117.12, 32.84], zoom: 7.6,
     minZoom: 7, maxZoom: 16, maxBounds: [[-118.6, 32.0], [-115.4, 34.0]], cooperativeGestures: true,
@@ -1139,7 +1548,27 @@ async function loadHealth() {
 }
 
 // header takes the ink of the chapter under it
-const bar = $("bar");
+const bar = $("bar"), themeMeta = document.querySelector('meta[name="theme-color"]');
+// one pill that slides under the picked place or plan
+function placeInd(group) {
+  if (!group) return;
+  // the same pill is kept across re-renders, so it slides from where it was instead of jumping
+  let ind = group._ind;
+  if (!ind) { ind = group._ind = document.createElement("i"); ind.className = "ind"; ind.setAttribute("aria-hidden", "true"); }
+  if (ind.parentNode !== group) { group.prepend(ind); void ind.offsetWidth; }
+  const on = group.querySelector('button[aria-pressed="true"]');
+  group.classList.remove("no-ind");
+  if (!on) { ind.classList.remove("on"); return; }
+  ind.style.width = on.offsetWidth + "px"; ind.style.height = on.offsetHeight + "px";
+  ind.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+  requestAnimationFrame(() => ind.classList.add("on"));
+}
+for (const id of ["places", "tabs"]) {
+  const g = $(id); if (!g) continue;
+  new MutationObserver(() => placeInd(g)).observe(g, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+}
+addEventListener("resize", () => { placeInd($("places")); placeInd($("tabs")); });
+document.fonts && document.fonts.ready.then(() => { placeInd($("places")); placeInd($("tabs")); });
 function tintBar() {
   const y = bar.getBoundingClientRect().height / 2;
   const el = [...document.querySelectorAll("main [data-ink], footer[data-ink]")].find(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
@@ -1147,8 +1576,13 @@ function tintBar() {
   let ink = el.dataset.ink;
   if (ink === "auto") ink = "dark";
   bar.dataset.ink = ink;
-  // the bar sits on the chapter's own colour, so nothing reads through it
-  bar.style.backgroundColor = scrollY < 8 ? "transparent" : getComputedStyle(el).backgroundColor;
+  // frosted glass in the chapter's own colour; the iPhone status bar follows it
+  let bg = getComputedStyle(el).backgroundColor;
+  if (!bg || bg === "rgba(0, 0, 0, 0)" || bg === "transparent") bg = getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();
+  bar.style.backgroundColor = "";
+  bar.style.setProperty("--bar-bg", bg);
+  bar.classList.toggle("frost", scrollY >= 8);
+  if (themeMeta && themeMeta.content !== bg) themeMeta.content = bg;
 }
 // motion that follows the scroll: hero lines drift apart, the photos float, the big word rises at the end
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1158,8 +1592,12 @@ const tower = document.querySelector(".tower"), mark = $("mark");
 function onScroll() {
   tintBar();
   const vh = innerHeight, y = scrollY, left = document.documentElement.scrollHeight - (y + vh);
+  bar.style.setProperty("--sp", clamp01(y / Math.max(1, document.documentElement.scrollHeight - vh)).toFixed(4));
   // the pill shows once you're past the hero and steps aside at the very end so the big word stays clear
-  $("fab").dataset.show = String(!document.body.classList.contains("asking") && y > hero.offsetHeight * .6 && left > vh * .2);
+  // the ask chapter and today's briefing both have their own ask button, so the pill steps aside over them
+  const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < vh * .7 && r.bottom > vh * .3; };
+  const askOnScreen = onScreen($("ask")) || (innerWidth <= 600 && onScreen($("today")));
+  $("fab").dataset.show = String(!document.body.classList.contains("asking") && y > hero.offsetHeight * .6 && left > vh * .2 && !askOnScreen);
   if (still.matches) return;
   const p = clamp01(y / hero.offsetHeight);
   heroLines.forEach(el => el.style.setProperty("--p", p.toFixed(4)));

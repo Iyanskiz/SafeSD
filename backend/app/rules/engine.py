@@ -47,6 +47,10 @@ def nws_type(event: str) -> str:
     e = event.lower()
     if "evacuation" in e or "shelter" in e:
         return "other"
+    if "tsunami" in e:
+        return "tsunami"
+    if "earthquake" in e:
+        return "earthquake"
     for words, t in [(("heat",), "heat"), (("rip current",), "rip_current"), (("surf",), "surf"),
                      (("beach hazard",), "beach_hazard"), (("red flag", "fire"), "fire_weather"),
                      (("flood",), "flood"), (("wind", "dust"), "wind"), (("air quality", "air stagnation"), "air_quality")]:
@@ -113,6 +117,8 @@ def overall(severities: list[str]) -> str:
 
 def _pick(h: Hazard, activities: set[str]) -> tuple[str | None, object]:
     k = h.kind
+    if k == "source_gap":
+        return "DATA_GAP", ALL
     if k == "nws_alert":
         e = h.title.lower()
         if "evacuation" in e or "shelter in place" in e or e == "fire warning":
@@ -121,6 +127,8 @@ def _pick(h: Hazard, activities: set[str]) -> tuple[str | None, object]:
             return "COASTAL_FLOOD_LOW_AREAS", ALL
         if "flash flood" in e:
             return "FLASH_FLOOD_AVOID_CANYONS", ALL
+        if "tsunami" in e:
+            return ("TSUNAMI_MOVE_INLAND" if "warning" in e else "TSUNAMI_STAY_OFF_BEACH"), ALL
         return {
             "heat": "HEAT_ALERT_STAY_COOL", "rip_current": "RIP_CURRENT_SWIM_NEAR_LIFEGUARD",
             "surf": "HIGH_SURF_STAY_OFF_ROCKS", "beach_hazard": "BEACH_HAZARDS_CAUTION",
@@ -146,6 +154,11 @@ def _pick(h: Hazard, activities: set[str]) -> tuple[str | None, object]:
         if h.severity == "moderate":
             return "AQI_SENSITIVE_LIMIT_OUTDOOR", ALL
         return "AQI_EVERYONE_LIMIT_OUTDOOR", ALL
+
+    if k == "wildfire":
+        return "WILDFIRE_NEARBY", ALL
+    if k == "earthquake":
+        return "QUAKE_RECENT", ALL
 
     if k == "king_tide":
         return "KING_TIDE_LOW_STREETS", ALL

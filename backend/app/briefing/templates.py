@@ -68,6 +68,18 @@ TEMPLATES: dict[str, dict[str, str]] = {
     "RED_FLAG_NO_SPARKS": {
         "en": "{event}{span}. High fire danger. Avoid anything that can spark, like mowing or campfires.",
         "es": "{event}{span}. Peligro alto de incendio. Evite todo lo que haga chispas, como podar o hacer fogatas."},
+    "WILDFIRE_NEARBY": {
+        "en": "{name} Fire is burning about {dist_mi} miles away ({acres} acres, {contained}% contained). Watch AlertSanDiego and be ready to leave if told.",
+        "es": "El incendio {name} está a unas {dist_mi} millas ({acres} acres, {contained}% contenido). Siga AlertSanDiego y esté listo para salir si se lo indican."},
+    "QUAKE_RECENT": {
+        "en": "Magnitude {mag} earthquake {where} at {time}. Check for damage and expect aftershocks.",
+        "es": "Sismo de magnitud {mag} {where} a las {time}. Revise si hay daños y espere réplicas."},
+    "TSUNAMI_MOVE_INLAND": {
+        "en": "{event}{span}. Leave the beach and low areas now and go inland or uphill.",
+        "es": "{event}{span}. Salga de la playa y zonas bajas ahora y vaya tierra adentro o a lo alto."},
+    "TSUNAMI_STAY_OFF_BEACH": {
+        "en": "{event}{span}. Stay out of the water and off the beach until it ends.",
+        "es": "{event}{span}. No entre al agua ni a la playa hasta que termine."},
     "WIND_SECURE_ITEMS": {
         "en": "{event}{span}. Strong gusty winds, secure loose items and watch for falling branches.",
         "es": "{event}{span}. Vientos fuertes, asegure objetos sueltos y cuidado con ramas que caen."},
@@ -77,6 +89,9 @@ TEMPLATES: dict[str, dict[str, str]] = {
     "OFFICIAL_ALERT": {
         "en": "{event}{span}. Tap for the official details.",
         "es": "{event}{span}. Toque para ver los detalles oficiales."},
+    "DATA_GAP": {
+        "en": "We couldn't get current data on {missing}. Check the official sources before you go.",
+        "es": "No pudimos obtener datos actuales sobre {missing}. Revise las fuentes oficiales antes de salir."},
     "ALL_CLEAR": {
         "en": "Nothing to worry about in {place} right now. Enjoy your day.",
         "es": "Nada de qué preocuparse en {place} por ahora. Disfrute su día."},
@@ -86,14 +101,31 @@ HEADLINES = {
     "green": {"en": "Looks like a good day in {place}.", "es": "Parece un buen día en {place}."},
     "yellow": {"en": "Mostly fine in {place}, with a few things to know.",
                "es": "Todo bien en {place} en general, con algunas cosas a tener en cuenta."},
-    "red": {"en": "Take care in {place} today: {top}.", "es": "Tenga cuidado en {place} hoy: {top}."},
+    "red": {"en": "{top} in {place} today.", "es": "{top} en {place} hoy."},
 }
+
+HEADLINE_GAP = {"en": "We can't confirm conditions in {place} right now.",
+                "es": "No podemos confirmar las condiciones en {place} en este momento."}
+
+MISSING = {
+    "nws_alerts": {"en": "weather alerts", "es": "alertas del tiempo"},
+    "nws_forecast": {"en": "the forecast", "es": "el pronóstico"},
+    "air": {"en": "air quality", "es": "la calidad del aire"},
+    "beach": {"en": "beach water", "es": "el agua de las playas"},
+}
+
+
+def missing_text(h: Hazard, lang: str) -> str:
+    return ", ".join(MISSING[m][lang] for m in h.details.get("missing", []))
+
 
 SHORT = {
     "BEACH_CLOSED_NO_SWIM": {"en": "beach closed", "es": "playa cerrada"},
     "AQI_EVERYONE_LIMIT_OUTDOOR": {"en": "unhealthy air", "es": "aire dañino"},
     "HEAT_AVOID_MIDDAY": {"en": "extreme heat", "es": "calor extremo"},
     "HEAT_PET_PAVEMENT": {"en": "extreme heat", "es": "calor extremo"},
+    "WILDFIRE_NEARBY": {"en": "a wildfire nearby", "es": "un incendio cerca"},
+    "QUAKE_RECENT": {"en": "a recent earthquake", "es": "un sismo reciente"},
 }
 
 DISCLAIMER = {
@@ -124,6 +156,10 @@ EVENT_ES = {
     "Beach Hazards Statement": "Aviso de peligros en la playa", "Dense Fog Advisory": "Aviso de niebla densa",
     "Freeze Warning": "Advertencia de helada", "Frost Advisory": "Aviso de escarcha",
     "Cold Weather Advisory": "Aviso de frío", "Air Quality Alert": "Alerta de calidad del aire",
+    "Tsunami Warning": "Advertencia de tsunami", "Tsunami Advisory": "Aviso de tsunami", "Tsunami Watch": "Vigilancia de tsunami",
+    "Hazardous Materials Warning": "Advertencia de materiales peligrosos", "Earthquake Warning": "Advertencia de sismo",
+    "Child Abduction Emergency": "Alerta AMBER", "Law Enforcement Warning": "Advertencia policial",
+    "Shelter In Place Warning": "Advertencia de refugiarse en el lugar", "Civil Emergency Message": "Mensaje de emergencia civil",
 }
 
 
@@ -145,10 +181,12 @@ def _value(h: Hazard) -> str:
 
 
 def render(code: str, h: Hazard | None, place: Place, lang: str, now: datetime) -> str:
-    ctx = {"place": place.label, "event": "", "span": "", "value": "", "time": "", "sites": "", "date": "", "category": ""}
+    ctx = {"place": place.label, "event": "", "span": "", "value": "", "time": "", "sites": "", "date": "", "category": "", "missing": "",
+           "name": "", "dist_mi": "", "acres": "", "contained": "", "mag": "", "where": ""}
     if h is not None:
         as_of = h.details.get("data_as_of")
         ctx.update(
+            missing=missing_text(h, lang),
             event=event_name(h.title, lang) if h.kind == "nws_alert" else h.title,
             span=span_text(h.starts_at, h.ends_at, now, lang) if h.kind == "nws_alert" else "",
             value=_value(h),
@@ -157,6 +195,8 @@ def render(code: str, h: Hazard | None, place: Place, lang: str, now: datetime) 
             date=date_text(datetime.fromisoformat(as_of), lang) if as_of else "",
             category=AQI_CATEGORY[engine.aqi_category(h.value)][lang] if h.type == "air_quality" and h.value is not None else "",
         )
+        # wildfire and quake lines carry their own facts in details
+        ctx.update({k: str(v) for k, v in h.details.items() if k in ("name", "dist_mi", "acres", "contained", "mag", "where")})
     # "8 p. m." followed by the sentence's own period
     return re.sub(r"\.\.(\s|$)", r".\1", TEMPLATES[code][lang].format(**ctx))
 
@@ -171,7 +211,8 @@ def short_label(code: str, h: Hazard, lang: str) -> str:
 
 def headline(overall: str, place: Place, tops: list[str], lang: str) -> str:
     joiner = " y " if lang == "es" else " and "
-    return HEADLINES[overall][lang].format(place=place.label, top=joiner.join(tops))
+    top = joiner.join(tops)
+    return HEADLINES[overall][lang].format(place=place.label, top=top[:1].upper() + top[1:])
 
 
 # ---- ask sd: plain facts for things that don't have an advice line (good air, mild temps, tides) ----
@@ -189,6 +230,17 @@ ASK = {
     "no_topic": {
         "en": "I don't have data on that. I can answer about heat, air quality, beach water, surf and rip currents, tides, wind, fire weather and flooding in {place}.",
         "es": "No tengo datos sobre eso. Puedo responder sobre calor, calidad del aire, agua de playa, oleaje y corrientes, mareas, viento, riesgo de incendio e inundaciones en {place}."},
+    "hello": {
+        "en": "Hi! I can check today's conditions in {place}. Ask about swimming, surfing, your dog, a run, the kids, or which beach is open.",
+        "es": "¡Hola! Puedo revisar las condiciones de hoy en {place}. Pregunte sobre nadar, surfear, su perro, correr, los niños o qué playa está abierta."},
+    "thanks": {"en": "You're welcome. Check again before you head out, conditions change.",
+               "es": "De nada. Revise otra vez antes de salir, las condiciones cambian."},
+    "today_only": {"en": "I only have data for today, so I can't say about later days. For today:",
+                   "es": "Solo tengo datos de hoy, no puedo decir sobre otros días. Para hoy:"},
+    "open_beaches": {"en": "Of the beaches I check, no water closures or serious alerts at: {names}.",
+                     "es": "De las playas que reviso, sin cierres de agua ni alertas graves en: {names}."},
+    "no_open_beaches": {"en": "Every beach I could check has a water closure or a serious alert today: {names}.",
+                        "es": "Todas las playas que pude revisar tienen un cierre de agua o una alerta grave hoy: {names}."},
     "nothing": {
         "en": "No {topics} alerts for {place} right now.",
         "es": "No hay alertas de {topics} para {place} ahora."},
@@ -200,6 +252,24 @@ ASK = {
               "es": "Parte de estos datos son viejos, revise la fuente oficial."},
     "rate_limited": {"en": "That's a lot of questions. Try again in a few minutes.",
                      "es": "Son muchas preguntas. Intente de nuevo en unos minutos."},
+}
+
+# "why?" without the llm
+WHY = {
+    "water_quality": {"en": "Polluted water can carry germs that make you sick, even if it looks clean. The County keeps the sign up until the water is safe again.",
+                      "es": "El agua contaminada puede tener gérmenes que enferman, aunque se vea limpia. El Condado mantiene el aviso hasta que el agua vuelva a ser segura."},
+    "heat": {"en": "Heat builds up in your body faster than it feels, most of all for older people, small kids and pets.",
+             "es": "El cuerpo se calienta más rápido de lo que parece, sobre todo en personas mayores, niños pequeños y mascotas."},
+    "air_quality": {"en": "Fine particles and ozone irritate the lungs, and you breathe in more of them when you exercise.",
+                    "es": "Las partículas finas y el ozono irritan los pulmones, y se respiran más al hacer ejercicio."},
+    "rip_current": {"en": "Rip currents pull swimmers away from shore, and they are hard to see from the sand.",
+                    "es": "Las corrientes de resaca alejan a los nadadores de la orilla y son difíciles de ver desde la arena."},
+    "surf": {"en": "Big waves can knock people off rocks and jetties without warning.",
+             "es": "Las olas grandes pueden tirar a la gente de las rocas y los muelles sin aviso."},
+    "flood": {"en": "Moving water is stronger than it looks and can hide damaged roads.",
+              "es": "El agua en movimiento es más fuerte de lo que parece y puede ocultar daños en el camino."},
+    "fire_weather": {"en": "Dry air and wind let a small spark spread fast.",
+                     "es": "El aire seco y el viento hacen que una chispa se extienda rápido."},
 }
 
 TOPIC_NAMES = {

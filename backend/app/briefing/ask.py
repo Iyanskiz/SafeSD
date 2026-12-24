@@ -8,8 +8,8 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.briefing import llm, templates
-from app.config import get_settings, is_demo
+from app.briefing import insights, llm, templates
+from app.config import TZ, get_settings, is_demo
 from app.models import Activity, Hazard, Place, SourceRef
 from app.rules import engine
 from typing import get_args
@@ -45,6 +45,22 @@ GENERAL_WORDS = ("today", "safe", "outside", "go out", "anything", "hoy", "segur
 EMERGENCY_RE = re.compile(
     r"\b(911|emergenc\w*|evacuat\w*|evacu\w*|trapped|drowning|ahogando|atrapad\w*|heart attack|"
     r"can'?t breathe|no puedo respirar|on fire|se quema|help me|ayuda(me)?|fire near me|incendio cerca)\b", re.I)
+
+
+# which insight answers "can i ...?"
+VERDICT_WORDS: dict[str, tuple[str, ...]] = {
+    "beach": ("swim", "swimming", "beach", "ocean", "nadar", "playa"), "surf": ("surf", "surfing", "surfear", "boogie"),
+    "dog": ("dog", "dogs", "puppy", "perro", "perros"),
+    "exercise": ("run", "running", "jog", "hike", "bike", "exercise", "workout", "correr", "ejercicio", "bici"),
+    "kids": ("kid", "kids", "child", "children", "baby", "ninos", "nino", "hijos", "hijo", "bebe"),
+    "sensitive": ("asthma", "asma", "elderly", "senior"),
+}
+HELLO_RE = re.compile(r"^(hi|hello|hey|yo|hola|buenas|buenos dias|good (morning|afternoon|evening)|help|ayuda"
+                      r"|what can you do|who are you|que puedes hacer|quien eres)\b[^a-z]*(there|sd|safesd)?[^a-z]*$")
+THANKS_RE = re.compile(r"^(ok |okay |great |cool )?(thanks|thank you|thx|gracias|muchas gracias)\b")
+LATER_RE = re.compile(r"\b(tomorrow|weekend|next week|saturday|sunday|fin de semana|sabado|domingo)\b|(?<!la )(?<!esta )\bmanana\b")
+WHY_RE = re.compile(r"^(but |and |pero |y )?(why|how come|por que)\b")
+WHERE_RE = re.compile(r"\b(which|what|where|other|another|better|best|nearest|que|cual|donde|otra|mejor)\b.*\b(beach|beaches|swim|surf|go|playa|playas|nadar|surfear|ir)\b")
 
 
 class AskAnswer(BaseModel):
@@ -102,32 +118,73 @@ def _lines(hazards: list[Hazard], place: Place, lang: str, now: datetime) -> dic
     return out
 
 
+def wants_other_places(question: str) -> bool:
+    q = _fold(question)
+    return bool(WHERE_RE.search(q)) and "time" not in q and "hora" not in q
+
+
+def _verdict(question: str, acts: list[insights.Insight]) -> insights.Insight | None:
+    """the strictest verdict among the activities the question names"""
+    words = set(re.findall(r"[a-z]+", _fold(question)))
+    named = [a for a in acts if a.verdict != "na" and words & set(VERDICT_WORDS[a.activity])]
+    return max(named, key=lambda a: insights.ORDER.index(a.verdict), default=None)
+
+
 def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: dict[str, str],
-                 sources: list[SourceRef], lang: str) -> tuple[str, list[SourceRef]]:
+                 sources: list[SourceRef], lang: str, question: str = "", acts: list[insights.Insight] | None = None,
+                 others: list[dict] | None = None) -> tuple[str, list[SourceRef]]:
+    q = _fold(question)
+    why = bool(WHY_RE.search(q))
+    if THANKS_RE.search(q):
+        return templates.ASK["thanks"][lang], []
+    if HELLO_RE.search(q):
+        return templates.ASK["hello"][lang].format(place=place.label), []
+    beaches = [o for o in others or [] if o["coastal"]]
+    if beaches and wants_other_places(question):
+        fine = [o["place"] for o in beaches if o["level"] == "green" or (o["level"] == "yellow" and o["confirmed"])]
+        key = "open_beaches" if fine else "no_open_beaches"
+        return templates.ASK[key][lang].format(names=", ".join(fine or [o["place"] for o in beaches])), sources
     if not topics:
         return templates.ASK["no_topic"][lang].format(place=place.label), []
     if not place.coastal and set(topics) <= COASTAL_TOPICS:
         return templates.ASK["not_coastal"][lang].format(place=place.label), []
 
-    relevant = [h for h in hazards if h.type in topics and h.id in lines]
+    relevant = [h for h in hazards if h.type in topics and h.id in lines and h.kind != "source_gap"]
+    gap = next((lines[h.id] for h in hazards if h.kind == "source_gap" and h.id in lines), None)
     relevant.sort(key=lambda h: (-engine.rank(h.severity), not h.is_official_alert))
-    parts = [lines[h.id] for h in relevant[:4]]
+    if why:  # explain the worst one instead of saying it all again
+        relevant = [h for h in relevant if h.type in templates.WHY and engine.rank(h.severity) >= engine.rank("moderate")][:1] or relevant
+    parts = [lines[h.id] for h in relevant[:3]]
+    if why and relevant and relevant[0].type in templates.WHY and engine.rank(relevant[0].severity) >= engine.rank("moderate"):
+        parts = [templates.WHY[relevant[0].type][lang], lines[relevant[0].id]]
+    extra: set[str] = set()
+    v = _verdict(question, acts or [])
+    if v and not why:
+        parts.insert(0, v.say)
+        if v.best and v.verdict != "skip":
+            parts.append(v.best)
+            extra = {"NWS"} | ({"NOAA CO-OPS"} if v.activity == "kids" else set())
+    if LATER_RE.search(q):
+        parts.insert(0, templates.ASK["today_only"][lang])
+    if gap:
+        parts.append(gap)  # never "nothing about that" when we couldn't look
     if not parts:
         names = [templates.TOPIC_NAMES[t][lang] for t in topics if t != "other"][:3]
         joiner = " o " if lang == "es" else " or "
         parts = [templates.ASK["nothing"][lang].format(topics=joiner.join(names), place=place.label)]
 
-    used_names = {h.source for h in relevant}
+    used_names = {h.source for h in relevant} | extra
     used = [s for s in sources if s.name in used_names] or sources
     stamp = ", ".join(f"{s.name} ({templates.when_updated(s.fetched_at, lang)})" for s in used)
-    parts.append(templates.ASK["sources"][lang].format(sources=stamp))
+    if used:
+        parts.append(templates.ASK["sources"][lang].format(sources=stamp))
     if any(s.is_stale for s in used):
         parts.append(templates.ASK["stale"][lang])
     return " ".join(parts), used
 
 
 async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], sources: list[SourceRef],
-                 now: datetime) -> AskAnswer:
+                 now: datetime, history: list[dict] | None = None, others: list[dict] | None = None) -> AskAnswer:
     s = get_settings()
     question = clean_question(question)
     base = dict(place_label=place.label, language=lang, demo_mode=is_demo(),
@@ -141,16 +198,28 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
     lines = _lines(hazards, place, lang, now)
     alerts = [lines[h.id] for h in sorted(hazards, key=lambda h: -engine.rank(h.severity))
               if engine.rank(h.severity) >= engine.rank("high") and h.id in lines]
+    # an alert this person already saw in the conversation isn't pasted over every reply. a new one always is
+    history = history or []
+    seen = " ".join(h["text"] for h in history if h["role"] == "assistant")
+    alerts = [a for a in alerts if a not in seen]
     topics = topics_for(question)
+    acts = insights.build_insights(place, hazards, now, lang, is_demo()).activities
 
-    ctx = llm.hazard_context(place.label, hazards, sources, now, lines)
-    got = await llm.ask(question, ctx, lang)
+    ctx = llm.hazard_context(place.label, hazards, sources, now.astimezone(TZ), lines, acts, others)
+    got = await llm.ask(question, ctx, lang, history)
     if got:
         text, used_names = got
         used = [x for x in sources if x.name in used_names] or sources
         return AskAnswer(answer=text, alerts=alerts, sources=used, topics=topics, answered_by="ai", **base)
 
-    text, used = rules_answer(place, topics, hazards, lines, sources, lang)
+    small_talk = HELLO_RE.search(_fold(question)) or THANKS_RE.search(_fold(question))
+    asked = question
+    if not topics and not small_talk:
+        # "why?" or "and later?": carry on with the last thing they asked about
+        asked = next((h["text"] for h in reversed(history) if h["role"] == "user" and topics_for(h["text"])), question)
+        topics = topics_for(asked)
+    text, used = rules_answer(place, topics, hazards, lines, sources, lang, question if asked == question else f"{question} {asked}",
+                              acts, others)
     alerts = [a for a in alerts if a not in text]  # don't say the same line twice
     return AskAnswer(answer=text, alerts=alerts, sources=used, topics=topics, answered_by="rules", **base)
 
