@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SafeSD · Safe today? ¿Seguro hoy?</title>
 <meta name="description" content="One daily safety briefing for San Diego: beach closures, heat, air, tides and weather alerts in plain English or Spanish.">
-<meta name="theme-color" content="#2436ff">
+<meta name="theme-color" content="#3550ff">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://upload.wikimedia.org">
@@ -532,6 +532,184 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .cards { margin-top: 28px; }
   .card .body { padding: 18px 20px 22px; }
 }
+/* ===== redesign (Dec 24): one cool family (navy + ocean blue), one warm accent (sand),
+   green / amber / red only for status. everything below overrides the colours above ===== */
+:root {
+  --ink: #0b1630; --black: #0b1630; --navy: #0e1b3d; --soft: #4a546e; --muted: #6b7489;
+  --blue: #3550ff; --brand-deep: #1d2fb8; --yellow: #ffc04d; --red: #ef4438;
+  --bg: #f5f7fb; --card: #ffffff; --line: rgba(11, 22, 48, .09);
+  --safe: #18b47b; --care: #f5a524; --danger: #ef4438;
+  --safe-ink: #0b7a52; --care-ink: #8f5300; --danger-ink: #c2281d;
+  --shadow: 0 1px 2px rgba(11, 22, 48, .05), 0 6px 20px -8px rgba(11, 22, 48, .14);
+  --shadow-up: 0 2px 4px rgba(11, 22, 48, .06), 0 14px 32px -12px rgba(11, 22, 48, .22);
+  --spring: cubic-bezier(.32, .72, 0, 1);
+}
+body { background: var(--bg); }
+::selection { background: color-mix(in srgb, var(--blue) 22%, transparent); }
+
+/* buttons: brand, then deep brand on hover; on dark, sand then brand */
+.btn:hover { background: var(--brand-deep); }
+.btn.on-blue { background: var(--white); color: var(--blue); }
+.btn.on-blue:hover { background: var(--yellow); color: var(--ink); }
+
+/* header: frosted glass in the colour of the section under it, once you scroll */
+.bar { transition: color .3s var(--ease), background-color .3s var(--ease), box-shadow .3s var(--ease); }
+.bar.frost {
+  background: color-mix(in srgb, var(--bar-bg, var(--blue)) 74%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent);
+}
+.bar:not([data-ink="dark"]) .lang button[aria-pressed="true"] span, .bar .btn span { color: var(--blue); }
+.bar[data-ink="dark"] .lang button[aria-pressed="true"] span, .bar[data-ink="dark"] .btn span { color: var(--white); }
+
+/* the live answer: a white pill with a status dot, the one place green / amber / red lives up top */
+.now-level, .now-level[data-level="yellow"], .now-level[data-level="red"] { background: var(--white); color: var(--ink); display: inline-flex; align-items: center; gap: .32em; }
+.now-level::before { content: none; }
+/* the level's own symbol sits inside a status dot, so the level never rests on colour alone */
+.now-level > span[aria-hidden] { display: inline-grid; place-items: center; flex: none; width: 1.9em; height: 1.9em; font-size: .44em; border-radius: 50%;
+  background: var(--safe); color: var(--white); font-family: system-ui, sans-serif; font-weight: 700; transition: background-color .4s var(--ease); }
+.now-level[data-level="yellow"] > span[aria-hidden] { background: var(--care); color: var(--ink); }
+.now-level[data-level="red"] > span[aria-hidden] { background: var(--danger); }
+.verdict::before { content: ""; flex: none; width: .4em; height: .4em; border-radius: 50%; background: var(--safe); box-shadow: 0 0 0 .1em color-mix(in srgb, var(--safe) 28%, transparent); transition: background-color .4s var(--ease), box-shadow .4s var(--ease); }
+
+/* today: a calm light field with a soft status tint, not a full red or yellow flood */
+.today[data-level] { background: var(--bg); color: var(--ink); }
+.today[data-level="green"] { background: color-mix(in srgb, var(--safe) 8%, var(--bg)); }
+.today[data-level="yellow"] { background: color-mix(in srgb, var(--care) 11%, var(--bg)); }
+.today[data-level="red"] { background: color-mix(in srgb, var(--danger) 8%, var(--bg)); }
+.today[data-level="green"] .level { color: var(--safe-ink); }
+.today[data-level="yellow"] .level { color: var(--care-ink); }
+.today[data-level="red"] .level { color: var(--danger-ink); }
+.headline { color: var(--ink); }
+
+/* place and plan pickers: one pill that slides to the one you pick */
+.places, .tabs { position: relative; isolation: isolate; }
+.ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+  transition: transform .5s var(--spring), width .5s var(--spring), height .5s var(--spring), opacity .2s var(--ease); }
+.ind.on { opacity: 1; }
+.places .ind { background: var(--ink); }
+.tabs .ind { background: var(--white); }
+.places button, .tabs button { position: relative; z-index: 1; transition: color .3s var(--ease), background-color .2s var(--ease), transform .18s var(--ease); }
+.places button, .today[data-level] .places button { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.places button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.places button[aria-pressed="true"], .places button[aria-pressed="true"]:hover { background: transparent; }
+.places button[aria-pressed="true"] span, .today[data-level] .places button[aria-pressed="true"] span { color: var(--white); }
+.places.no-ind button[aria-pressed="true"] { background: var(--ink); }
+.tabs button { background: rgba(255, 255, 255, .07); }
+.tabs button[aria-pressed="true"], .tabs button[aria-pressed="true"]:hover { background: transparent; color: var(--ink); }
+.tabs.no-ind button[aria-pressed="true"] { background: var(--white); }
+
+/* activity and data toggles: quiet chips, ink when on */
+.acts button, .mode button { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.acts button:hover, .mode button:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.acts button[aria-pressed="true"], .mode button[aria-pressed="true"] { background: var(--ink); }
+.acts button[aria-pressed="true"] span, .mode button[aria-pressed="true"] span,
+.today[data-level] .acts button[aria-pressed="true"] span, .today[data-level] .mode button[aria-pressed="true"] span { color: var(--white); }
+
+/* briefing lines: white cards, a status pill with a dot, a small lift under the pointer */
+.items { gap: 10px; }
+.items li, .today[data-level] .items li {
+  max-width: 62ch; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px;
+  padding: 16px 18px 14px; box-shadow: var(--shadow); transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .items li:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); } }
+.items li .meta { display: flex; width: max-content; max-width: 100%; align-items: center; gap: 6px; margin-top: 10px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  font-size: .8125rem; font-weight: 600; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--soft); }
+.items li .meta::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.items li[data-sev="high"] .meta, .items li[data-sev="extreme"] .meta { background: color-mix(in srgb, var(--danger) 12%, var(--white)); color: var(--danger-ink); }
+.items li[data-sev="moderate"] .meta { background: color-mix(in srgb, var(--care) 18%, var(--white)); color: var(--care-ink); }
+.items li[data-sev="low"] .meta { background: color-mix(in srgb, var(--blue) 10%, var(--white)); color: var(--brand-deep); }
+
+/* loading: a soft shimmer on the lines instead of fading the whole block */
+.busy { opacity: 1; }
+#out.busy .headline, #out.busy .items li { color: transparent; border-color: transparent; box-shadow: none;
+  background: linear-gradient(100deg, #e9edf4 30%, #f7f8fb 50%, #e9edf4 70%) 0 0 / 220% 100%; animation: shimmer 1.3s linear infinite; border-radius: 16px; }
+#out.busy .items li .meta { visibility: hidden; }
+@keyframes shimmer { to { background-position: -220% 0; } }
+
+/* side panel: one white card */
+.side { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); }
+.sources, .disc { color: var(--soft); }
+.sources a { color: var(--ink); }
+.ask-today, .ask-today:hover { background: var(--ink); color: var(--white); }
+.ask-today:hover { background: var(--brand-deep); }
+
+/* plans: navy field, white sliding pill, verdict as a white pill with a status dot */
+.plans { background: var(--ink); }
+.vd[data-v="go"] { background: var(--safe); color: var(--white); }
+.vd[data-v="care"] { background: var(--care); color: var(--ink); }
+.vd[data-v="skip"] { background: var(--danger); color: var(--white); }
+.verdict, .verdict[data-v] { background: var(--white); color: var(--ink); display: inline-flex; align-items: center; gap: .3em; }
+.verdict[data-v="care"]::before { background: var(--care); box-shadow: 0 0 0 .1em color-mix(in srgb, var(--care) 30%, transparent); }
+.verdict[data-v="skip"]::before { background: var(--danger); box-shadow: 0 0 0 .1em color-mix(in srgb, var(--danger) 28%, transparent); }
+.verdict[data-v="na"]::before, .verdict:not([data-v])::before, .verdict[data-v=""]::before { background: #9aa1b2; box-shadow: none; }
+.facts li { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; padding: 14px 18px; }
+.best { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); border-radius: 24px; padding: 22px; }
+.best .btn, .map-card .btn { background: var(--yellow); color: var(--ink); }
+.best .btn:hover, .map-card .btn:hover { background: var(--blue); color: var(--white); }
+
+/* map: light field, ocean in brand blue, status only on the dots */
+.mapsec { background: var(--bg); color: var(--ink); }
+#map { background: var(--blue); border-radius: 0; }
+.legend i { border: 0; box-shadow: 0 0 0 3px var(--white); }
+.legend .lg-red { background: var(--danger); } .legend .lg-yellow { background: var(--care); }
+.map-card { background: var(--ink); box-shadow: var(--shadow-up); }
+.pin { background: var(--ink); box-shadow: 0 6px 16px -8px rgba(11, 22, 48, .5); }
+.pin[data-level="green"] .pin-dot, .pin[data-level="green"][aria-pressed="true"] .pin-dot, .pin.spot[data-level="green"] .pin-dot { background: var(--safe); color: var(--white); }
+.pin[data-level="yellow"] .pin-dot, .pin.spot[data-level="yellow"] .pin-dot { background: var(--care); color: var(--ink); }
+.pin[data-level="red"] .pin-dot { background: var(--danger); color: var(--white); }
+.pin.spot { background: var(--yellow); color: var(--ink); }
+
+/* ask: light field, index cards in brand, white and navy */
+.ask { background: var(--bg); }
+.card .tab, .card .body { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.card:nth-child(3n+1) .tab, .card:nth-child(3n+1) .body { background: var(--blue); color: var(--white); }
+.card:nth-child(3n+2) .tab, .card:nth-child(3n+2) .body { background: var(--card); color: var(--ink); }
+.card:nth-child(3n+2) .body { box-shadow: var(--shadow); }
+.card:nth-child(3n+3) .tab, .card:nth-child(3n+3) .body { background: var(--ink); color: var(--white); }
+.card:active .body { transform: scale(.99); }
+.own input { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.scrim { background: rgba(11, 22, 48, .42); }
+.fab { box-shadow: 0 12px 32px -12px rgba(11, 22, 48, .55); }
+.thread { overscroll-behavior: contain; }
+
+/* how it decides: brand, a darker brand, sand, white. no traffic colours */
+.how { background: var(--ink); }
+.stage:nth-child(1) .seg { background: var(--blue); color: var(--white); }
+.stage:nth-child(2) .seg { background: color-mix(in srgb, var(--blue) 55%, var(--ink)); color: var(--white); }
+.stage:nth-child(3) .seg { background: var(--yellow); color: var(--ink); }
+.stage:nth-child(4) .seg { background: var(--white); color: var(--ink); }
+
+/* sources and coast */
+.list { background: var(--navy); }
+.coast figcaption { background: var(--blue); color: var(--white); }
+
+/* close: brand blue deepening to navy */
+.close { background: linear-gradient(180deg, var(--blue) 0%, var(--brand-deep) 100%); color: var(--white); }
+.close h2, .close h2 span { color: var(--white); }
+.close h2 span[lang] { color: var(--yellow); }
+.btn.on-red { background: var(--white); color: var(--ink); }
+.btn.on-red:hover { background: var(--yellow); color: var(--ink); }
+.mark { color: rgba(255, 255, 255, .92); }
+
+@media (max-width: 600px) {
+  .now { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .items li, .today[data-level] .items li { padding: 14px 16px 12px; }
+  .side { padding: 18px; }
+  .stage:nth-child(1) { background: var(--blue); color: var(--white); }
+  .stage:nth-child(2) { background: color-mix(in srgb, var(--blue) 55%, var(--ink)); color: var(--white); }
+  .stage:nth-child(3) { background: var(--yellow); color: var(--ink); }
+  .stage:nth-child(4) { background: var(--white); color: var(--ink); }
+  .stage:nth-child(n) .seg { background: none; color: inherit; }
+  .stage { border-radius: 18px; overflow: hidden; }
+  .stages { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ind, .now-level, .now-level::before, .verdict::before, .items li, .card .tab, .card .body, .bar { transition: none; }
+  #out.busy .headline, #out.busy .items li { animation: none; }
+  .hero h1 .l1, .hero h1 .l2, .hero-sign, .tower { translate: none; rotate: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .rise { opacity: 1; transform: none; transition: none; }
@@ -665,7 +843,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
         <div class="cards" id="cards"></div>
         <form class="own" id="askForm" autocomplete="off">
           <label for="q" data-i18n="ownLabel">Your own question</label>
-          <input id="q" name="question" type="text" maxlength="300" autocomplete="off" spellcheck="true" placeholder="Is the water safe at Mission Beach…">
+          <input id="q" name="question" type="text" enterkeyhint="send" maxlength="300" autocomplete="off" spellcheck="true" placeholder="Is the water safe at Mission Beach…">
           <button class="btn" type="submit" id="askBtn" data-i18n="askBtn">Ask SafeSD</button>
         </form>
       </div>
@@ -705,7 +883,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   </section>
 </main>
 
-<footer class="close" id="close" data-ink="dark" aria-labelledby="close-h">
+<footer class="close" id="close" data-ink="light" aria-labelledby="close-h">
   <div class="close-top">
     <div>
       <h2 id="close-h" class="rise"><span data-i18n="closeL1">Know before you go.</span><span lang="es">Sepa antes de ir.</span></h2>
@@ -740,7 +918,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   <div class="sugs" id="sugs" role="group" data-i18n-label="sugsLabel" aria-label="Suggested questions"></div>
   <form class="sheet-form" id="sheetForm" autocomplete="off">
     <label class="sr" for="sq" data-i18n="ownLabel">Your own question</label>
-    <input id="sq" type="text" maxlength="300" autocomplete="off" spellcheck="true">
+    <input id="sq" name="question" type="text" enterkeyhint="send" maxlength="300" autocomplete="off" spellcheck="true">
     <button class="btn" type="submit" id="sheetSend"><span data-i18n="send">Ask</span></button>
   </form>
 </section>
@@ -1115,7 +1293,7 @@ $("askPlan").onclick = () => send(t().planQ[state.plan]);
 const ML = { js: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js", jsSri: "sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF",
              css: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css", cssSri: "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" };
 const COUNTY = { s: 32.5, n: 33.55, w: -117.65, e: -116.05 };
-const INK = "#0a0a0a", BLUE = "#2436ff", RED = "#ff3b1f", YELLOW = "#ffd400";
+const INK = "#0b1630", BLUE = "#3550ff", RED = "#ef4438", YELLOW = "#f5a524";
 let map = null, mapReady = false, mapSeen = false, flown = false, overview = null, spotMarker = null, popup = null;
 const pinMarkers = {};
 function loadMapLib() {
@@ -1136,9 +1314,9 @@ async function loadOverview() {
 function recolor() {
   for (const l of map.getStyle().layers) {
     const id = l.id, set = (k, v) => { try { map.setPaintProperty(id, k, v); } catch (e) { /* layer without that paint */ } };
-    if (l.type === "background") set("background-color", "#ffffff");
+    if (l.type === "background") set("background-color", "#f5f7fb");
     else if (id === "water") set("fill-color", BLUE);
-    else if (l.type === "fill") set("fill-color", id === "park" || id.startsWith("landcover") ? "#eceeff" : "#f2f2f2");
+    else if (l.type === "fill") set("fill-color", id === "park" || id.startsWith("landcover") ? "#e4f2ea" : "#eef1f6");
     else if (l.type === "line") set("line-color", id.startsWith("waterway") ? BLUE : id.startsWith("boundary") ? "#c4c4c4" : "#e0e0e0");
     else if (l.type === "symbol") {
       const sea = id.startsWith("water");
@@ -1256,7 +1434,27 @@ async function loadHealth() {
 }
 
 // header takes the ink of the chapter under it
-const bar = $("bar");
+const bar = $("bar"), themeMeta = document.querySelector('meta[name="theme-color"]');
+// one pill that slides under the picked place or plan
+function placeInd(group) {
+  if (!group) return;
+  // the same pill is kept across re-renders, so it slides from where it was instead of jumping
+  let ind = group._ind;
+  if (!ind) { ind = group._ind = document.createElement("i"); ind.className = "ind"; ind.setAttribute("aria-hidden", "true"); }
+  if (ind.parentNode !== group) { group.prepend(ind); void ind.offsetWidth; }
+  const on = group.querySelector('button[aria-pressed="true"]');
+  group.classList.remove("no-ind");
+  if (!on) { ind.classList.remove("on"); return; }
+  ind.style.width = on.offsetWidth + "px"; ind.style.height = on.offsetHeight + "px";
+  ind.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+  requestAnimationFrame(() => ind.classList.add("on"));
+}
+for (const id of ["places", "tabs"]) {
+  const g = $(id); if (!g) continue;
+  new MutationObserver(() => placeInd(g)).observe(g, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+}
+addEventListener("resize", () => { placeInd($("places")); placeInd($("tabs")); });
+document.fonts && document.fonts.ready.then(() => { placeInd($("places")); placeInd($("tabs")); });
 function tintBar() {
   const y = bar.getBoundingClientRect().height / 2;
   const el = [...document.querySelectorAll("main [data-ink], footer[data-ink]")].find(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
@@ -1264,8 +1462,13 @@ function tintBar() {
   let ink = el.dataset.ink;
   if (ink === "auto") ink = "dark";
   bar.dataset.ink = ink;
-  // the bar sits on the chapter's own colour, so nothing reads through it
-  bar.style.backgroundColor = scrollY < 8 ? "transparent" : getComputedStyle(el).backgroundColor;
+  // frosted glass in the chapter's own colour; the iPhone status bar follows it
+  let bg = getComputedStyle(el).backgroundColor;
+  if (!bg || bg === "rgba(0, 0, 0, 0)" || bg === "transparent") bg = getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();
+  bar.style.backgroundColor = "";
+  bar.style.setProperty("--bar-bg", bg);
+  bar.classList.toggle("frost", scrollY >= 8);
+  if (themeMeta && themeMeta.content !== bg) themeMeta.content = bg;
 }
 // motion that follows the scroll: hero lines drift apart, the photos float, the big word rises at the end
 const still = matchMedia("(prefers-reduced-motion: reduce)");

@@ -130,7 +130,7 @@ const s = StyleSheet.create({
   input: { minHeight: 52, borderRadius: radius, backgroundColor: colors.white, paddingHorizontal: 20, fontSize: 18, color: colors.ink, fontFamily: font.regular },
   btn: { minHeight: 48, borderRadius: radius, backgroundColor: colors.blue, paddingHorizontal: 22, alignItems: "center", justifyContent: "center", marginTop: 0 },
   btnText: { color: colors.white, fontSize: 16, fontWeight: "600", fontFamily: font.semibold },
-  btnGhost: { minHeight: MIN_TOUCH, borderRadius: radius, backgroundColor: "#2436ff1F", paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
+  btnGhost: { minHeight: MIN_TOUCH, borderRadius: radius, backgroundColor: `${colors.blue}1F`, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
   btnGhostText: { color: colors.blue, fontSize: 15, fontWeight: "600", fontFamily: font.semibold },
   message: { fontSize: 16, lineHeight: 23, color: colors.ink, marginTop: 12, fontFamily: font.regular },
 });

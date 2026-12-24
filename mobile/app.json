@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#2436ff",
+    "backgroundColor": "#3550ff",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.iyanskiz.safesd",
@@ -18,7 +18,7 @@
       "package": "com.iyanskiz.safesd",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive.png",
-        "backgroundColor": "#2436ff"
+        "backgroundColor": "#3550ff"
       }
     },
     "web": {
@@ -40,13 +40,13 @@
         {
           "image": "./assets/splash.png",
           "imageWidth": 180,
-          "backgroundColor": "#2436ff"
+          "backgroundColor": "#3550ff"
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#2436ff"
+          "color": "#3550ff"
         }
       ]
     ],

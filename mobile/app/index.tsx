@@ -38,21 +38,21 @@ export default function Home() {
     update({ activities: settings.activities.includes(a) ? settings.activities.filter((x) => x !== a) : [...settings.activities, a] });
 
   return (
-    <View style={[s.screen, { backgroundColor: colors.white }]}>
+    <View style={[s.screen, { backgroundColor: colors.bg }]}>
       {/* light icons on the blue loading card, dark on white, yellow and red */}
       <StatusBar style={briefing ? "dark" : "light"} />
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={ink} />}
       >
-        <View style={[s.card, { backgroundColor: bg, paddingTop: insets.top + 20, borderColor: briefing?.overall === "green" ? `${colors.blue}26` : bg }]}>
+        <View style={[s.card, { backgroundColor: bg, paddingTop: insets.top + 20, borderColor: colors.line }]}>
         <Text style={[s.today, { color: fg }]} accessibilityRole="header">
           {t("home.todayIn")} {activePlace?.label}
         </Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} accessibilityLabel={t("tabs.places")}>
           {chips.map((p) => (
-            <Chip key={p.id} label={p.label} selected={p.id === activePlace?.id} fg={fg} bg={bg} large
+            <Chip key={p.id} label={p.label} selected={p.id === activePlace?.id} fg={fg} bg={colors.white} large
               onPress={() => update({ activePlaceId: p.id })} />
           ))}
         </ScrollView>
