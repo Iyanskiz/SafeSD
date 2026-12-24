@@ -71,7 +71,14 @@
     "plansH": "Your plans today",
     "watchH": "What we're watching",
     "readyH": "Be ready",
-    "watchErr": "The watch list couldn't load."
+    "watchErr": "The watch list couldn't load.",
+    "moreItems": "Show {{count}} more",
+    "lessItems": "Show less",
+    "allClear": "All clear: {{names}}",
+    "quiet": "Nothing unusual nearby right now.",
+    "seeAll": "See details",
+    "hideAll": "Hide details",
+    "readySum": "Be ready: {{count}} official links"
   },
   "detail": {
     "title": "Details",

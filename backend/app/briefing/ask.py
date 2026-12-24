@@ -17,7 +17,10 @@ from typing import get_args
 ALL_ACTS = set(get_args(Activity))
 COASTAL_TOPICS = {"water_quality", "surf", "rip_current", "beach_hazard", "tide"}
 ALL_TOPICS = ["heat", "air_quality", "water_quality", "rip_current", "surf", "beach_hazard", "tide", "wind",
-              "fire_weather", "flood", "other"]
+              "fire_weather", "fire", "earthquake", "tsunami", "uv", "border", "shelter", "drought", "flood", "other"]
+# topics the watch list (fires, quakes, surf, uv, border, shelters, drought, tsunami) can answer
+WATCH_TOPICS = {"fire": "fire", "earthquake": "quake", "tsunami": "tsunami", "uv": "uv", "border": "border",
+                "shelter": "shelters", "drought": "drought", "surf": "surf"}
 
 # matched against the question with accents stripped, so "nadar" and "niños" both work
 TOPIC_WORDS: dict[str, list[str]] = {
@@ -32,6 +35,13 @@ TOPIC_WORDS: dict[str, list[str]] = {
     "wind": ["wind", "gust", "breezy", "santa ana", "viento", "rafaga"],
     "fire_weather": ["fire", "red flag", "burn", "bbq", "barbecue", "campfire", "incendio", "fuego", "fogata", "quemar"],
     "flood": ["flood", "rain", "storm", "inundac", "lluvia", "tormenta"],
+    "fire": ["fire", "fires", "wildfire", "burning", "smoke", "incendio", "incendios", "fuego", "humo"],
+    "earthquake": ["quake", "earthquake", "shake", "shaking", "tremor", "sismo", "temblor", "terremoto"],
+    "tsunami": ["tsunami", "maremoto"],
+    "uv": ["uv", "sunburn", "sunscreen", "sun", "bloqueador", "quemadura", "sol"],
+    "border": ["border", "tijuana", "san ysidro", "otay", "crossing", "frontera", "garita", "cruzar", "linea"],
+    "shelter": ["shelter", "shelters", "refugio", "albergue"],
+    "drought": ["drought", "watering", "water restriction", "sequia", "riego"],
 }
 # activities pull in the topics that matter for them
 ACTIVITY_WORDS: dict[tuple[str, ...], list[str]] = {
@@ -132,7 +142,7 @@ def _verdict(question: str, acts: list[insights.Insight]) -> insights.Insight | 
 
 def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: dict[str, str],
                  sources: list[SourceRef], lang: str, question: str = "", acts: list[insights.Insight] | None = None,
-                 others: list[dict] | None = None) -> tuple[str, list[SourceRef]]:
+                 others: list[dict] | None = None, watch: list[dict] | None = None) -> tuple[str, list[SourceRef]]:
     q = _fold(question)
     why = bool(WHY_RE.search(q))
     if THANKS_RE.search(q):
@@ -146,7 +156,9 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
         return templates.ASK[key][lang].format(names=", ".join(fine or [o["place"] for o in beaches])), sources
     if not topics:
         return templates.ASK["no_topic"][lang].format(place=place.label), []
-    if not place.coastal and set(topics) <= COASTAL_TOPICS:
+    asked_watch = [] if set(topics) == set(ALL_TOPICS) else [WATCH_TOPICS[t] for t in topics if t in WATCH_TOPICS]
+    watch_lines = [f"{c['title']}: {c['value']}. {c['detail']}" for k in asked_watch for c in watch or [] if c["kind"] == k]
+    if not place.coastal and set(topics) <= COASTAL_TOPICS and not watch_lines:
         return templates.ASK["not_coastal"][lang].format(place=place.label), []
 
     relevant = [h for h in hazards if h.type in topics and h.id in lines and h.kind != "source_gap"]
@@ -164,6 +176,7 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
         if v.best and v.verdict != "skip":
             parts.append(v.best)
             extra = {"NWS"} | ({"NOAA CO-OPS"} if v.activity == "kids" else set())
+    parts += [w for w in watch_lines if w not in parts][:2]
     if LATER_RE.search(q):
         parts.insert(0, templates.ASK["today_only"][lang])
     if gap:
@@ -173,7 +186,7 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
         joiner = " o " if lang == "es" else " or "
         parts = [templates.ASK["nothing"][lang].format(topics=joiner.join(names), place=place.label)]
 
-    used_names = {h.source for h in relevant} | extra
+    used_names = {h.source for h in relevant} | extra | {c["source"] for k in asked_watch for c in watch or [] if c["kind"] == k}
     used = [s for s in sources if s.name in used_names] or sources
     stamp = ", ".join(f"{s.name} ({templates.when_updated(s.fetched_at, lang)})" for s in used)
     if used:
@@ -184,7 +197,8 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
 
 
 async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], sources: list[SourceRef],
-                 now: datetime, history: list[dict] | None = None, others: list[dict] | None = None) -> AskAnswer:
+                 now: datetime, history: list[dict] | None = None, others: list[dict] | None = None,
+                 watch: list[dict] | None = None) -> AskAnswer:
     s = get_settings()
     question = clean_question(question)
     base = dict(place_label=place.label, language=lang, demo_mode=is_demo(),
@@ -195,6 +209,11 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
                          topics=[], answered_by="emergency", **base)
 
     sources = _dedupe(sources)
+    have = {x.name for x in sources}
+    for c in watch or []:
+        if c.get("source") and c["source"] not in have and c.get("fetched_at"):
+            sources.append(SourceRef(name=c["source"], url=c["source_url"], fetched_at=c["fetched_at"], is_stale=c.get("is_stale", False)))
+            have.add(c["source"])
     lines = _lines(hazards, place, lang, now)
     alerts = [lines[h.id] for h in sorted(hazards, key=lambda h: -engine.rank(h.severity))
               if engine.rank(h.severity) >= engine.rank("high") and h.id in lines]
@@ -205,7 +224,7 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
     topics = topics_for(question)
     acts = insights.build_insights(place, hazards, now, lang, is_demo()).activities
 
-    ctx = llm.hazard_context(place.label, hazards, sources, now.astimezone(TZ), lines, acts, others)
+    ctx = llm.hazard_context(place.label, hazards, sources, now.astimezone(TZ), lines, acts, others, watch)
     got = await llm.ask(question, ctx, lang, history)
     if got:
         text, used_names = got
@@ -219,7 +238,7 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
         asked = next((h["text"] for h in reversed(history) if h["role"] == "user" and topics_for(h["text"])), question)
         topics = topics_for(asked)
     text, used = rules_answer(place, topics, hazards, lines, sources, lang, question if asked == question else f"{question} {asked}",
-                              acts, others)
+                              acts, others, watch)
     alerts = [a for a in alerts if a not in text]  # don't say the same line twice
     return AskAnswer(answer=text, alerts=alerts, sources=used, topics=topics, answered_by="rules", **base)
 

@@ -1,5 +1,5 @@
-import React from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Txt as Text } from "./Txt";
 import { useTranslation } from "react-i18next";
 import { font, levelTheme } from "../lib/theme";
@@ -12,6 +12,11 @@ import { Appear, SpringIn } from "../lib/motion";
 export function BriefingCard({ briefing, onOpenItem }: { briefing: Briefing; onOpenItem: (hazardId: string) => void }) {
   const { t } = useTranslation();
   const { fg, deep } = levelTheme[briefing.overall];
+  // the two that matter most up front, the rest one tap away
+  const [all, setAll] = useState(false);
+  const SHOW = 2;
+  const shown = all ? briefing.items : briefing.items.slice(0, SHOW);
+  const extra = briefing.items.length - SHOW;
   return (
     <View
       accessible={false}
@@ -26,11 +31,16 @@ export function BriefingCard({ briefing, onOpenItem }: { briefing: Briefing; onO
         {briefing.items.length === 0 ? (
           <Text style={[s.empty, { color: fg }]}>{t("home.noItems", { place: briefing.place_label })}</Text>
         ) : (
-          briefing.items.map((item, i) => (
+          shown.map((item, i) => (
             <Appear key={item.hazard_id} index={i}>
               <HazardRow item={item} onPress={() => onOpenItem(item.hazard_id)} />
             </Appear>
           ))
+        )}
+        {extra > 0 && (
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: all }} onPress={() => setAll(!all)} hitSlop={8}>
+            <Text style={[s.more, { color: fg }]}>{all ? t("home.lessItems") : t("home.moreItems", { count: extra })}</Text>
+          </Pressable>
         )}
       </View>
     </View>
@@ -42,4 +52,5 @@ const s = StyleSheet.create({
   headline: { fontSize: 20, lineHeight: 26, fontWeight: "600", marginTop: 16, fontFamily: font.semibold },
   items: { marginTop: 24 },
   empty: { fontSize: 18, lineHeight: 26, fontFamily: font.regular },
+  more: { fontSize: 15, fontWeight: "600", textDecorationLine: "underline", paddingVertical: 8, fontFamily: font.semibold },
 });

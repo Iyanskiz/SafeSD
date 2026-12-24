@@ -84,19 +84,30 @@ class AnthropicProvider:
 class OpenAICompatProvider:
     """any openai style /chat/completions api. covers the free tiers (groq, gemini) with no extra package"""
 
-    def __init__(self, name: str, api_key: str, model: str, base_url: str):
+    def __init__(self, name: str, api_key: str, model: str, base_url: str, fallback_model: str | None = None):
         self.name, self.api_key, self.model = name, api_key, model
         self.base_url = base_url.rstrip("/")
+        self.fallback_model = fallback_model if fallback_model != model else None
 
     async def json(self, system: str, user: str, schema: dict, *, max_tokens: int, timeout: float) -> dict:
+        try:
+            return await self._json(self.model, system, user, schema, max_tokens=max_tokens, timeout=timeout)
+        except LLMError as e:
+            # free tiers cap requests per model. a 429 on the big one -> one try on the small one
+            if str(e) != "HTTP 429" or not self.fallback_model:
+                raise
+            log.info("%s %s hit its rate limit, trying %s", self.name, self.model, self.fallback_model)
+            return await self._json(self.fallback_model, system, user, schema, max_tokens=max_tokens, timeout=timeout)
+
+    async def _json(self, model: str, system: str, user: str, schema: dict, *, max_tokens: int, timeout: float) -> dict:
         import httpx
 
         # json mode plus the schema spelled out. the code checks every field afterwards anyway
         body = {
-            "model": self.model, "max_tokens": max_tokens, "temperature": 0.2,
+            "model": model, "max_tokens": max_tokens, "temperature": 0.2,
             "response_format": {"type": "json_object"},
             # gpt-oss thinks first. keep it short and out of the reply
-            **({"reasoning_effort": "low", "include_reasoning": False} if "gpt-oss" in self.model else {}),
+            **({"reasoning_effort": "low", "include_reasoning": False} if "gpt-oss" in model else {}),
             "messages": [
                 {"role": "system", "content": f"{system}\n\nReply with one JSON object only, matching this JSON schema:\n{json.dumps(schema)}"},
                 {"role": "user", "content": user},
@@ -129,6 +140,8 @@ OPENAI_COMPAT = {
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite"),
 }
 DEFAULT_MODELS = {"anthropic": "claude-haiku-5-5", **{k: v[1] for k, v in OPENAI_COMPAT.items()}}
+# used only when the main model answers 429 (free tier used up for now)
+FALLBACK_MODELS = {"groq": "openai/gpt-oss-20b"}
 
 
 def _pick(s) -> tuple[str, str] | None:
@@ -163,7 +176,7 @@ def get_provider() -> LLMProvider | None:
         if name == "anthropic":
             _provider = AnthropicProvider(api_key, model)
         else:
-            _provider = OpenAICompatProvider(name, api_key, model, OPENAI_COMPAT[name][0])
+            _provider = OpenAICompatProvider(name, api_key, model, OPENAI_COMPAT[name][0], FALLBACK_MODELS.get(name))
         _provider_key = key
     return _provider
 
@@ -223,7 +236,8 @@ Keep every number, time and place name exactly as given. Do not change how serio
 If a source is marked stale, keep saying so plainly.
 Do not give medical or evacuation instructions beyond what the lines already say.
 Each line under 25 words. Write in {language}.
-The headline is one short sentence that sums up the lines. Return an empty headline if "write_headline" is false."""
+The headline is one short, calm sentence: the one thing that matters most today and what to do about it. Do not list everything.
+Return an empty headline if "write_headline" is false."""
 
 BRIEFING_SCHEMA = {
     "type": "object",
@@ -312,6 +326,8 @@ How to talk:
 * Use <conversation> to understand follow-ups like "why?" or "what about my dog?". Do not repeat what you already said there unless asked.
 * Only bring up hazards that matter for this question. The app already shows serious alerts separately.
 * Help them decide: "activities" has a verdict and the best hour for each activity, "hours" is the forecast by hour, "other_places" is how nearby spots compare. Never contradict a verdict.
+* "watch" is everything else SafeSD checks for this place: wildfires, earthquakes, surf, UV, border waits, open shelters, drought and tsunami. Use it for those questions.
+* Open with the answer a person can act on: yes, no, or the best time, then one reason. Keep the tone calm, never alarming.
 * You may greet people, explain what a term means, or give common sense tips without numbers. If the question is unrelated to being outside safely, say so kindly and offer what you can check.
 * If you need to know something to help, like where or what they plan to do, ask one short question.
 Rules:
@@ -384,13 +400,15 @@ async def ask(question: str, context: dict, lang: str, history: list[dict] | Non
         return None
     if not hit:
         cache.put(key, out, utcnow())
-    known = {h["source"] for h in context.get("hazards", [])} | {s["name"] for s in context.get("sources", [])}
+    known = ({h["source"] for h in context.get("hazards", [])} | {s["name"] for s in context.get("sources", [])}
+             | {c["source"] for c in context.get("watch", [])})
     used = [s for s in out.get("sources_used", []) if isinstance(s, str) and s in known]
     return answer, used
 
 
 def hazard_context(place_label: str, hazards, sources, now: datetime, lines: dict[str, str],
-                   activities: list | None = None, others: list[dict] | None = None) -> dict:
+                   activities: list | None = None, others: list[dict] | None = None,
+                   watch: list[dict] | None = None) -> dict:
     """what the chatbot gets to see. no coordinates, no profile"""
     def local(dt: datetime) -> datetime:
         return dt.astimezone(TZ)
@@ -402,6 +420,8 @@ def hazard_context(place_label: str, hazards, sources, now: datetime, lines: dic
         "hours": [{"time": t.strftime("%I %p").lstrip("0"), "temp_f": h["temp"], "wind_mph": h.get("wind"), "sky": h.get("short")}
                   for h in hours if (t := datetime.fromisoformat(h["t"])) >= now.replace(minute=0, second=0, microsecond=0)],
         "other_places": others or [],
+        "watch": [{"topic": c["kind"], "title": c["title"], "level": c["level"], "value": c["value"],
+                   "detail": c["detail"], "source": c["source"]} for c in watch or []],
         "now_local": local(now).strftime("%A %B %d %Y, %I:%M %p"),
         "hazards": [{
             "type": h.type, "severity": h.severity, "official_alert": h.is_official_alert, "title": h.title,

@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.briefing import templates
 from app.briefing.ask import AskAnswer, answer, is_emergency, wants_other_places
 from app.briefing.builder import build_briefing
+from app.adapters import watch as watch_list
 from app.briefing.llm import get_provider
 from app.config import demo_request, get_settings
 from app.models import Place, Profile
@@ -87,8 +88,23 @@ async def ask(body: AskRequest, request: Request):
     place = resolve_place(body.lat, body.lon, body.place_id, body.label)
     now = current_now()
     hazards, sources = await collect(place, now)
-    others = []
-    if not is_emergency(body.question) and (get_provider() or wants_other_places(body.question)):
-        others = await other_places(place, body.lang, now)
+    others, cards = [], []
+    if not is_emergency(body.question):
+        jobs = [watch_cards(place, body.lang, now)]
+        if get_provider() or wants_other_places(body.question):
+            jobs.append(other_places(place, body.lang, now))
+        got = await asyncio.gather(*jobs)
+        cards = got[0]
+        others = got[1] if len(got) > 1 else []
     return await answer(body.question, place, body.lang, hazards, sources, now,
-                        [t.model_dump() for t in body.history], others)
+                        [t.model_dump() for t in body.history], others, cards)
+
+
+async def watch_cards(place: Place, lang: str, now) -> list[dict]:
+    """fires, quakes, surf, uv, border waits and the rest, so ask sd can answer about them too"""
+    try:
+        w = await asyncio.wait_for(watch_list.build_watch(place, lang, now), OTHERS_TIMEOUT)
+        return [c.model_dump(mode="json") for c in w.cards]
+    except Exception as e:  # a bonus, never hold the answer up for it
+        log.warning("ask: watch list unavailable: %s", e)
+        return []

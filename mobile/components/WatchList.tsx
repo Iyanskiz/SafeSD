@@ -18,6 +18,8 @@ export function WatchList({ place, version }: { place: SavedPlace; version: stri
   const { t } = useTranslation();
   const [data, setData] = useState<WatchResponse | null>(null);
   const [failed, setFailed] = useState(false);
+  const [showCalm, setShowCalm] = useState(false);
+  const [showLinks, setShowLinks] = useState(false);
   const { language, demo } = settings;
 
   useEffect(() => {
@@ -31,10 +33,26 @@ export function WatchList({ place, version }: { place: SavedPlace; version: stri
   }, [place.id, place.lat, place.lon, language, demo, version]);
 
   if (!data) return failed ? <Text style={s.err}>{t("home.watchErr")}</Text> : null;
+  // only what needs attention shows as a card. the rest folds into one calm line
+  const loud = data.cards.filter((c) => c.level === "red" || c.level === "yellow");
+  const calm = data.cards.filter((c) => !loud.includes(c));
+  const visible = showCalm ? [...loud, ...calm] : loud;
   return (
     <View style={s.wrap}>
       <Text style={s.h} accessibilityRole="header">{t("home.watchH")}</Text>
-      {data.cards.map((c, i) => (
+      {calm.length > 0 && (
+        <View style={s.clear}>
+          <View style={s.top}>
+            <View style={[s.dot, { backgroundColor: colors.safe }]} />
+            <Text style={s.clearText}>{loud.length ? t("home.allClear", { names: calm.map((c) => c.title).join(", ") }) : t("home.quiet")}</Text>
+          </View>
+          {!loud.length && <Text style={s.clearNames}>{calm.map((c) => c.title).join(" · ")}</Text>}
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: showCalm }} onPress={() => { tap(); setShowCalm(!showCalm); }} hitSlop={8}>
+            <Text style={s.toggle}>{showCalm ? t("home.hideAll") : t("home.seeAll")}</Text>
+          </Pressable>
+        </View>
+      )}
+      {visible.map((c, i) => (
         <Appear key={c.id} index={i}>
           <View
             accessible
@@ -55,8 +73,11 @@ export function WatchList({ place, version }: { place: SavedPlace; version: stri
           </View>
         </Appear>
       ))}
-      <Text style={[s.h, s.h2]} accessibilityRole="header">{t("home.readyH")}</Text>
-      {data.links.map((l) => (
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: showLinks }} onPress={() => { tap(); setShowLinks(!showLinks); }} style={s.readyRow}>
+        <Text style={s.readyText}>{t("home.readySum", { count: data.links.length })}</Text>
+        <Text style={s.readyText}>{showLinks ? "−" : "+"}</Text>
+      </Pressable>
+      {showLinks && data.links.map((l) => (
         <Pressable
           key={l.id}
           accessibilityRole="link"
@@ -88,4 +109,10 @@ const s = StyleSheet.create({
   link: { backgroundColor: "#0b16300D", borderRadius: 18, padding: 14, marginBottom: 8, gap: 2 },
   linkTitle: { fontSize: 16, fontWeight: "600", color: colors.ink, fontFamily: font.semibold },
   err: { fontSize: 15, color: colors.soft, marginTop: 24 },
+  clear: { backgroundColor: "#ecf8f2", borderRadius: 20, borderWidth: 1, borderColor: "#c4ead6", padding: 16, marginBottom: 10, gap: 6 },
+  clearText: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: "600", color: colors.ink, fontFamily: font.semibold },
+  clearNames: { fontSize: 14, color: colors.soft, paddingLeft: 20, fontFamily: font.regular },
+  toggle: { fontSize: 15, fontWeight: "600", color: colors.ink, textDecorationLine: "underline", paddingLeft: 20, paddingVertical: 4, fontFamily: font.semibold },
+  readyRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderTopWidth: 1, borderColor: colors.line, marginTop: 20, paddingVertical: 16 },
+  readyText: { fontSize: 18, fontWeight: "600", color: colors.ink, fontFamily: font.semibold },
 });
