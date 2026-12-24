@@ -385,6 +385,8 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 .map-card .btn { margin-top: 6px; background: var(--yellow); color: var(--ink); }
 .map-card .btn:hover { background: var(--white); }
 .map-note { font-size: var(--step-small); color: #c9c9c9; }
+.mapsec.nomap #map { display: none; }
+.mapsec.nomap .map-note { display: block; margin-top: 4px; }
 .map-card .now-place::first-letter, .pin.spot span::first-letter { text-transform: uppercase; }
 .pin {
   display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 9px 15px 9px 10px; cursor: pointer; white-space: nowrap;
@@ -449,8 +451,42 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .coast { grid-template-columns: 1fr; }
   .coast img:last-of-type { display: none; }
   .close { padding-top: 104px; }
-  .mark { font-size: 34vw; }
+  .mark { font-size: 25vw; }
   .close h2 { font-size: clamp(1.75rem, 8.6vw, 3rem); }
+}
+@media (max-width: 600px) {
+  /* hero: the status gets the full width, the sign sits under it instead of squeezing it */
+  .hero { grid-template-rows: auto auto auto auto; padding-top: calc(12svh + 24px); }
+  .now { max-width: 100%; margin: 24px 0 8px; }
+  .hero-sign { position: relative; top: auto; right: auto; bottom: auto; width: 64%; margin: 0 -2vw 24px auto; grid-row: 3; }
+  .hero-sign img { aspect-ratio: 4 / 3; }
+  .hero-foot { grid-row: 4; }
+  /* header: logo, language and one button fit at 375 px */
+  .bar .btn { display: none; }
+  /* less empty colour between chapters */
+  .today, .plans, .mapsec, .ask, .how, .list, .close { padding-top: 72px; }
+  .plans, .ask, .how { padding-bottom: 72px; }
+  /* places: one row you swipe instead of three rows of big pills */
+  .places { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 28px calc(var(--m) * -1) 0; padding: 0 var(--m) 4px; scroll-snap-type: x proximity; }
+  .places::-webkit-scrollbar { display: none; }
+  .places button { min-height: 52px; padding: 0 22px; font-size: var(--step-body); scroll-snap-align: start; background: color-mix(in srgb, currentColor 16%, transparent); }
+  .brief { margin-top: 36px; }
+  /* map: shorter, and the card under it reads as part of the map */
+  #map { height: 46svh; }
+  /* ask: tabs line up on the left, photo goes (it only pushed the cards around) */
+  .card .tab { margin-left: 0; }
+  .ask-photo { display: none; }
+  /* how it decides: words inside the coloured blocks, no empty boxes */
+  .stage { border-radius: 0; }
+  .stage .seg, .stage:nth-child(n) .seg { min-height: 0; height: auto; padding: 18px 20px 0; background: none; color: inherit; }
+  .stage p { margin: 8px 0 0; padding: 0 20px 20px; max-width: none; }
+  .stage:nth-child(1) { background: var(--blue); color: var(--white); }
+  .stage:nth-child(2) { background: var(--yellow); color: var(--ink); }
+  .stage:nth-child(3) { background: var(--red); color: var(--ink); }
+  .stage:nth-child(4) { background: var(--white); color: var(--ink); }
+  /* the floating ask pill: smaller, in the corner, so it stops covering text */
+  .fab { right: 16px; translate: none; min-height: 48px; padding: 0 20px; }
+  main section:last-of-type, .today, .map-card { padding-bottom: 88px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -673,7 +709,7 @@ const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
     plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
-    planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.",
+    planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.", noBestSkip: "Not today.",
     planQ: { beach: "Is it a good day to swim here?", surf: "Is it a good day to surf here?", dog: "Is it safe to walk my dog today?",
              exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
     mapH: "The whole coast, right now", mapIntro: "Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.",
@@ -692,7 +728,7 @@ const T = {
     ai: "AI wording", stale: "older data", checked: "checked",
     loadErr: "Couldn't load the briefing. Check your connection, then pick the place again.",
     askH: "Ask before you go", askIntro: "Answers come from the same live data as the briefing, with the source and the time it was checked.",
-    ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…",
+    ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…", phShort: "Ask about today…",
     thinking: "Checking the data…", askErr: "Couldn't get an answer. Try again in a moment.", aiAnswer: "AI answer",
     askToday: "Ask about today", sheetH: "Ask about", send: "Ask", close: "Close", sugsLabel: "Suggested questions",
     sheetPh: "Ask about the water, air, heat or tides…", fromRules: "from the rules", nowAsking: "Now asking about",
@@ -719,7 +755,7 @@ const T = {
   },
   es: {
     plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
-    planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.",
+    planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.", noBestSkip: "Hoy no.",
     planQ: { beach: "¿Es buen día para nadar aquí?", surf: "¿Es buen día para surfear aquí?", dog: "¿Es seguro pasear a mi perro hoy?",
              exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
     mapH: "Toda la costa, ahora mismo", mapIntro: "Toca un lugar para cambiar el informe. Toca cualquier otro punto del condado de San Diego para revisar ese lugar exacto.",
@@ -738,7 +774,7 @@ const T = {
     ai: "texto con IA", stale: "datos viejos", checked: "revisado",
     loadErr: "No se pudo cargar el informe. Revisa tu conexión y vuelve a elegir el lugar.",
     askH: "Pregunta antes de ir", askIntro: "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
-    ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…",
+    ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…", phShort: "Pregunta sobre hoy…",
     thinking: "Revisando los datos…", askErr: "No se pudo obtener una respuesta. Intenta de nuevo en un momento.", aiAnswer: "respuesta con IA",
     askToday: "Pregunta sobre hoy", sheetH: "Pregunta sobre", send: "Preguntar", close: "Cerrar", sugsLabel: "Preguntas sugeridas",
     sheetPh: "Pregunta sobre el agua, el aire, el calor o las mareas…", fromRules: "según las reglas", nowAsking: "Ahora preguntas sobre",
@@ -809,7 +845,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { const v = t()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
   document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", t()[el.dataset.i18nLabel]));
   pressed(document.querySelector(".lang"), "lang", state.lang);
-  $("q").placeholder = t().ph; $("sq").placeholder = t().sheetPh;
+  $("q").placeholder = innerWidth < 600 ? t().phShort : t().ph; $("sq").placeholder = t().sheetPh;
   renderActs(); renderCards(); renderRows(); renderSugs(); renderAiStatus(); renderPlans();
 }
 function renderPlaces() {
@@ -922,7 +958,8 @@ function setLevel(text) {
 
 // the sheet: one conversation about the place you're looking at, open from anywhere
 let lastFocus = null, threadPlace = null;
-const placeLabel = () => state.at ? t().pin : (state.places.find(x => x.id === state.place) || {}).label || state.place;
+const pretty = id => String(id || "").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+const placeLabel = () => state.at ? t().pin : (state.places.find(x => x.id === state.place) || {}).label || pretty(state.place);
 function openSheet() {
   if (document.body.classList.contains("asking")) { $("sq").focus(); return; }
   lastFocus = document.activeElement;
@@ -1026,7 +1063,7 @@ function renderPlans(animate) {
   if (animate || v.textContent !== text) { v.textContent = text; v.classList.remove("swap"); void v.offsetWidth; if (!still.matches) v.classList.add("swap"); }
   v.dataset.v = i ? i.verdict : "";
   $("facts").innerHTML = i ? i.points.map((p, n) => `<li style="--i:${n}">${esc(p)}</li>`).join("") : "";
-  $("bestTime").textContent = i ? i.best || t().noBest : "";
+  $("bestTime").textContent = !i ? "" : i.verdict === "skip" ? t().noBestSkip : i.verdict === "na" ? "" : i.best || t().noBest;
 }
 $("askPlan").onclick = () => send(t().planQ[state.plan]);
 
@@ -1118,8 +1155,13 @@ function flyIn() {
   flown = true;
   map.fitBounds([[-117.32, 32.53], [-116.82, 33.08]], { padding: 56, duration: still.matches ? 0 : 2800, essential: true });
 }
+function hasWebGL() {
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
+}
 async function initMap() {
-  try { await loadMapLib(); } catch (e) { $("mapNote").textContent = t().mapFail; return; }
+  const noMap = () => { $("mapsec").classList.add("nomap"); $("mapNote").textContent = t().mapFail; };
+  if (!hasWebGL()) return noMap();
+  try { await loadMapLib(); } catch (e) { return noMap(); }
   map = new maplibregl.Map({
     container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [-117.12, 32.84], zoom: 7.6,
     minZoom: 7, maxZoom: 16, maxBounds: [[-118.6, 32.0], [-115.4, 34.0]], cooperativeGestures: true,
@@ -1190,7 +1232,8 @@ function onScroll() {
   tintBar();
   const vh = innerHeight, y = scrollY, left = document.documentElement.scrollHeight - (y + vh);
   // the pill shows once you're past the hero and steps aside at the very end so the big word stays clear
-  $("fab").dataset.show = String(!document.body.classList.contains("asking") && y > hero.offsetHeight * .6 && left > vh * .2);
+  const askBox = $("ask").getBoundingClientRect(), askOnScreen = askBox.top < vh * .7 && askBox.bottom > vh * .3;
+  $("fab").dataset.show = String(!document.body.classList.contains("asking") && y > hero.offsetHeight * .6 && left > vh * .2 && !askOnScreen);
   if (still.matches) return;
   const p = clamp01(y / hero.offsetHeight);
   heroLines.forEach(el => el.style.setProperty("--p", p.toFixed(4)));

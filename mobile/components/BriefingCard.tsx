@@ -17,7 +17,7 @@ export function BriefingCard({ briefing, onOpenItem }: { briefing: Briefing; onO
       accessibilityLabel={t("home.a11yStatus", { place: briefing.place_label, word: t(`levelWord.${briefing.overall}`), headline: briefing.headline })}
     >
       <StatusBadge level={briefing.overall} />
-      <Text style={[s.level, { color: fg }]} accessibilityRole="header">{t(`levels.${briefing.overall}`)}</Text>
+      <Text style={[s.level, { color: fg }]} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t(`levels.${briefing.overall}`)}</Text>
       <Text style={[s.headline, { color: fg }]}>{briefing.headline}</Text>
       <View style={s.items}>
         {briefing.items.length === 0 ? (

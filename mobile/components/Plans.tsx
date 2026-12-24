@@ -39,7 +39,7 @@ export function Plans({ place, version, fg }: { place: SavedPlace; version: stri
             {ICON[i.verdict]}  {t(`acts.${i.activity}`)}: {i.say}
           </Text>
           {i.points.map((p) => <Text key={p} style={[s.point, { color: fg }]}>{p}</Text>)}
-          {i.best && <Text style={[s.point, s.best, { color: fg }]}>{i.best}</Text>}
+          {i.best && i.verdict !== "skip" && <Text style={[s.point, s.best, { color: fg }]}>{i.best}</Text>}
         </View>
       ))}
     </View>
