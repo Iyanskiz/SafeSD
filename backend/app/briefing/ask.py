@@ -215,13 +215,16 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
             sources.append(SourceRef(name=c["source"], url=c["source_url"], fetched_at=c["fetched_at"], is_stale=c.get("is_stale", False)))
             have.add(c["source"])
     lines = _lines(hazards, place, lang, now)
+    topics = topics_for(question)
+    # only serious alerts that bear on what they asked (or anything extreme). the briefing already shows the rest
+    asked_all = not topics or set(topics) == set(ALL_TOPICS)
     alerts = [lines[h.id] for h in sorted(hazards, key=lambda h: -engine.rank(h.severity))
-              if engine.rank(h.severity) >= engine.rank("high") and h.id in lines]
+              if engine.rank(h.severity) >= engine.rank("high") and h.id in lines
+              and (asked_all or h.type in topics or h.severity == "extreme")]
     # an alert this person already saw in the conversation isn't pasted over every reply. a new one always is
     history = history or []
     seen = " ".join(h["text"] for h in history if h["role"] == "assistant")
     alerts = [a for a in alerts if a not in seen]
-    topics = topics_for(question)
     acts = insights.build_insights(place, hazards, now, lang, is_demo()).activities
 
     ctx = llm.hazard_context(place.label, hazards, sources, now.astimezone(TZ), lines, acts, others, watch)

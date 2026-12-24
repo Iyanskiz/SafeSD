@@ -127,7 +127,7 @@
     "title": "Pregunta antes de ir",
     "intro": "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
     "asking": "Preguntas sobre {{place}}",
-    "ph": "Pregunta sobre el agua, el aire, el calor o las mareas…",
+    "ph": "Pregunta sobre el agua, el aire, el calor, incendios, sismos o la frontera…",
     "send": "Preguntar",
     "suggested": "Preguntas sugeridas",
     "q1": "¿Es seguro nadar hoy?",

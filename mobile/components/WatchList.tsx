@@ -36,10 +36,31 @@ export function WatchList({ place, version }: { place: SavedPlace; version: stri
   // only what needs attention shows as a card. the rest folds into one calm line
   const loud = data.cards.filter((c) => c.level === "red" || c.level === "yellow");
   const calm = data.cards.filter((c) => !loud.includes(c));
-  const visible = showCalm ? [...loud, ...calm] : loud;
+  const visible = loud;
   return (
     <View style={s.wrap}>
       <Text style={s.h} accessibilityRole="header">{t("home.watchH")}</Text>
+      {visible.map((c, i) => (
+        <Appear key={c.id} index={i}>
+          <View
+            accessible
+            style={[s.card, c.level === "red" && s.cardRed, c.level === "yellow" && s.cardYellow]}
+          >
+            <View style={s.top}>
+              <View style={s.dotWrap}>
+                <PulseRing color={DOT[c.level]} size={10} active={c.level === "red" || c.level === "yellow"} />
+                <View style={[s.dot, { backgroundColor: DOT[c.level] }]} />
+              </View>
+              <Text style={s.title}>{c.title}</Text>
+            </View>
+            <Text style={s.value}>{c.value}</Text>
+            <Text style={s.detail}>{c.detail}</Text>
+            <Text accessibilityRole="link" style={s.src} onPress={() => Linking.openURL(c.source_url)}>
+              {c.source}{c.fetched_at ? ` · ${formatWhen(c.fetched_at, language)}` : ""}{c.is_stale ? ` · ${t("common.stale")}` : ""}
+            </Text>
+          </View>
+        </Appear>
+      ))}
       {calm.length > 0 && (
         <View style={s.clear}>
           <View style={s.top}>
@@ -52,7 +73,7 @@ export function WatchList({ place, version }: { place: SavedPlace; version: stri
           </Pressable>
         </View>
       )}
-      {visible.map((c, i) => (
+      {showCalm && calm.map((c, i) => (
         <Appear key={c.id} index={i}>
           <View
             accessible
