@@ -186,8 +186,9 @@ async def border_card(place: Place, lang: str) -> WatchCard | None:
         if mins in (None, "") or not str(mins).isdigit():
             continue
         label = p["port_name"].replace(" Port of Entry", "")
-        if p.get("crossing_name"):
-            label += f" {p['crossing_name']}"
+        crossing = (p.get("crossing_name") or "").strip()
+        if crossing and crossing.lower() not in ("passenger", "pedestrian", "vehicle"):
+            label += f" {crossing}"
         waits.append((label, int(mins)))
     if not waits:
         raise SourceUnavailable("bwt: no current waits")
