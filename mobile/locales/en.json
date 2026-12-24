@@ -39,7 +39,10 @@
     "tide": "tide",
     "water_quality": "water quality",
     "other": "other",
-    "gap": "missing data"
+    "gap": "missing data",
+    "fire": "wildfire",
+    "earthquake": "earthquake",
+    "tsunami": "tsunami"
   },
   "common": {
     "checking": "Checking…",
@@ -65,7 +68,10 @@
     "official": "Official alert",
     "a11yStatus": "Status for {{place}}: {{word}}. {{headline}}",
     "a11yRow": "{{severity}} {{type}}. {{text}}. Opens details.",
-    "plansH": "Your plans today"
+    "plansH": "Your plans today",
+    "watchH": "What we're watching",
+    "readyH": "Be ready",
+    "watchErr": "The watch list couldn't load."
   },
   "detail": {
     "title": "Details",

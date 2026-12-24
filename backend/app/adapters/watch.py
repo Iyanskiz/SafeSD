@@ -61,13 +61,14 @@ async def fire_card(place: Place, lang: str) -> WatchCard:
     wild = [f for f in found if f["type"] != "RX"]
     for f in wild:
         f["dist"] = threats.miles(place.lat, place.lon, f["lat"], f["lon"])
-    wild.sort(key=lambda f: f["dist"])
+    # only fires that could matter here; the feed also lists tiny incidents far over the border
+    wild = sorted((f for f in wild if f["dist"] <= threats.FIRE_WATCH_MI), key=lambda f: f["dist"])
     base = dict(id="fire", kind="fire", source="NIFC", source_url=threats.WFIGS_PAGE, fetched_at=res.fetched_at, is_stale=res.is_stale)
     if not wild:
         rx = len(found) - len(wild)
         extra = tr(lang, f" {rx} planned burn{'s' if rx != 1 else ''} listed.", f" {rx} quema{'s' if rx != 1 else ''} planificada{'s' if rx != 1 else ''}.") if rx else ""
         return WatchCard(**base, level="green", title=tr(lang, "Wildfire", "Incendios"), value=tr(lang, "None nearby", "Ninguno cerca"),
-                         detail=tr(lang, "No active wildfires in or near San Diego County right now.", "No hay incendios activos en el condado de San Diego ni cerca.") + extra)
+                         detail=tr(lang, f"No active wildfires within {threats.FIRE_WATCH_MI} miles right now.", f"No hay incendios activos a menos de {threats.FIRE_WATCH_MI} millas.") + extra)
     f = wild[0]
     sev = threats.fire_severity(f["dist"], f["contained"], f["acres"]) or "info"
     level = "red" if sev == "high" else "yellow" if sev in ("moderate", "low") else "info"
@@ -93,7 +94,7 @@ async def quake_card(place: Place, lang: str, now: datetime) -> WatchCard:
     sev = threats.quake_severity(q["mag"], q["dist_mi"], age) or "info"
     level = "red" if sev == "high" else "yellow" if sev == "moderate" else "info"
     hours = max(1, round(age.total_seconds() / 3600))
-    return WatchCard(**base, source_url=q["url"], level=level, title=tr(lang, "Earthquakes", "Sismos"),
+    return WatchCard(**{**base, "source_url": q["url"]}, level=level, title=tr(lang, "Earthquakes", "Sismos"),
                      value=f"M{q['mag']:.1f}, {q['dist_mi']:.0f} mi",
                      detail=tr(lang, f"{q['where']}, about {hours} h ago. {len(qs)} quake{'s' if len(qs) != 1 else ''} nearby in the last day.",
                                f"{q['where']}, hace unas {hours} h. {len(qs)} sismo{'s' if len(qs) != 1 else ''} cerca en el último día."))
@@ -247,10 +248,14 @@ async def drought_card(place: Place, lang: str, now: datetime) -> WatchCard:
                           headers={"Accept": "application/json"})
         return r.json()
     res = await cached("drought", "usdm:06073", get, refresh=timedelta(hours=12), max_age=timedelta(days=10))
-    rows = sorted(res.data or [], key=lambda r: str(r.get("MapDate", "")))
+    data = res.data if isinstance(res.data, list) else []
+    rows = sorted(data, key=lambda r: str(r.get("MapDate") or r.get("mapDate") or ""))
     if not rows:
         raise SourceUnavailable("usdm: no rows")
-    none_pct = float(rows[-1].get("None") or 0)
+    latest = {str(k).lower(): v for k, v in rows[-1].items()}
+    if latest.get("none") in (None, ""):
+        raise SourceUnavailable("usdm: no 'None' share in the response")
+    none_pct = float(latest["none"])
     dry = max(0.0, 100 - none_pct)
     base = dict(id="drought", kind="drought", source="US Drought Monitor", source_url="https://droughtmonitor.unl.edu/",
                 fetched_at=res.fetched_at, is_stale=res.is_stale)

@@ -13,6 +13,7 @@ import { formatWhen } from "../lib/format";
 import { useSettings } from "../lib/settings";
 import { colors, font, levelTheme, radius } from "../lib/theme";
 import { warnBuzz } from "../lib/motion";
+import { WatchList } from "../components/WatchList";
 import { ACTIVITIES, type Activity } from "../lib/types";
 import { useBriefing } from "../lib/useBriefing";
 
@@ -100,6 +101,7 @@ export default function Home() {
         {briefing && (
           <>
             {activePlace && !offlineSince && <Plans place={activePlace} version={briefing.generated_at} fg={ink} />}
+            {activePlace && !offlineSince && <WatchList place={activePlace} version={briefing.generated_at} />}
             <SourceFooter briefing={briefing} fg={ink} lang={settings.language} offlineSince={offlineSince} />
           </>
         )}

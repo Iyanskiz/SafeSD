@@ -743,6 +743,53 @@ body { background: var(--bg); }
   .now-level > span[aria-hidden]::after, .pin-dot::before { animation: none; display: none; }
   .bar::after { display: none; }
 }
+
+/* ===== watch list: one card per thing we keep an eye on, status dot + value + source ===== */
+.watch { background: var(--bg); color: var(--ink); padding: 120px var(--m) 120px; }
+.watch h2 { font-size: var(--step-head); max-width: 16ch; }
+.watch-intro { font-size: var(--step-lead); line-height: 1.35; max-width: 40ch; margin-top: 18px; color: var(--soft); }
+.wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 40px; }
+.wcard { display: grid; align-content: start; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px 16px;
+  box-shadow: var(--shadow); animation: cardIn .6s var(--spring) both; animation-delay: calc(min(var(--i, 0), 8) * 50ms);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .wcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); } }
+.wtop { display: flex; align-items: center; gap: 10px; }
+.wtop h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; color: var(--soft); }
+.wdot { width: 10px; height: 10px; border-radius: 50%; background: #9aa1b2; flex: none; position: relative; isolation: isolate; }
+.wcard[data-level="green"] .wdot { background: var(--safe); }
+.wcard[data-level="yellow"] .wdot { background: var(--care); }
+.wcard[data-level="red"] .wdot { background: var(--danger); }
+.wcard[data-level="info"] .wdot { background: var(--blue); }
+.wcard[data-level="red"] .wdot::after, .wcard[data-level="yellow"] .wdot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; z-index: -1; animation: ring 2.4s var(--ease) infinite; }
+.wcard[data-level="red"] { border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 5%, var(--card)); }
+.wcard[data-level="yellow"] { border-color: color-mix(in srgb, var(--care) 40%, transparent); background: color-mix(in srgb, var(--care) 6%, var(--card)); }
+.wvalue { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.wdetail { font-size: var(--step-small); line-height: 1.45; color: var(--soft); }
+.wsrc { font-size: .8125rem; color: var(--muted); text-decoration: none; margin-top: 4px; }
+.wsrc:hover { text-decoration: underline; }
+.watch.loading .wgrid:empty::before { content: ""; display: block; height: 140px; border-radius: 22px; grid-column: 1 / -1;
+  background: linear-gradient(100deg, #e9edf4 30%, #f7f8fb 50%, #e9edf4 70%) 0 0 / 220% 100%; animation: shimmer 1.3s linear infinite; }
+.werr { color: var(--soft); }
+.ready-h { font-size: var(--step-lead); font-weight: 600; letter-spacing: -0.01em; margin-top: 56px; }
+.ready { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; }
+.ready a { display: grid; gap: 2px; padding: 14px 18px; border-radius: 18px; text-decoration: none; background: color-mix(in srgb, var(--ink) 5%, transparent);
+  transition: background-color .2s var(--ease), transform .25s var(--spring); }
+.ready a:hover { background: color-mix(in srgb, var(--blue) 10%, transparent); }
+.ready a:active { transform: scale(.98); }
+.ready strong { font-weight: 600; }
+.ready strong::after { content: " ↗"; color: var(--blue); }
+.ready span { font-size: var(--step-small); color: var(--soft); line-height: 1.4; }
+@media (max-width: 600px) {
+  .watch { padding: 72px var(--m); }
+  .watch h2 { font-size: clamp(2rem, 9vw, 2.5rem); line-height: 1.05; }
+  .watch-intro { font-size: var(--step-body); margin-top: 12px; }
+  .wgrid { margin-top: 24px; gap: 10px; }
+  .wcard { padding: 16px 18px 14px; }
+  .ready-h { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wcard, .wcard .wdot::after, .watch.loading .wgrid:empty::before { animation: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .rise { opacity: 1; transform: none; transition: none; }
@@ -825,6 +872,14 @@ body { background: var(--bg); }
         <p class="disc" id="disc">SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911.</p>
       </div>
     </div>
+  </section>
+
+  <section class="watch" id="watch" data-ink="dark" aria-labelledby="watch-h" aria-busy="true">
+    <h2 id="watch-h" class="rise" data-i18n="watchH">What we're watching</h2>
+    <p class="watch-intro rise" style="--d:1" data-i18n="watchIntro">Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.</p>
+    <div class="wgrid" id="wgrid" aria-live="polite"></div>
+    <h3 class="ready-h rise" data-i18n="readyH">Be ready</h3>
+    <ul class="ready" id="ready"></ul>
   </section>
 
   <section class="plans" id="plans" data-ink="light" aria-labelledby="plans-h">
@@ -963,6 +1018,7 @@ document.documentElement.classList.add("js");
 const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
+    watchH: "What we're watching", watchIntro: "Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.", readyH: "Be ready", watchErr: "The watch list couldn't load. Try again in a moment.",
     plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
     planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.", noBestSkip: "Not today.",
     planQ: { beach: "Is it a good day to swim here?", surf: "Is it a good day to surf here?", dog: "Is it safe to walk my dog today?",
@@ -979,7 +1035,7 @@ const T = {
     demoTag: "Demo data, not today's", levels: { green: "All clear.", yellow: "Heads up.", red: "Take care." }, levelWord: { green: "All clear", yellow: "Caution", red: "Warning" },
     checking: "Checking…", acts: { beach: "Beach", surf: "Surf", dog: "Dog walks", exercise: "Running", kids: "Kids", sensitive: "Health sensitive" },
     sev: { extreme: "extreme", high: "high", moderate: "moderate", low: "low", info: "info" },
-    types: { heat: "heat", flood: "flood", fire_weather: "fire weather", surf: "surf", rip_current: "rip current", beach_hazard: "beach", wind: "wind", air_quality: "air quality", tide: "tide", water_quality: "water quality", other: "other" },
+    types: { heat: "heat", flood: "flood", fire_weather: "fire weather", fire: "wildfire", earthquake: "earthquake", tsunami: "tsunami", surf: "surf", rip_current: "rip current", beach_hazard: "beach", wind: "wind", air_quality: "air quality", tide: "tide", water_quality: "water quality", other: "other" },
     ai: "AI wording", stale: "older data", checked: "checked",
     loadErr: "Couldn't load the briefing. Check your connection, then pick the place again.",
     askH: "Ask before you go", askIntro: "Answers come from the same live data as the briefing, with the source and the time it was checked.",
@@ -1009,6 +1065,7 @@ const T = {
     credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
   },
   es: {
+    watchH: "Lo que vigilamos", watchIntro: "Incendios, sismos, oleaje, sol, refugios y más, revisados en fuentes públicas para este lugar.", readyH: "Esté preparado", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
     plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
     planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.", noBestSkip: "Hoy no.",
     planQ: { beach: "¿Es buen día para nadar aquí?", surf: "¿Es buen día para surfear aquí?", dog: "¿Es seguro pasear a mi perro hoy?",
@@ -1025,7 +1082,7 @@ const T = {
     demoTag: "Datos de prueba, no de hoy", levels: { green: "Todo bien.", yellow: "Atención.", red: "Cuidado." }, levelWord: { green: "Todo bien", yellow: "Precaución", red: "Advertencia" },
     checking: "Revisando…", acts: { beach: "Playa", surf: "Surf", dog: "Perro", exercise: "Correr", kids: "Niños", sensitive: "Salud sensible" },
     sev: { extreme: "extremo", high: "alto", moderate: "moderado", low: "bajo", info: "info" },
-    types: { heat: "calor", flood: "inundación", fire_weather: "riesgo de incendio", surf: "oleaje", rip_current: "corriente de resaca", beach_hazard: "playa", wind: "viento", air_quality: "calidad del aire", tide: "marea", water_quality: "calidad del agua", other: "otro" },
+    types: { heat: "calor", flood: "inundación", fire_weather: "riesgo de incendio", fire: "incendio", earthquake: "sismo", tsunami: "tsunami", surf: "oleaje", rip_current: "corriente de resaca", beach_hazard: "playa", wind: "viento", air_quality: "calidad del aire", tide: "marea", water_quality: "calidad del agua", other: "otro" },
     ai: "texto con IA", stale: "datos viejos", checked: "revisado",
     loadErr: "No se pudo cargar el informe. Revisa tu conexión y vuelve a elegir el lugar.",
     askH: "Pregunta antes de ir", askIntro: "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
@@ -1123,7 +1180,7 @@ async function load() {
   syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
   const label = placeLabel();
   for (const id of ["placeName", "sheetPlace", "nowPlace", "mcPlace"]) $(id).textContent = label;
-  markPressed(); placeSpot(); loadInsights(my);
+  markPressed(); placeSpot(); loadInsights(my); loadWatch(my);
   const q = new URLSearchParams({ ...placeQuery(), lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
@@ -1298,6 +1355,28 @@ function pickPlace(id) {
 
 // plans: one verdict per activity from /insights, all rules
 let insights;
+// the watch list: fires, quakes, surf, uv, shelters, border waits, drought, tsunami, plus official links
+async function loadWatch(my) {
+  const q = new URLSearchParams({ ...placeQuery(), lang: state.lang });
+  if (state.mode === "demo") q.set("demo", "true");
+  const sec = $("watch"); sec.setAttribute("aria-busy", "true"); sec.classList.add("loading");
+  try {
+    const r = await fetch(`/watch?${q}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const w = await r.json();
+    if (my !== seq) return;
+    $("wgrid").innerHTML = w.cards.map((c, n) => `<article class="wcard" data-level="${esc(c.level)}" data-kind="${esc(c.kind)}" style="--i:${n}">
+      <div class="wtop"><span class="wdot" aria-hidden="true"></span><h3>${esc(c.title)}</h3></div>
+      <p class="wvalue">${esc(c.value)}</p><p class="wdetail">${esc(c.detail)}</p>
+      <a class="wsrc" href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)}${c.fetched_at ? ` · ${esc(ago(c.fetched_at))}` : ""}${c.is_stale ? ` · ${esc(t().stale)}` : ""}</a>
+    </article>`).join("");
+    $("ready").innerHTML = w.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(l.title)}</strong><span>${esc(l.detail)}</span></a></li>`).join("");
+  } catch (e) {
+    if (my !== seq) return;
+    $("wgrid").innerHTML = `<p class="werr">${esc(t().watchErr)}</p>`;
+  }
+  sec.setAttribute("aria-busy", "false"); sec.classList.remove("loading");
+}
 async function loadInsights(my) {
   const q = new URLSearchParams({ ...placeQuery(), lang: state.lang });
   if (state.mode === "demo") q.set("demo", "true");

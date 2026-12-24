@@ -4,8 +4,16 @@ export type Severity = "info" | "low" | "moderate" | "high" | "extreme";
 export type Activity = "beach" | "surf" | "dog" | "exercise" | "kids" | "sensitive";
 export type Lang = "en" | "es";
 export type HazardType =
-  | "heat" | "flood" | "fire_weather" | "surf" | "rip_current" | "beach_hazard"
+  | "heat" | "flood" | "fire_weather" | "fire" | "earthquake" | "tsunami" | "surf" | "rip_current" | "beach_hazard"
   | "wind" | "air_quality" | "tide" | "water_quality" | "other";
+
+// the watch list (GET /watch): things worth keeping an eye on, plus official links
+export interface WatchCard {
+  id: string; kind: string; level: Level | "info"; title: string; value: string; detail: string;
+  source: string; source_url: string; fetched_at: string | null; is_stale: boolean;
+}
+export interface WatchLink { id: string; title: string; detail: string; url: string }
+export interface WatchResponse { place_label: string; cards: WatchCard[]; links: WatchLink[]; missing_keys: string[]; generated_at: string; language: Lang }
 
 export const ACTIVITIES: Activity[] = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 
