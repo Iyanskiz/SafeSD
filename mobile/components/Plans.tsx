@@ -34,7 +34,7 @@ export function Plans({ place, version, fg }: { place: SavedPlace; version: stri
     <View style={s.wrap}>
       <Text style={[s.h, { color: fg }]} accessibilityRole="header">{t("home.plansH")}</Text>
       {shown.map((i) => (
-        <View key={i.activity} accessible style={[s.row, { borderTopColor: `${fg}33` }]}>
+        <View key={i.activity} accessible style={s.row}>
           <Text style={[s.title, { color: fg }]}>
             {ICON[i.verdict]}  {t(`acts.${i.activity}`)}: {i.say}
           </Text>
@@ -49,7 +49,7 @@ export function Plans({ place, version, fg }: { place: SavedPlace; version: stri
 const s = StyleSheet.create({
   wrap: { marginTop: 36 },
   h: { fontSize: 24, fontWeight: "600", marginBottom: 10, fontFamily: font.semibold },
-  row: { paddingVertical: 14, borderTopWidth: 1, gap: 4 },
+  row: { padding: 16, borderRadius: 20, backgroundColor: "#f4f4f5", marginBottom: 10, gap: 4 },
   title: { fontSize: 18, lineHeight: 26, fontWeight: "600", fontFamily: font.semibold },
   point: { fontSize: 16, lineHeight: 23, fontFamily: font.regular },
   best: { fontWeight: "600", fontFamily: font.semibold },

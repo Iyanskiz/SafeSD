@@ -24,7 +24,7 @@ export function BriefingCard({ briefing, onOpenItem }: { briefing: Briefing; onO
           <Text style={[s.empty, { color: fg }]}>{t("home.noItems", { place: briefing.place_label })}</Text>
         ) : (
           briefing.items.map((item) => (
-            <HazardRow key={item.hazard_id} item={item} fg={fg} onPress={() => onOpenItem(item.hazard_id)} />
+            <HazardRow key={item.hazard_id} item={item} onWhite={briefing.overall === "green"} onPress={() => onOpenItem(item.hazard_id)} />
           ))
         )}
       </View>
@@ -35,6 +35,6 @@ export function BriefingCard({ briefing, onOpenItem }: { briefing: Briefing; onO
 const s = StyleSheet.create({
   level: { fontSize: 56, lineHeight: 58, fontWeight: "600", letterSpacing: -2, marginTop: 20, fontFamily: font.semibold },
   headline: { fontSize: 22, lineHeight: 28, fontWeight: "600", marginTop: 16, fontFamily: font.semibold },
-  items: { marginTop: 28 },
+  items: { marginTop: 24 },
   empty: { fontSize: 18, lineHeight: 26, fontFamily: font.regular },
 });
