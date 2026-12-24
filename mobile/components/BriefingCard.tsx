@@ -6,6 +6,7 @@ import { font, levelTheme } from "../lib/theme";
 import type { Briefing } from "../lib/types";
 import { HazardRow } from "./HazardRow";
 import { StatusBadge } from "./StatusBadge";
+import { Appear, SpringIn } from "../lib/motion";
 
 // the big answer: status word, one sentence, up to 5 rows. the colors come from the status, like the web page's "today" section
 export function BriefingCard({ briefing, onOpenItem }: { briefing: Briefing; onOpenItem: (hazardId: string) => void }) {
@@ -17,14 +18,18 @@ export function BriefingCard({ briefing, onOpenItem }: { briefing: Briefing; onO
       accessibilityLabel={t("home.a11yStatus", { place: briefing.place_label, word: t(`levelWord.${briefing.overall}`), headline: briefing.headline })}
     >
       <StatusBadge level={briefing.overall} />
-      <Text style={[s.level, { color: deep }]} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t(`levels.${briefing.overall}`)}</Text>
+      <SpringIn key={briefing.overall}>
+        <Text style={[s.level, { color: deep }]} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t(`levels.${briefing.overall}`)}</Text>
+      </SpringIn>
       <Text style={[s.headline, { color: fg }]}>{briefing.headline}</Text>
       <View style={s.items}>
         {briefing.items.length === 0 ? (
           <Text style={[s.empty, { color: fg }]}>{t("home.noItems", { place: briefing.place_label })}</Text>
         ) : (
-          briefing.items.map((item) => (
-            <HazardRow key={item.hazard_id} item={item} onPress={() => onOpenItem(item.hazard_id)} />
+          briefing.items.map((item, i) => (
+            <Appear key={item.hazard_id} index={i}>
+              <HazardRow item={item} onPress={() => onOpenItem(item.hazard_id)} />
+            </Appear>
           ))
         )}
       </View>

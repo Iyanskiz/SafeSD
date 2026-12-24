@@ -12,6 +12,7 @@ import { SourceFooter } from "../components/SourceFooter";
 import { formatWhen } from "../lib/format";
 import { useSettings } from "../lib/settings";
 import { colors, font, levelTheme, radius } from "../lib/theme";
+import { warnBuzz } from "../lib/motion";
 import { ACTIVITIES, type Activity } from "../lib/types";
 import { useBriefing } from "../lib/useBriefing";
 
@@ -26,6 +27,15 @@ export default function Home() {
     settings.activities,
     settings.demo,
   );
+
+  // a buzz when today's level for this place turns amber or red (not on every refresh)
+  const lastLevel = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const lv = briefing?.overall;
+    if (!lv) return;
+    if (lastLevel.current && lastLevel.current !== lv) warnBuzz(lv);
+    lastLevel.current = lv;
+  }, [briefing?.overall]);
 
   if (!settings.onboarded) return <Redirect href="/onboarding" />;
 

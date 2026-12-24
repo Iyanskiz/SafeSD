@@ -710,6 +710,39 @@ body { background: var(--bg); }
   .hero h1 .l1, .hero h1 .l2, .hero-sign, .tower { translate: none; rotate: none; }
 }
 
+
+/* ===== motion pass: cards land one after another, live status breathes, the header tracks your scroll ===== */
+@keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+.items li { animation: cardIn .6s var(--spring) both; animation-delay: calc(min(var(--i, 0), 6) * 60ms); }
+.side { animation: cardIn .7s var(--spring) .2s both; }
+.facts li { animation: cardIn .55s var(--spring) both; animation-delay: calc(min(var(--i, 0), 6) * 60ms); }
+/* a slow ring around the status dot while a place is on amber or red; still on green */
+.now-level > span[aria-hidden] { position: relative; isolation: isolate; }
+.now-level[data-level="red"] > span[aria-hidden]::after, .now-level[data-level="yellow"] > span[aria-hidden]::after,
+.pin[data-level="red"] .pin-dot::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; z-index: -1; animation: ring 2.4s var(--ease) infinite;
+}
+.pin-dot { position: relative; isolation: isolate; }
+@keyframes ring { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
+/* the status word lands with a small spring instead of a plain fade */
+.level.swap { animation: levelIn .7s var(--spring); }
+@keyframes levelIn { from { opacity: 0; transform: translateY(.22em) scale(.96); filter: blur(8px); } }
+.now-level { transition: transform .35s var(--spring); }
+.now.bump .now-level { animation: pop2 .6s var(--spring); }
+@keyframes pop2 { 40% { transform: scale(1.06); } }
+/* thin progress line under the header */
+.bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); }
+/* buttons and chips give a little under the finger */
+.btn, .acts button, .mode button, .sugs button { transition: transform .25s var(--spring), background-color .2s var(--ease), color .2s var(--ease); }
+.btn:active, .acts button:active, .mode button:active, .places button:active, .tabs button:active { transform: scale(.95); }
+/* section headings slide up a touch further and settle */
+.js h2.rise { transform: translateY(34px); transition-duration: .9s; transition-timing-function: var(--spring); }
+.js h2.rise.in { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .items li, .side, .facts li, .level.swap, .now.bump .now-level { animation: none; }
+  .now-level > span[aria-hidden]::after, .pin-dot::before { animation: none; display: none; }
+  .bar::after { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .rise { opacity: 1; transform: none; transition: none; }
@@ -1106,7 +1139,7 @@ async function load() {
     $("mapNote").textContent = "";
     if (spotMarker) spotMarker.getElement().querySelector(".pin").dataset.level = b.overall;
     const card = $("mapCard"); card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
-    $("items").innerHTML = b.items.map(i => `<li data-sev="${esc(i.severity)}">${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
+    $("items").innerHTML = b.items.map((i, n) => `<li data-sev="${esc(i.severity)}" style="--i:${n}">${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
     $("disc").textContent = b.disclaimer;
     lastSources = b.sources;
@@ -1165,6 +1198,8 @@ async function fillAnswer(box, question) {
 const LEVEL_ICON = { green: "✓", yellow: "!", red: "▲" };
 // the big sentence ("Take care.") shows once, in Today. the hero and the map card get a short word instead
 function setPills(level) {
+  const nowEl = $("now");
+  if (nowEl && $("nowLevel").dataset.level !== level) { nowEl.classList.remove("bump"); void nowEl.offsetWidth; nowEl.classList.add("bump"); }
   for (const id of ["nowLevel", "mcLevel"]) {
     const el = $(id);
     el.dataset.level = level;
@@ -1478,6 +1513,7 @@ const tower = document.querySelector(".tower"), mark = $("mark");
 function onScroll() {
   tintBar();
   const vh = innerHeight, y = scrollY, left = document.documentElement.scrollHeight - (y + vh);
+  bar.style.setProperty("--sp", clamp01(y / Math.max(1, document.documentElement.scrollHeight - vh)).toFixed(4));
   // the pill shows once you're past the hero and steps aside at the very end so the big word stays clear
   // the ask chapter and today's briefing both have their own ask button, so the pill steps aside over them
   const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < vh * .7 && r.bottom > vh * .3; };

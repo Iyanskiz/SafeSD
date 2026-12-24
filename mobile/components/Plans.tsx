@@ -6,6 +6,7 @@ import { useSettings } from "../lib/settings";
 import { colors, font, shadow } from "../lib/theme";
 import type { Insight, SavedPlace, Verdict } from "../lib/types";
 import { Txt as Text } from "./Txt";
+import { Appear } from "../lib/motion";
 
 const ICON: Record<Verdict, string> = { go: "✓", care: "!", skip: "✕", na: "–" };
 // the same status dots as the web page's plan tabs: symbol inside, colour around it
@@ -38,8 +39,9 @@ export function Plans({ place, version, fg }: { place: SavedPlace; version: stri
   return (
     <View style={s.wrap}>
       <Text style={[s.h, { color: fg }]} accessibilityRole="header">{t("home.plansH")}</Text>
-      {shown.map((i) => (
-        <View key={i.activity} accessible style={s.row}>
+      {shown.map((i, n) => (
+        <Appear key={i.activity} index={n}>
+        <View accessible style={s.row}>
           <View style={s.titleRow}>
             <View style={[s.dot, { backgroundColor: DOT[i.verdict].bg }]}>
               <Text style={[s.dotText, { color: DOT[i.verdict].fg }]} importantForAccessibility="no">{ICON[i.verdict]}</Text>
@@ -49,6 +51,7 @@ export function Plans({ place, version, fg }: { place: SavedPlace; version: stri
           {i.points.map((p) => <Text key={p} style={[s.point, { color: fg }]}>{p}</Text>)}
           {i.best && i.verdict !== "skip" && <Text style={[s.point, s.best, { color: fg }]}>{i.best}</Text>}
         </View>
+        </Appear>
       ))}
     </View>
   );
