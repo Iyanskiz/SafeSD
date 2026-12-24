@@ -39,7 +39,10 @@
     "tide": "marea",
     "water_quality": "calidad del agua",
     "other": "otro",
-    "gap": "faltan datos"
+    "gap": "faltan datos",
+    "fire": "incendio",
+    "earthquake": "sismo",
+    "tsunami": "tsunami"
   },
   "common": {
     "checking": "Revisando…",
@@ -65,7 +68,10 @@
     "official": "Alerta oficial",
     "a11yStatus": "Estado de {{place}}: {{word}}. {{headline}}",
     "a11yRow": "{{severity}} {{type}}. {{text}}. Abre los detalles.",
-    "plansH": "Tus planes de hoy"
+    "plansH": "Tus planes de hoy",
+    "watchH": "Lo que vigilamos",
+    "readyH": "Esté preparado",
+    "watchErr": "No se pudo cargar la lista."
   },
   "detail": {
     "title": "Detalles",

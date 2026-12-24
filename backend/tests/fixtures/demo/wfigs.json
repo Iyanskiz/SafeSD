@@ -1,0 +1,20 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "IncidentName": "DEMO RIDGE",
+    "IncidentSize": 640,
+    "PercentContained": 15,
+    "IncidentTypeCategory": "WF",
+    "FireDiscoveryDateTime": 1796997600000,
+    "ModifiedOnDateTime_dt": 1797013200000,
+    "POOCounty": "San Diego",
+    "POOState": "US-CA"
+   },
+   "geometry": {
+    "x": -116.8,
+    "y": 33.07
+   }
+  }
+ ]
+}

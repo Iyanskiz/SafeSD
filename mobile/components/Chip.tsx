@@ -2,6 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet } from "react-native";
 import { Txt as Text } from "./Txt";
 import { font, MIN_TOUCH, radius } from "../lib/theme";
+import { tap } from "../lib/motion";
 
 // pill chip like the place and activity buttons on the web page: tinted when off, filled when on
 export function Chip({ label, selected, fg, bg, onPress, large }: {
@@ -9,13 +10,13 @@ export function Chip({ label, selected, fg, bg, onPress, large }: {
 }) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => { tap(); onPress(); }}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       style={({ pressed }) => [
         s.chip,
         large && s.large,
-        { backgroundColor: selected ? fg : `${fg}1F`, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        { backgroundColor: selected ? fg : `${fg}14`, transform: [{ scale: pressed ? 0.96 : 1 }] },
       ]}
     >
       <Text style={[s.text, large && s.textLarge, { color: selected ? bg : fg }]}>{label}</Text>

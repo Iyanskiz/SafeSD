@@ -1,4 +1,4 @@
-import type { Activity, ApiPlace, AskAnswer, AskTurn, Briefing, HazardsResponse, Insights, Lang, SavedPlace } from "./types";
+import type { Activity, ApiPlace, AskAnswer, AskTurn, Briefing, HazardsResponse, Insights, Lang, SavedPlace, WatchResponse } from "./types";
 
 // the backend is live on vercel. override with EXPO_PUBLIC_API_URL (laptop ip, port 8000) for a local run
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "https://safe-sd.vercel.app").replace(/\/$/, "");
@@ -51,6 +51,9 @@ export const getHazards = (p: SavedPlace, demo: boolean) =>
 
 export const getInsights = (p: SavedPlace, lang: Lang, demo: boolean) =>
   request<Insights>(`/insights${qs({ ...where(p), lang, demo: demo ? "true" : undefined })}`, {}, TIMEOUT_MS);
+
+export const getWatch = (p: SavedPlace, lang: Lang, demo: boolean) =>
+  request<WatchResponse>(`/watch${qs({ ...where(p), lang, demo: demo ? "true" : undefined })}`, {}, TIMEOUT_MS);
 
 export const getPresets = () => request<ApiPlace[]>("/places/presets", {}, TIMEOUT_MS);
 

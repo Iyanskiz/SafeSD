@@ -68,6 +68,18 @@ TEMPLATES: dict[str, dict[str, str]] = {
     "RED_FLAG_NO_SPARKS": {
         "en": "{event}{span}. High fire danger. Avoid anything that can spark, like mowing or campfires.",
         "es": "{event}{span}. Peligro alto de incendio. Evite todo lo que haga chispas, como podar o hacer fogatas."},
+    "WILDFIRE_NEARBY": {
+        "en": "{name} Fire is burning about {dist_mi} miles away ({acres} acres, {contained}% contained). Watch AlertSanDiego and be ready to leave if told.",
+        "es": "El incendio {name} está a unas {dist_mi} millas ({acres} acres, {contained}% contenido). Siga AlertSanDiego y esté listo para salir si se lo indican."},
+    "QUAKE_RECENT": {
+        "en": "Magnitude {mag} earthquake {where} at {time}. Check for damage and expect aftershocks.",
+        "es": "Sismo de magnitud {mag} {where} a las {time}. Revise si hay daños y espere réplicas."},
+    "TSUNAMI_MOVE_INLAND": {
+        "en": "{event}{span}. Leave the beach and low areas now and go inland or uphill.",
+        "es": "{event}{span}. Salga de la playa y zonas bajas ahora y vaya tierra adentro o a lo alto."},
+    "TSUNAMI_STAY_OFF_BEACH": {
+        "en": "{event}{span}. Stay out of the water and off the beach until it ends.",
+        "es": "{event}{span}. No entre al agua ni a la playa hasta que termine."},
     "WIND_SECURE_ITEMS": {
         "en": "{event}{span}. Strong gusty winds, secure loose items and watch for falling branches.",
         "es": "{event}{span}. Vientos fuertes, asegure objetos sueltos y cuidado con ramas que caen."},
@@ -112,6 +124,8 @@ SHORT = {
     "AQI_EVERYONE_LIMIT_OUTDOOR": {"en": "unhealthy air", "es": "aire dañino"},
     "HEAT_AVOID_MIDDAY": {"en": "extreme heat", "es": "calor extremo"},
     "HEAT_PET_PAVEMENT": {"en": "extreme heat", "es": "calor extremo"},
+    "WILDFIRE_NEARBY": {"en": "a wildfire nearby", "es": "un incendio cerca"},
+    "QUAKE_RECENT": {"en": "a recent earthquake", "es": "un sismo reciente"},
 }
 
 DISCLAIMER = {
@@ -142,6 +156,10 @@ EVENT_ES = {
     "Beach Hazards Statement": "Aviso de peligros en la playa", "Dense Fog Advisory": "Aviso de niebla densa",
     "Freeze Warning": "Advertencia de helada", "Frost Advisory": "Aviso de escarcha",
     "Cold Weather Advisory": "Aviso de frío", "Air Quality Alert": "Alerta de calidad del aire",
+    "Tsunami Warning": "Advertencia de tsunami", "Tsunami Advisory": "Aviso de tsunami", "Tsunami Watch": "Vigilancia de tsunami",
+    "Hazardous Materials Warning": "Advertencia de materiales peligrosos", "Earthquake Warning": "Advertencia de sismo",
+    "Child Abduction Emergency": "Alerta AMBER", "Law Enforcement Warning": "Advertencia policial",
+    "Shelter In Place Warning": "Advertencia de refugiarse en el lugar", "Civil Emergency Message": "Mensaje de emergencia civil",
 }
 
 
@@ -163,7 +181,8 @@ def _value(h: Hazard) -> str:
 
 
 def render(code: str, h: Hazard | None, place: Place, lang: str, now: datetime) -> str:
-    ctx = {"place": place.label, "event": "", "span": "", "value": "", "time": "", "sites": "", "date": "", "category": "", "missing": ""}
+    ctx = {"place": place.label, "event": "", "span": "", "value": "", "time": "", "sites": "", "date": "", "category": "", "missing": "",
+           "name": "", "dist_mi": "", "acres": "", "contained": "", "mag": "", "where": ""}
     if h is not None:
         as_of = h.details.get("data_as_of")
         ctx.update(
@@ -176,6 +195,8 @@ def render(code: str, h: Hazard | None, place: Place, lang: str, now: datetime) 
             date=date_text(datetime.fromisoformat(as_of), lang) if as_of else "",
             category=AQI_CATEGORY[engine.aqi_category(h.value)][lang] if h.type == "air_quality" and h.value is not None else "",
         )
+        # wildfire and quake lines carry their own facts in details
+        ctx.update({k: str(v) for k, v in h.details.items() if k in ("name", "dist_mi", "acres", "contained", "mag", "where")})
     # "8 p. m." followed by the sentence's own period
     return re.sub(r"\.\.(\s|$)", r".\1", TEMPLATES[code][lang].format(**ctx))
 
