@@ -1284,7 +1284,8 @@ async function ask(question, history = []) {
 }
 function answerHtml(a) {
   const by = a.answered_by === "ai" ? t().aiAnswer : a.answered_by === "rules" ? t().fromRules : "";
-  const foot = [...a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`), ...(by ? [esc(by)] : [])];
+  const foot = [...(a.place_label && a.place_label !== placeLabel() ? [esc(a.place_label)] : []),
+    ...a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`), ...(by ? [esc(by)] : [])];
   return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p>${words(a.answer)}</p>${foot.length ? `<small>${foot.join(" · ")}</small>` : ""}`;
 }
 async function fillAnswer(box, question) {
