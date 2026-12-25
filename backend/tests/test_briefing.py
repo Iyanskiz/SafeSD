@@ -44,10 +44,11 @@ def test_demo_bad_day_imperial_beach(demo):
     assert "Imperial Beach" in b.headline
 
 
-def test_demo_rancho_bernardo_green(demo):
+def test_demo_rancho_bernardo_nearby_fire(demo):
     b = brief("rancho_bernardo")
-    assert b.overall == "green"
-    assert [i.advice_code for i in b.items] == ["ALL_CLEAR"]
+    # the demo scenario includes a wildfire within range of rancho bernardo
+    assert b.overall == "yellow"
+    assert [i.advice_code for i in b.items] == ["WILDFIRE_NEARBY"]
 
 
 @pytest.mark.parametrize("place_id", list(PRESETS_BY_ID))

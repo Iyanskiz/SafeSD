@@ -169,7 +169,8 @@
       "Your precise location stays on this phone. When we check a place, only coordinates rounded to about 1 km are sent.",
       "Your activities, places and language are saved on this phone and sent with each request, not stored on our server.",
       "No accounts, names or emails. We never sell data.",
-      "Only hazard data and the place name go to the AI that words some lines. Serious warnings never go through the AI."
+      "Only hazard data and the place name go to the AI that words some lines. Serious warnings never go through the AI.",
+      "Data comes from NWS, NOAA, SD County DEH, AirNow or Open-Meteo, USGS and other public sources. The website loads its map from OpenFreeMap and code from jsDelivr. AI wording uses Groq, Google Gemini or Anthropic."
     ],
     "thirdParties": "Services we use",
     "aboutLine": "SafeSD is a briefing layer on top of official sources. It does not replace official alerts.",

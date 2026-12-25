@@ -1,5 +1,6 @@
 """what today means for each activity. all rules, no llm: the verdict, the facts behind it, and the best hour.
 go = fine, care = go but watch for something, skip = better not today, na = doesn't apply here (surf inland)"""
+import re
 from datetime import datetime
 from typing import Literal
 
@@ -135,6 +136,11 @@ class Today:
         return any(h.details.get("data_stale") for h in self.water.values())
 
 
+def _tidy(s: str) -> str:
+    # "2 p. m." followed by the sentence's own period
+    return re.sub(r"\.\.(\s|$)", r".\1", s)
+
+
 class Card:
     def __init__(self, lang: str):
         self.lang, self.verdict, self.points, self.best = lang, "go", [], None
@@ -144,7 +150,7 @@ class Card:
             self.verdict = verdict
 
     def add(self, key: str, **kw):
-        line = P[self.lang][key].format(**kw)
+        line = _tidy(P[self.lang][key].format(**kw))
         if line not in self.points:
             self.points.append(line)
 
@@ -230,7 +236,8 @@ def build(activity: str, d: Today, place: Place, lang: str) -> Insight:
             c.add("king", ft=f"{d.king.value:.1f}", time=time_text(d.king.starts_at, lang)); c.bump("care")
         _heat(c, d, care_at=TH.TEMP_MODERATE_F)
         if d.hours:
-            h = max(d.hours, key=lambda x: (x["temp"], x["t"]))
+            comfy = [x for x in d.hours if x["temp"] < TH.TEMP_MODERATE_F] or [min(d.hours, key=lambda x: (x["temp"], x["t"]))]
+            h = max(comfy, key=lambda x: (x["temp"], x["t"]))
             c.best = P[lang]["best_warm"].format(time=_t(h["t"], lang), temp=h["temp"])
 
     elif activity == "surf":
@@ -312,7 +319,7 @@ def build(activity: str, d: Today, place: Place, lang: str) -> Insight:
         c.verdict = "skip"
     if not c.best and not d.hours and d.forecast:
         c.best = P[lang]["no_hours"]
-    return Insight(activity=activity, verdict=c.verdict, say=SAY[lang]["gap" if d.gap and c.verdict == "care" else c.verdict], points=c.points[:4], best=c.best)
+    return Insight(activity=activity, verdict=c.verdict, say=SAY[lang]["gap" if d.gap and c.verdict == "care" else c.verdict], points=c.points[:4], best=_tidy(c.best) if c.best else None)
 
 
 def build_insights(place: Place, hazards: list[Hazard], now: datetime, lang: str, demo: bool) -> Insights:

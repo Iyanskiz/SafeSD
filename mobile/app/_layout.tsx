@@ -1,9 +1,9 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { View, type ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Txt as Text } from "../components/Txt";
 import { useTranslation } from "react-i18next";
 import "../lib/i18n";
 import { useMorningNotification } from "../lib/notifications";
@@ -12,10 +12,10 @@ import { colors, font } from "../lib/theme";
 
 const HIDDEN = { href: null, tabBarStyle: { display: "none" as const } };
 
-function icon(glyph: string) {
-  // symbols instead of an icon package (no extra dependency). hidden from screen readers, the label carries the meaning
+function icon(name: React.ComponentProps<typeof Ionicons>["name"]) {
+  // hidden from screen readers, the label carries the meaning
   return ({ color }: { color: ColorValue }) => (
-    <Text style={{ fontSize: 22, color }} importantForAccessibility="no" accessibilityElementsHidden>{glyph}</Text>
+    <Ionicons name={name} size={24} color={color as string} importantForAccessibility="no" accessibilityElementsHidden />
   );
 }
 
@@ -40,10 +40,10 @@ function Gate() {
           tabBarItemStyle: { minHeight: 44 },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: icon("☀"), ...(settings.onboarded ? null : { tabBarStyle: { display: "none" as const } }) }} />
-        <Tabs.Screen name="ask" options={{ title: t("tabs.ask"), tabBarIcon: icon("?") }} />
-        <Tabs.Screen name="places" options={{ title: t("tabs.places"), tabBarIcon: icon("⌖") }} />
-        <Tabs.Screen name="settings" options={{ title: t("tabs.settings"), tabBarIcon: icon("⚙") }} />
+        <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: icon("sunny-outline"), ...(settings.onboarded ? null : { tabBarStyle: { display: "none" as const } }) }} />
+        <Tabs.Screen name="ask" options={{ title: t("tabs.ask"), tabBarIcon: icon("chatbubble-ellipses-outline") }} />
+        <Tabs.Screen name="places" options={{ title: t("tabs.places"), tabBarIcon: icon("location-outline") }} />
+        <Tabs.Screen name="settings" options={{ title: t("tabs.settings"), tabBarIcon: icon("settings-outline") }} />
         <Tabs.Screen name="onboarding/index" options={HIDDEN} />
         <Tabs.Screen name="detail/[hazardId]" options={HIDDEN} />
       </Tabs>

@@ -16,7 +16,7 @@ export function Chip({ label, selected, fg, bg, onPress, large }: {
       style={({ pressed }) => [
         s.chip,
         large && s.large,
-        { backgroundColor: selected ? fg : `${fg}14`, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        { backgroundColor: selected ? fg : fg === "#ffffff" ? `${fg}22` : "#e6e9f0", transform: [{ scale: pressed ? 0.96 : 1 }] },
       ]}
     >
       <Text style={[s.text, large && s.textLarge, { color: selected ? bg : fg }]}>{label}</Text>
