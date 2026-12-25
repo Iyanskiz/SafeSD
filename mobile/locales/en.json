@@ -71,7 +71,14 @@
     "plansH": "Your plans today",
     "watchH": "What we're watching",
     "readyH": "Be ready",
-    "watchErr": "The watch list couldn't load."
+    "watchErr": "The watch list couldn't load.",
+    "moreItems": "Show {{count}} more",
+    "lessItems": "Show less",
+    "allClear": "All clear: {{names}}",
+    "quiet": "Nothing unusual nearby right now.",
+    "seeAll": "See details",
+    "hideAll": "Hide details",
+    "readySum": "Be ready: {{count}} official links"
   },
   "detail": {
     "title": "Details",
@@ -120,7 +127,7 @@
     "title": "Ask before you go",
     "intro": "Answers come from the same live data as the briefing, with the source and the time it was checked.",
     "asking": "Asking about {{place}}",
-    "ph": "Ask about the water, air, heat or tides…",
+    "ph": "Ask about water, air, heat, fires, quakes or the border…",
     "send": "Ask",
     "suggested": "Suggested questions",
     "q1": "Is it safe to swim today?",

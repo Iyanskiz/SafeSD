@@ -71,7 +71,14 @@
     "plansH": "Tus planes de hoy",
     "watchH": "Lo que vigilamos",
     "readyH": "Esté preparado",
-    "watchErr": "No se pudo cargar la lista."
+    "watchErr": "No se pudo cargar la lista.",
+    "moreItems": "Ver {{count}} más",
+    "lessItems": "Ver menos",
+    "allClear": "Todo bien: {{names}}",
+    "quiet": "Nada fuera de lo normal cerca ahora.",
+    "seeAll": "Ver detalles",
+    "hideAll": "Ocultar detalles",
+    "readySum": "Esté preparado: {{count}} enlaces oficiales"
   },
   "detail": {
     "title": "Detalles",
@@ -120,7 +127,7 @@
     "title": "Pregunta antes de ir",
     "intro": "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
     "asking": "Preguntas sobre {{place}}",
-    "ph": "Pregunta sobre el agua, el aire, el calor o las mareas…",
+    "ph": "Pregunta sobre el agua, el aire, el calor, incendios, sismos o la frontera…",
     "send": "Preguntar",
     "suggested": "Preguntas sugeridas",
     "q1": "¿Es seguro nadar hoy?",

@@ -790,6 +790,24 @@ body { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
   .wcard, .wcard .wdot::after, .watch.loading .wgrid:empty::before { animation: none; }
 }
+/* calm pass: one answer first, the rest a tap away */
+.items li.more-btn, .today[data-level] .items li.more-btn { background: none; border: 0; box-shadow: none; padding: 0; transform: none; }
+.linkbtn { appearance: none; background: none; border: 0; padding: 8px 0; font: inherit; font-weight: 600; font-size: var(--step-small); color: var(--brand-deep, #1f2fbf); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.today[data-ink] .linkbtn { color: inherit; }
+.tuck > summary { cursor: pointer; list-style: none; font-weight: 600; font-size: var(--step-small); padding: 10px 0; display: flex; align-items: center; gap: 8px; }
+.tuck > summary::-webkit-details-marker { display: none; }
+.tuck > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s var(--ease); }
+.tuck[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.ready-box { margin-top: 28px; border-top: 1px solid var(--line); }
+.ready-box > summary { font-size: var(--step-body); padding: 16px 0; }
+.allclear { margin-top: 12px; padding: 16px 20px; border-radius: 22px; background: color-mix(in srgb, var(--safe) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--safe) 22%, transparent); }
+.allclear p { display: flex; align-items: baseline; gap: 10px; font-weight: 600; line-height: 1.4; }
+.allclear .acnames { font-weight: 400; color: var(--soft); font-size: var(--step-small); margin-top: 4px; padding-left: 18px; }
+.allclear .acdot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--safe); transform: translateY(-1px); }
+.allclear .linkbtn { margin-left: 18px; }
+.wgrid:has(> article:not([hidden])) + .allclear { margin-top: 10px; }
+.wgrid:not(:has(> article:not([hidden]))) { margin-top: 0; }
+#srcBox { margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .rise { opacity: 1; transform: none; transition: none; }
@@ -868,7 +886,7 @@ body { background: var(--bg); }
           </div>
           <span class="demo-tag" id="demoTag" hidden data-i18n="demoTag">Demo data, not today's</span>
         </div>
-        <div class="sources" id="sources"></div>
+        <details class="tuck" id="srcBox"><summary id="srcSum">Sources</summary><div class="sources" id="sources"></div></details>
         <p class="disc" id="disc">SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911.</p>
       </div>
     </div>
@@ -878,8 +896,8 @@ body { background: var(--bg); }
     <h2 id="watch-h" class="rise" data-i18n="watchH">What we're watching</h2>
     <p class="watch-intro rise" style="--d:1" data-i18n="watchIntro">Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.</p>
     <div class="wgrid" id="wgrid" aria-live="polite"></div>
-    <h3 class="ready-h rise" data-i18n="readyH">Be ready</h3>
-    <ul class="ready" id="ready"></ul>
+    <div class="allclear" id="allclear" hidden></div>
+    <details class="tuck ready-box rise"><summary id="readySum">Be ready</summary><ul class="ready" id="ready"></ul></details>
   </section>
 
   <section class="plans" id="plans" data-ink="light" aria-labelledby="plans-h">
@@ -956,10 +974,12 @@ body { background: var(--bg); }
   <section class="list" id="sources-list" data-ink="light" aria-labelledby="list-h">
     <h2 id="list-h" class="rise" data-i18n="listH">Where every word comes from</h2>
     <p class="lede rise" style="--d:1" data-i18n="listLede">Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.</p>
-    <table class="rise" style="--d:2">
+    <details class="tuck rise" style="--d:2"><summary data-i18n="tableSum">See the sources and when each was checked</summary>
+    <table>
       <thead><tr><th scope="col" data-i18n="thSource">Source</th><th scope="col" data-i18n="thWhat">What it tells you</th><th scope="col" data-i18n="thOften">Refreshed</th><th scope="col" data-i18n="thLast">Last checked</th></tr></thead>
       <tbody id="srcRows"></tbody>
     </table>
+    </details>
     <figure class="coast rise" style="--d:1">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Tijuana_River_Estuary.jpg/1280px-Tijuana_River_Estuary.jpg"
            width="1280" height="853" loading="lazy" alt="The Tijuana River estuary wetlands meeting the Pacific, just south of Imperial Beach.">
@@ -1018,7 +1038,9 @@ document.documentElement.classList.add("js");
 const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
-    watchH: "What we're watching", watchIntro: "Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.", readyH: "Be ready", watchErr: "The watch list couldn't load. Try again in a moment.",
+    watchH: "What we're watching", watchIntro: "Only what needs your attention shows here. Everything else is checked and fine.", readyH: "Be ready",
+    moreItems: n => `Show ${n} more`, lessItems: "Show less", srcSum: n => `Sources (${n})`, readySum: n => `Be ready: ${n} official links`, tableSum: "See the sources and when each was checked",
+    allClear: names => `All clear: ${names}`, quiet: "Nothing unusual nearby right now.", seeAll: "See details", hideAll: "Hide details", watchErr: "The watch list couldn't load. Try again in a moment.",
     plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
     planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.", noBestSkip: "Not today.",
     planQ: { beach: "Is it a good day to swim here?", surf: "Is it a good day to surf here?", dog: "Is it safe to walk my dog today?",
@@ -1042,7 +1064,7 @@ const T = {
     ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…", phShort: "Ask about today…",
     thinking: "Checking the data…", askErr: "Couldn't get an answer. Try again in a moment.", aiAnswer: "AI answer",
     askToday: "Ask about today", sheetH: "Ask about", send: "Ask", close: "Close", sugsLabel: "Suggested questions",
-    sheetPh: "Ask about the water, air, heat or tides…", fromRules: "from the rules", nowAsking: "Now asking about",
+    sheetPh: "Ask about water, air, heat, fires, quakes or the border…", fromRules: "from the rules", nowAsking: "Now asking about",
     aiOn: "AI writes the answers, using only today's data.", aiOff: "AI is off right now, so answers come straight from the rules and today's data.",
     cards: [["Swimming", "Is it safe to swim today?"], ["Dogs", "Can I walk my dog on the beach?"], ["Air", "How's the air for a run?"], ["Heat", "Will it be too hot this afternoon?"], ["Tides", "When is high tide today?"]],
     towerCap: "Tower 19, Mission Beach. Photo: RightCowLeftCoast, CC BY-SA 4.0.",
@@ -1065,7 +1087,9 @@ const T = {
     credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
   },
   es: {
-    watchH: "Lo que vigilamos", watchIntro: "Incendios, sismos, oleaje, sol, refugios y más, revisados en fuentes públicas para este lugar.", readyH: "Esté preparado", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
+    watchH: "Lo que vigilamos", watchIntro: "Aquí solo aparece lo que necesita su atención. Todo lo demás está revisado y bien.", readyH: "Esté preparado",
+    moreItems: n => `Ver ${n} más`, lessItems: "Ver menos", srcSum: n => `Fuentes (${n})`, readySum: n => `Esté preparado: ${n} enlaces oficiales`, tableSum: "Ver las fuentes y cuándo se revisó cada una",
+    allClear: names => `Todo bien: ${names}`, quiet: "Nada fuera de lo normal cerca ahora.", seeAll: "Ver detalles", hideAll: "Ocultar detalles", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
     plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
     planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.", noBestSkip: "Hoy no.",
     planQ: { beach: "¿Es buen día para nadar aquí?", surf: "¿Es buen día para surfear aquí?", dog: "¿Es seguro pasear a mi perro hoy?",
@@ -1089,7 +1113,7 @@ const T = {
     ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…", phShort: "Pregunta sobre hoy…",
     thinking: "Revisando los datos…", askErr: "No se pudo obtener una respuesta. Intenta de nuevo en un momento.", aiAnswer: "respuesta con IA",
     askToday: "Pregunta sobre hoy", sheetH: "Pregunta sobre", send: "Preguntar", close: "Cerrar", sugsLabel: "Preguntas sugeridas",
-    sheetPh: "Pregunta sobre el agua, el aire, el calor o las mareas…", fromRules: "según las reglas", nowAsking: "Ahora preguntas sobre",
+    sheetPh: "Pregunta sobre el agua, el aire, el calor, incendios, sismos o la frontera…", fromRules: "según las reglas", nowAsking: "Ahora preguntas sobre",
     aiOn: "La IA escribe las respuestas, solo con los datos de hoy.", aiOff: "La IA está apagada, así que las respuestas salen directo de las reglas y los datos de hoy.",
     cards: [["Nadar", "¿Es seguro nadar hoy?"], ["Perros", "¿Puedo pasear a mi perro en la playa?"], ["Aire", "¿Cómo está el aire para correr?"], ["Calor", "¿Hará demasiado calor en la tarde?"], ["Mareas", "¿A qué hora es la marea alta hoy?"]],
     towerCap: "Torre 19, Mission Beach. Foto: RightCowLeftCoast, CC BY-SA 4.0.",
@@ -1196,7 +1220,12 @@ async function load() {
     $("mapNote").textContent = "";
     if (spotMarker) spotMarker.getElement().querySelector(".pin").dataset.level = b.overall;
     const card = $("mapCard"); card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
-    $("items").innerHTML = b.items.map((i, n) => `<li data-sev="${esc(i.severity)}" style="--i:${n}">${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
+    const SHOW = 2, extra = Math.max(0, b.items.length - SHOW);
+    $("items").innerHTML = b.items.map((i, n) => `<li data-sev="${esc(i.severity)}" style="--i:${n}"${n >= SHOW ? ' class="more" hidden' : ""}>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("")
+      + (extra ? `<li class="more-btn"><button type="button" class="linkbtn" aria-expanded="false">${esc(t().moreItems(extra))}</button></li>` : "");
+    const mb = $("items").querySelector(".more-btn button");
+    if (mb) mb.onclick = () => { const open = mb.getAttribute("aria-expanded") !== "true"; mb.setAttribute("aria-expanded", open); $("items").querySelectorAll("li.more").forEach(li => li.hidden = !open); mb.textContent = open ? t().lessItems : t().moreItems(extra); };
+    $("srcSum").textContent = t().srcSum(b.sources.length);
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
     $("disc").textContent = b.disclaimer;
     lastSources = b.sources;
@@ -1365,11 +1394,19 @@ async function loadWatch(my) {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const w = await r.json();
     if (my !== seq) return;
-    $("wgrid").innerHTML = w.cards.map((c, n) => `<article class="wcard" data-level="${esc(c.level)}" data-kind="${esc(c.kind)}" style="--i:${n}">
+    const loud = w.cards.filter(c => c.level === "red" || c.level === "yellow"), calm = w.cards.filter(c => !loud.includes(c));
+    const card = (c, n, hide) => `<article${hide ? ' hidden data-calm="1"' : ""} class="wcard" data-level="${esc(c.level)}" data-kind="${esc(c.kind)}" style="--i:${n}">
       <div class="wtop"><span class="wdot" aria-hidden="true"></span><h3>${esc(c.title)}</h3></div>
       <p class="wvalue">${esc(c.value)}</p><p class="wdetail">${esc(c.detail)}</p>
       <a class="wsrc" href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)}${c.fetched_at ? ` · ${esc(ago(c.fetched_at))}` : ""}${c.is_stale ? ` · ${esc(t().stale)}` : ""}</a>
-    </article>`).join("");
+    </article>`;
+    $("wgrid").innerHTML = loud.map((c, n) => card(c, n, false)).join("") + calm.map((c, n) => card(c, loud.length + n, true)).join("");
+    const ac = $("allclear");
+    ac.hidden = !calm.length;
+    ac.innerHTML = calm.length ? `<p><span class="acdot" aria-hidden="true"></span>${esc(loud.length ? t().allClear(calm.map(c => c.title).join(", ")) : t().quiet)}</p>${loud.length ? "" : `<p class="acnames">${esc(calm.map(c => c.title).join(" · "))}</p>`}<button type="button" class="linkbtn" aria-expanded="false" aria-controls="wgrid">${esc(t().seeAll)}</button>` : "";
+    const ab = ac.querySelector("button");
+    if (ab) ab.onclick = () => { const open = ab.getAttribute("aria-expanded") !== "true"; ab.setAttribute("aria-expanded", open); $("wgrid").querySelectorAll("[data-calm]").forEach(e => e.hidden = !open); ab.textContent = open ? t().hideAll : t().seeAll; };
+    $("readySum").textContent = t().readySum(w.links.length);
     $("ready").innerHTML = w.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(l.title)}</strong><span>${esc(l.detail)}</span></a></li>`).join("");
   } catch (e) {
     if (my !== seq) return;
