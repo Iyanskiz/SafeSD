@@ -8,7 +8,7 @@ from app.sources import load_fixture
 
 # demo places, stored rounded to 2 decimals like every other location
 PRESETS: list[Place] = [
-    Place(id="imperial_beach", label="Imperial Beach", lat=32.58, lon=-117.13, tide_station="9410170", coastal=True),
+    Place(id="imperial_beach", label="Imperial Beach", lat=32.58, lon=-117.13, tide_station="9410230", coastal=True),
     Place(id="la_jolla_shores", label="La Jolla Shores", lat=32.86, lon=-117.25, tide_station="9410230", coastal=True),
     Place(id="mission_beach", label="Mission Beach", lat=32.77, lon=-117.25, tide_station="9410230", coastal=True),
     Place(id="rancho_bernardo", label="Rancho Bernardo", lat=33.02, lon=-117.08, tide_station="9410230", coastal=False),
@@ -75,4 +75,5 @@ def resolve_place(lat: float | None = None, lon: float | None = None, place_id: 
         return Place(id=preset.id, label=label or preset.label, lat=lat, lon=lon,
                      tide_station=preset.tide_station, coastal=preset.coastal)
     return Place(id=f"{lat},{lon}", label=label or "Your location", lat=lat, lon=lon,
-                 tide_station=nearest_station(lat, lon), coastal=is_coastal(lat, lon))
+                 tide_station="9410230" if is_coastal(lat, lon) else nearest_station(lat, lon),
+                 coastal=is_coastal(lat, lon))

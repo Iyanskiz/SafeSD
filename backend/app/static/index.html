@@ -25,6 +25,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html.big { font-size: 118%; }
 @media (pointer: fine) { html { overscroll-behavior: none; } }
 body {
   margin: 0; font-family: "Roundo", ui-rounded, system-ui, sans-serif; font-size: var(--step-body);
@@ -884,6 +885,7 @@ body { background: var(--bg); }
             <button type="button" data-mode="live" aria-pressed="true"><span data-i18n="live">Live data</span></button>
             <button type="button" data-mode="demo" aria-pressed="false"><span data-i18n="demo">Demo scenario</span></button>
           </div>
+          <div class="mode" style="margin-top:10px"><button type="button" id="bigText" aria-pressed="false"><span data-i18n="bigText">Large text</span></button></div>
           <span class="demo-tag" id="demoTag" hidden data-i18n="demoTag">Demo data, not today's</span>
         </div>
         <details class="tuck" id="srcBox"><summary id="srcSum">Sources</summary><div class="sources" id="sources"></div></details>
@@ -964,16 +966,16 @@ body { background: var(--bg); }
   <section class="how" id="how" data-ink="light" aria-labelledby="how-h">
     <h2 id="how-h" class="rise" data-i18n="howH">How it decides</h2>
     <ol class="stages" style="list-style:none;padding:0">
-      <li class="stage rise" style="--d:1"><div class="seg" data-i18n="s1d">Every 5 minutes</div><p data-i18n="s1">First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.</p></li>
+      <li class="stage rise" style="--d:1"><div class="seg" data-i18n="s1d">When you check</div><p data-i18n="s1">First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.</p></li>
       <li class="stage rise" style="--d:2"><div class="seg" data-i18n="s2d">Instantly</div><p data-i18n="s2">Then fixed rules set each level. No AI decides how serious anything is.</p></li>
       <li class="stage rise" style="--d:3"><div class="seg" data-i18n="s3d">Under 3 seconds</div><p data-i18n="s3">Next, AI puts the facts in plain words. Serious warnings keep their reviewed wording.</p></li>
-      <li class="stage rise" style="--d:4"><div class="seg" data-i18n="s4d">7 AM</div><p data-i18n="s4">Last, your briefing is ready before you head out.</p></li>
+      <li class="stage rise" style="--d:4"><div class="seg" data-i18n="s4d">Before you go</div><p data-i18n="s4">Last, you get one briefing. The phone app can remind you each morning.</p></li>
     </ol>
   </section>
 
   <section class="list" id="sources-list" data-ink="light" aria-labelledby="list-h">
     <h2 id="list-h" class="rise" data-i18n="listH">Where every word comes from</h2>
-    <p class="lede rise" style="--d:1" data-i18n="listLede">Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.</p>
+    <p class="lede rise" style="--d:1" data-i18n="listLede">Public data sources, checked when you ask. If one goes quiet, the briefing says how old its data is instead of guessing.</p>
     <details class="tuck rise" style="--d:2"><summary data-i18n="tableSum">See the sources and when each was checked</summary>
     <table>
       <thead><tr><th scope="col" data-i18n="thSource">Source</th><th scope="col" data-i18n="thWhat">What it tells you</th><th scope="col" data-i18n="thOften">Refreshed</th><th scope="col" data-i18n="thLast">Last checked</th></tr></thead>
@@ -1038,7 +1040,7 @@ document.documentElement.classList.add("js");
 const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
-    watchH: "What we're watching", watchIntro: "Only what needs your attention shows here. Everything else is checked and fine.", readyH: "Be ready",
+    bigText: "Large text", watchH: "What we're watching", watchIntro: "Only what needs your attention shows here. Everything else is checked and fine.", readyH: "Be ready",
     moreItems: n => `Show ${n} more`, lessItems: "Show less", srcSum: n => `Sources (${n})`, readySum: n => `Be ready: ${n} official links`, tableSum: "See the sources and when each was checked",
     allClear: names => `All clear: ${names}`, quiet: "Nothing unusual nearby right now.", seeAll: "See details", hideAll: "Hide details", watchErr: "The watch list couldn't load. Try again in a moment.",
     plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
@@ -1068,14 +1070,14 @@ const T = {
     aiOn: "AI writes the answers, using only today's data.", aiOff: "AI is off right now, so answers come straight from the rules and today's data.",
     cards: [["Swimming", "Is it safe to swim today?"], ["Dogs", "Can I walk my dog on the beach?"], ["Air", "How's the air for a run?"], ["Heat", "Will it be too hot this afternoon?"], ["Tides", "When is high tide today?"]],
     towerCap: "Tower 19, Mission Beach. Photo: RightCowLeftCoast, CC BY-SA 4.0.",
-    howH: "How it decides", s1d: "Every 5 minutes", s2d: "Instantly", s3d: "Under 3 seconds", s4d: "7 AM",
+    howH: "How it decides", s1d: "On each visit", s2d: "Instantly", s3d: "Under 3 seconds", s4d: "Before you go",
     s1: "First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.",
     s2: "Then fixed rules set each level. No AI decides how serious anything is.",
     s3: "Next, AI puts the facts in plain words. Serious warnings keep their reviewed wording.",
-    s4: "Last, your briefing is ready before you head out.",
-    listH: "Where every word comes from", listLede: "Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.",
+    s4: "Last, you get one briefing. The phone app can remind you each morning.",
+    listH: "Where every word comes from", listLede: "Public data sources, checked when you ask. If one goes quiet, the briefing says how old its data is instead of guessing.",
     thSource: "Source", thWhat: "What it tells you", thOften: "Refreshed", thLast: "Last checked", notYet: "on next request",
-    rows: [["nws_alerts", "NWS alerts", "Heat, flood, fire weather, surf, rip currents", "Every 5 min"],
+    rows: [["nws_alerts", "NWS alerts", "Heat, flood, fire weather, surf, rip currents", "Every 5 min or more"],
            ["nws_forecast", "NWS forecast", "Today's high and the hottest hours", "Hourly"],
            ["county_beach", "SD County DEH", "Beach closures and water advisories", "Every 3 h"],
            ["open_meteo_aq", "Air quality", "AQI for running, kids and asthma", "Hourly"],
@@ -1087,7 +1089,7 @@ const T = {
     credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
   },
   es: {
-    watchH: "Lo que vigilamos", watchIntro: "Aquí solo aparece lo que necesita su atención. Todo lo demás está revisado y bien.", readyH: "Esté preparado",
+    bigText: "Letra grande", watchH: "Lo que vigilamos", watchIntro: "Aquí solo aparece lo que necesita su atención. Todo lo demás está revisado y bien.", readyH: "Esté preparado",
     moreItems: n => `Ver ${n} más`, lessItems: "Ver menos", srcSum: n => `Fuentes (${n})`, readySum: n => `Esté preparado: ${n} enlaces oficiales`, tableSum: "Ver las fuentes y cuándo se revisó cada una",
     allClear: names => `Todo bien: ${names}`, quiet: "Nada fuera de lo normal cerca ahora.", seeAll: "Ver detalles", hideAll: "Ocultar detalles", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
     plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
@@ -1117,14 +1119,14 @@ const T = {
     aiOn: "La IA escribe las respuestas, solo con los datos de hoy.", aiOff: "La IA está apagada, así que las respuestas salen directo de las reglas y los datos de hoy.",
     cards: [["Nadar", "¿Es seguro nadar hoy?"], ["Perros", "¿Puedo pasear a mi perro en la playa?"], ["Aire", "¿Cómo está el aire para correr?"], ["Calor", "¿Hará demasiado calor en la tarde?"], ["Mareas", "¿A qué hora es la marea alta hoy?"]],
     towerCap: "Torre 19, Mission Beach. Foto: RightCowLeftCoast, CC BY-SA 4.0.",
-    howH: "Cómo decide", s1d: "Cada 5 minutos", s2d: "Al instante", s3d: "Menos de 3 segundos", s4d: "7 AM",
+    howH: "Cómo decide", s1d: "Cuando consultas", s2d: "Al instante", s3d: "Menos de 3 segundos", s4d: "Antes de salir",
     s1: "Primero, toma datos oficiales: alertas y pronóstico del NWS, pruebas de playa del Condado, mareas de NOAA, calidad del aire.",
     s2: "Luego, reglas fijas ponen cada nivel. Ninguna IA decide qué tan grave es algo.",
     s3: "Después, la IA lo pone en palabras simples. Las alertas graves mantienen su texto revisado.",
-    s4: "Al final, tu informe está listo antes de salir.",
-    listH: "De dónde sale cada palabra", listLede: "Cinco fuentes públicas, revisadas con horario. Si una deja de responder, el informe dice qué tan viejos son sus datos.",
+    s4: "Al final, recibes un solo informe. La app del teléfono puede recordártelo cada mañana.",
+    listH: "De dónde sale cada palabra", listLede: "Fuentes públicas, revisadas cuando consultas. Si una deja de responder, el informe dice qué tan viejos son sus datos.",
     thSource: "Fuente", thWhat: "Qué te dice", thOften: "Se actualiza", thLast: "Última revisión", notYet: "en la próxima consulta",
-    rows: [["nws_alerts", "Alertas del NWS", "Calor, inundación, incendios, oleaje, corrientes", "Cada 5 min"],
+    rows: [["nws_alerts", "Alertas del NWS", "Calor, inundación, incendios, oleaje, corrientes", "Cada 5 min o más"],
            ["nws_forecast", "Pronóstico del NWS", "La máxima de hoy y las horas de más calor", "Cada hora"],
            ["county_beach", "Condado de SD (DEH)", "Playas cerradas y avisos de agua", "Cada 3 h"],
            ["open_meteo_aq", "Calidad del aire", "AQI para correr, niños y asma", "Cada hora"],
@@ -1204,7 +1206,7 @@ async function load() {
   syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
   const label = placeLabel();
   for (const id of ["placeName", "sheetPlace", "nowPlace", "mcPlace"]) $(id).textContent = label;
-  markPressed(); placeSpot(); loadInsights(my); loadWatch(my);
+  markPressed(); placeSpot(); if (cardsFor !== placeKey()) renderCards(); loadInsights(my); loadWatch(my);
   const q = new URLSearchParams({ ...placeQuery(), lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
@@ -1242,8 +1244,9 @@ async function load() {
 
 // ask sd as index cards: one open at a time, answers fetched when opened
 const answers = new Map();
-let openCard = 0;
+let openCard = 0, cardsFor = "";
 function renderCards() {
+  cardsFor = placeKey();
   $("cards").innerHTML = t().cards.map(([topic, q], i) => `
     <div class="card" style="--i:${i}" data-open="${i === openCard}">
       <span class="tab">${esc(topic)}</span>
@@ -1573,7 +1576,7 @@ if ("IntersectionObserver" in window) {
 let health = null, lastSources = [];
 const BY_NAME = { nws_alerts: "NWS", nws_forecast: "NWS", open_meteo_aq: "Open-Meteo", noaa_tides: "NOAA CO-OPS", county_beach: "SD County DEH" };
 function renderRows() {
-  const src = Object.assign({}, (health && health.sources) || {});
+  const src = Object.assign({}, state.mode === "demo" ? {} : (health && health.sources) || {});
   for (const k in BY_NAME) {
     const s = lastSources.find(x => x.name === BY_NAME[k]);
     if (s && !(src[k] && src[k].last_success)) src[k] = { last_success: s.fetched_at };
@@ -1660,6 +1663,15 @@ document.querySelectorAll(".rise").forEach(el => io && !el.closest(".hero") ? io
 
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); loadOverview(); });
 $("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); loadOverview(); });
+
+function setBig(on) {
+  document.documentElement.classList.toggle("big", on);
+  $("bigText").setAttribute("aria-pressed", String(on));
+  try { localStorage.setItem("safesd-big", on ? "1" : ""); } catch (e) { /* private mode: just this visit */ }
+  placeInd($("places")); placeInd($("tabs"));
+}
+$("bigText").onclick = () => setBig(!document.documentElement.classList.contains("big"));
+try { if (localStorage.getItem("safesd-big")) setBig(true); } catch (e) { /* no storage */ }
 
 (async function init() {
   pressed($("mode"), "mode", state.mode);
