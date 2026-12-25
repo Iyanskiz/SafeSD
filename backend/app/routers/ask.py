@@ -14,7 +14,7 @@ from app.adapters import watch as watch_list
 from app.briefing.llm import get_provider
 from app.config import demo_request, get_settings
 from app.models import Place, Profile
-from app.places import PRESETS, resolve_place
+from app.places import PRESETS, preset_named_in, resolve_place
 from app.service import collect
 from app.sources import current_now
 
@@ -86,6 +86,9 @@ async def ask(body: AskRequest, request: Request):
         raise HTTPException(429, templates.ASK["rate_limited"][body.lang])
     demo_request.set(body.demo)
     place = resolve_place(body.lat, body.lon, body.place_id, body.label)
+    named = preset_named_in(body.question)
+    if named and named.id != place.id:  # they asked about another place by name: answer for that one
+        place = named
     now = current_now()
     hazards, sources = await collect(place, now)
     others, cards = [], []

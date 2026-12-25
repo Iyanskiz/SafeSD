@@ -15,6 +15,20 @@ PRESETS: list[Place] = [
     Place(id="ramona", label="Ramona", lat=33.04, lon=-116.87, tide_station="9410230", coastal=False),
 ]
 PRESETS_BY_ID = {p.id: p for p in PRESETS}
+# names people type for each preset, so "is mission beach ok?" answers for Mission Beach whatever is picked
+PRESET_NAMES = {
+    "imperial_beach": ("imperial beach", "imperial"), "la_jolla_shores": ("la jolla shores", "la jolla"),
+    "mission_beach": ("mission beach",), "rancho_bernardo": ("rancho bernardo",), "ramona": ("ramona",),
+}
+
+
+def preset_named_in(text: str) -> Place | None:
+    """the one preset a question names, or None when it names none or more than one"""
+    import re
+    import unicodedata
+    q = "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+    hits = [pid for pid, names in PRESET_NAMES.items() if any(re.search(rf"\b{re.escape(n)}\b", q) for n in names)]
+    return PRESETS_BY_ID[hits[0]] if len(hits) == 1 else None
 
 TIDE_STATIONS = {"9410230": ("La Jolla", 32.867, -117.257), "9410170": ("San Diego Bay", 32.714, -117.174)}
 

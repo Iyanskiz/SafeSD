@@ -809,6 +809,14 @@ body { background: var(--bg); }
 .wgrid:has(> article:not([hidden])) + .allclear { margin-top: 10px; }
 .wgrid:not(:has(> article:not([hidden]))) { margin-top: 0; }
 #srcBox { margin-top: 4px; }
+.maplist { display: none; list-style: none; padding: 0; margin: 20px 0 0; gap: 8px; }
+.mapsec.nomap .maplist { display: grid; }
+.maplist button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
+.maplist button:active { transform: scale(.98); }
+.maplist button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.maplist .pin-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.maplist [data-level="green"] .pin-dot { background: var(--safe); } .maplist [data-level="yellow"] .pin-dot { background: var(--care); } .maplist [data-level="red"] .pin-dot { background: var(--danger); }
+.maplist em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--soft); font-size: var(--step-small); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .rise { opacity: 1; transform: none; transition: none; }
@@ -933,6 +941,7 @@ body { background: var(--bg); }
     </div>
     <div class="map-wrap">
       <div id="map" role="region" data-i18n-label="mapH" aria-label="Map"></div>
+      <ul class="maplist" id="mapList" aria-label="Places"></ul>
       <div class="map-card" id="mapCard" aria-live="polite">
         <span class="now-place" id="mcPlace">Imperial Beach</span>
         <span class="now-level" id="mcLevel" data-level="green">Checking…</span>
@@ -1049,7 +1058,7 @@ const T = {
              exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
     mapH: "The whole coast, right now", mapIntro: "Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.",
     lgClosed: "Beach water closed", lgAdvisory: "Water advisory or warning", seeBrief: "See the full briefing", pin: "this spot",
-    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map couldn't load. Pick a place in the briefing instead.",
+    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map needs a newer browser, so here are the places as a list.",
     beachStatus: { closure: "Closed: polluted water", warning: "Warning: bacteria above state limits", advisory: "Advisory: avoid water contact" },
     mapCredit: "Map: OpenFreeMap, OpenMapTiles, data © OpenStreetMap contributors.",
     skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
@@ -1098,7 +1107,7 @@ const T = {
              exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
     mapH: "Toda la costa, ahora mismo", mapIntro: "Toca un lugar para cambiar el informe. Toca cualquier otro punto del condado de San Diego para revisar ese lugar exacto.",
     lgClosed: "Agua de playa cerrada", lgAdvisory: "Aviso o advertencia del agua", seeBrief: "Ver el informe completo", pin: "este punto",
-    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa no cargó. Elige un lugar en el informe.",
+    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa necesita un navegador más nuevo, así que aquí están los lugares en una lista.",
     beachStatus: { closure: "Cerrada: agua contaminada", warning: "Advertencia: bacterias sobre el límite", advisory: "Aviso: evita el contacto con el agua" },
     mapCredit: "Mapa: OpenFreeMap, OpenMapTiles, datos © colaboradores de OpenStreetMap.",
     skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
@@ -1462,7 +1471,14 @@ async function loadOverview() {
   const q = new URLSearchParams({ lang: state.lang });
   if (state.mode === "demo") q.set("demo", "true");
   try { overview = await (await fetch(`/overview?${q}`)).json(); } catch (e) { overview = null; }
-  drawOverview();
+  drawOverview(); drawList();
+}
+// no WebGL (older phones, some browsers): the same places as a tappable list instead of a blank map
+function drawList() {
+  if (!$("mapsec").classList.contains("nomap") || !overview) return;
+  const ul = $("mapList");
+  ul.innerHTML = overview.places.map(p => `<li><button type="button" data-id="${esc(p.id)}" data-level="${esc(p.overall || "")}" aria-pressed="${!state.at && p.id === state.place}"><i class="pin-dot" aria-hidden="true"></i><span>${esc(p.label)}</span><em>${esc(p.overall ? t().levels[p.overall] : "…")}</em></button></li>`).join("");
+  ul.querySelectorAll("button").forEach(b => b.onclick = () => pickPlace(b.dataset.id));
 }
 // repaint the map in the page's colours: white land, blue sea, ink labels
 function recolor() {
@@ -1486,6 +1502,7 @@ function pinEl(label, level, cls = "") {
 }
 function markPressed() {
   for (const id in pinMarkers) pinMarkers[id].getElement().querySelector(".pin").setAttribute("aria-pressed", String(!state.at && id === state.place));
+  document.querySelectorAll("#mapList button").forEach(b => b.setAttribute("aria-pressed", String(!state.at && b.dataset.id === state.place)));
 }
 function drawOverview() {
   if (!mapReady || !overview) return;
@@ -1535,7 +1552,7 @@ function hasWebGL() {
   try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
 }
 async function initMap() {
-  const noMap = () => { $("mapsec").classList.add("nomap"); $("mapNote").textContent = t().mapFail; };
+  const noMap = () => { $("mapsec").classList.add("nomap"); $("mapNote").textContent = t().mapFail; drawList(); };
   if (!hasWebGL()) return noMap();
   try { await loadMapLib(); } catch (e) { return noMap(); }
   map = new maplibregl.Map({

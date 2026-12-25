@@ -381,3 +381,11 @@ def test_history_limits(client):
 def test_red_headline_does_not_repeat_the_status(client):
     assert get_briefing(client)["headline"] == "Heat advisory and beach closed in Imperial Beach today."
     assert get_briefing(client, lang="es")["headline"].endswith("en Imperial Beach hoy.")
+
+
+def test_preset_named_in_question():
+    from app.places import preset_named_in
+    assert preset_named_in("Is Mission Beach ok to swim?").id == "mission_beach"
+    assert preset_named_in("¿Cómo está La Jolla hoy?").id == "la_jolla_shores"
+    assert preset_named_in("is it safe to swim today?") is None
+    assert preset_named_in("mission beach or la jolla?") is None  # two places: keep the picked one
