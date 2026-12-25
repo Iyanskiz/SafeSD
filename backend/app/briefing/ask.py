@@ -18,6 +18,8 @@ ALL_ACTS = set(get_args(Activity))
 COASTAL_TOPICS = {"water_quality", "surf", "rip_current", "beach_hazard", "tide"}
 ALL_TOPICS = ["heat", "air_quality", "water_quality", "rip_current", "surf", "beach_hazard", "tide", "wind",
               "fire_weather", "fire", "earthquake", "tsunami", "uv", "border", "shelter", "drought", "flood", "other"]
+# questions about these aren't about being outside, so unrelated alerts stay off the answer
+INFO_TOPICS = {"border", "shelter", "drought"}
 # topics the watch list (fires, quakes, surf, uv, border, shelters, drought, tsunami) can answer
 WATCH_TOPICS = {"fire": "fire", "earthquake": "quake", "tsunami": "tsunami", "uv": "uv", "border": "border",
                 "shelter": "shelters", "drought": "drought", "surf": "surf"}
@@ -216,11 +218,12 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
             have.add(c["source"])
     lines = _lines(hazards, place, lang, now)
     topics = topics_for(question)
-    # only serious alerts that bear on what they asked (or anything extreme). the briefing already shows the rest
-    asked_all = not topics or set(topics) == set(ALL_TOPICS)
+    # serious alerts go above the answer, except on a question only about border waits, shelters or drought,
+    # where an unrelated alert is noise (anything extreme still shows)
+    info_only = bool(topics) and set(topics) <= INFO_TOPICS
     alerts = [lines[h.id] for h in sorted(hazards, key=lambda h: -engine.rank(h.severity))
               if engine.rank(h.severity) >= engine.rank("high") and h.id in lines
-              and (asked_all or h.type in topics or h.severity == "extreme")]
+              and (not info_only or h.severity == "extreme")]
     # an alert this person already saw in the conversation isn't pasted over every reply. a new one always is
     history = history or []
     seen = " ".join(h["text"] for h in history if h["role"] == "assistant")
