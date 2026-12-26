@@ -817,6 +817,8 @@ body { background: var(--bg); }
 .maplist .pin-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
 .maplist [data-level="green"] .pin-dot { background: var(--safe); } .maplist [data-level="yellow"] .pin-dot { background: var(--care); } .maplist [data-level="red"] .pin-dot { background: var(--danger); }
 .maplist em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--soft); font-size: var(--step-small); }
+.mapcredit { font-size: .75rem; color: var(--muted); margin-top: 8px; }
+.mapcredit a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .rise { opacity: 1; transform: none; transition: none; }
@@ -942,6 +944,7 @@ body { background: var(--bg); }
     <div class="map-wrap">
       <div id="map" role="region" data-i18n-label="mapH" aria-label="Map"></div>
       <ul class="maplist" id="mapList" aria-label="Places"></ul>
+      <p class="mapcredit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors, OpenFreeMap</p>
       <div class="map-card" id="mapCard" aria-live="polite">
         <span class="now-place" id="mcPlace">Imperial Beach</span>
         <span class="now-level" id="mcLevel" data-level="green">Checking…</span>
@@ -1317,6 +1320,7 @@ let lastFocus = null, threadPlace = null;
 const pretty = id => String(id || "").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const placeLabel = () => state.at ? t().pin : (state.places.find(x => x.id === state.place) || {}).label || pretty(state.place);
 function openSheet() {
+  wantHealth();
   if (document.body.classList.contains("asking")) { $("sq").focus(); return; }
   lastFocus = document.activeElement;
   document.body.classList.add("asking"); $("fab").dataset.show = "false";
@@ -1559,7 +1563,7 @@ async function initMap() {
   map = new maplibregl.Map({
     container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [-117.12, 32.84], zoom: 7.6,
     minZoom: 7, maxZoom: 16, maxBounds: [[-118.6, 32.0], [-115.4, 34.0]], cooperativeGestures: true,
-    dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true },
+    dragRotate: false, pitchWithRotate: false, attributionControl: false,
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -1679,8 +1683,11 @@ addEventListener("DOMContentLoaded", () => {
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px", threshold: 0 }) : null;
 document.querySelectorAll(".rise").forEach(el => io && !el.closest(".hero") ? io.observe(el) : el.classList.add("in"));
 
-document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); loadOverview(); });
-$("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); loadOverview(); });
+let overviewWanted = false, healthAsked = false;
+const wantHealth = () => { if (!healthAsked) { healthAsked = true; loadHealth(); } };
+const refreshOverview = () => { if (overviewWanted) loadOverview(); };
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); refreshOverview(); });
+$("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); refreshOverview(); });
 
 function setBig(on) {
   document.documentElement.classList.toggle("big", on);
@@ -1700,7 +1707,13 @@ try { if (localStorage.getItem("safesd-big")) setBig(true); } catch (e) { /* no 
     if (!state.places.some(p => p.id === state.place)) state.place = state.places[0].id;
     renderPlaces();
   } catch (e) { /* load() shows the error */ }
-  load(); loadHealth(); loadOverview();
+  load();
+  // below the fold: fetch when the reader gets close, not on first paint
+  const later = (el, fn) => "IntersectionObserver" in window
+    ? new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: "800px 0px" }).observe(el)
+    : fn();
+  later($("mapsec"), () => { overviewWanted = true; loadOverview(); });
+  later($("ask"), wantHealth); later($("sources-list"), wantHealth);
 })();
 </script>
 </body>
