@@ -1,10 +1,10 @@
 """threats that change a place's level: wildfires (NIFC WFIGS) and earthquakes (USGS).
 both are free and need no key. a fire or quake far away is ignored, one close by becomes a briefing line."""
-import math
 from datetime import datetime, timedelta, timezone
 
 from app.adapters.common import make_id, source_ref
 from app.models import Hazard, Place, SourceRef
+from app.places import km_between
 from app.sources import SourceResult, cached, request
 
 WFIGS = ("https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/"
@@ -24,10 +24,7 @@ QUAKE_RADIUS_MI = 100
 
 
 def miles(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    r = 3958.8
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(a))
+    return km_between(lat1, lon1, lat2, lon2) / 1.609344
 
 
 async def fetch_fires() -> SourceResult:

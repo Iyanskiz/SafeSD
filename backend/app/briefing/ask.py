@@ -9,6 +9,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from app.briefing import insights, llm, templates
+from app.timefmt import when_updated
 from app.config import TZ, get_settings, is_demo
 from app.models import Activity, Hazard, Place, SourceRef
 from app.rules import engine
@@ -190,7 +191,7 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
 
     used_names = {h.source for h in relevant} | extra | {c["source"] for k in asked_watch for c in watch or [] if c["kind"] == k}
     used = [s for s in sources if s.name in used_names] or sources
-    stamp = ", ".join(f"{s.name} ({templates.when_updated(s.fetched_at, lang)})" for s in used)
+    stamp = ", ".join(f"{s.name} ({when_updated(s.fetched_at, lang)})" for s in used)
     if used:
         parts.append(templates.ASK["sources"][lang].format(sources=stamp))
     if any(s.is_stale for s in used):

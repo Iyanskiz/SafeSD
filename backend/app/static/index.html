@@ -52,12 +52,6 @@ section, footer { position: relative; scroll-margin-top: 0; }
   font-weight: 600; font-size: var(--step-body); text-decoration: none;
   transition: transform .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease);
 }
-.btn:hover { background: var(--navy); }
-.btn:active { transform: scale(.96); }
-.btn.on-blue { background: var(--white); color: var(--blue); }
-.btn.on-blue:hover { background: var(--yellow); color: var(--ink); }
-.btn.on-red { background: var(--ink); color: var(--white); }
-.btn.on-red:hover { background: var(--white); color: var(--ink); }
 
 /* fixed header that takes the ink of the chapter under it */
 .bar {
@@ -73,11 +67,7 @@ section, footer { position: relative; scroll-margin-top: 0; }
 .lang button { border: 0; background: none; min-height: 38px; min-width: 44px; padding: 0 12px; border-radius: var(--radius); font-weight: 600; font-size: var(--step-small); transition: background-color .18s, color .18s; }
 .lang button[aria-pressed="true"] { background: currentColor; }
 .lang button[aria-pressed="true"] span { color: var(--white); }
-.bar[data-ink="dark"] .lang button[aria-pressed="true"] span { color: var(--white); }
-.bar:not([data-ink="dark"]) .lang button[aria-pressed="true"] span { color: var(--blue); }
 .bar .btn { min-height: 44px; padding: 0 20px; font-size: var(--step-small); color: inherit; background: currentColor; }
-.bar .btn span { color: var(--blue); }
-.bar[data-ink="dark"] .btn span { color: var(--white); }
 
 /* 1. hero: the warning sign as a poster */
 .hero {
@@ -104,8 +94,6 @@ section, footer { position: relative; scroll-margin-top: 0; }
   font-size: var(--step-head); font-weight: 600; letter-spacing: -0.03em; line-height: 1; padding: .1em .42em .16em; border-radius: var(--radius);
   background: var(--white); color: var(--blue); transition: background-color .45s var(--ease), color .45s var(--ease), transform .18s var(--ease);
 }
-.now-level[data-level="yellow"] { background: var(--yellow); color: var(--ink); }
-.now-level[data-level="red"] { background: var(--red); color: var(--ink); }
 .now-line { font-size: var(--step-body); line-height: 1.4; max-width: 42ch; }
 .now:hover .now-line { text-decoration: underline; text-decoration-thickness: 2px; }
 .now:hover .now-level { transform: scale(1.03); }
@@ -126,10 +114,6 @@ section, footer { position: relative; scroll-margin-top: 0; }
   font-size: var(--step-lead); font-weight: 600; letter-spacing: -0.01em;
   background: color-mix(in srgb, currentColor 12%, transparent); transition: background-color .2s, color .2s, transform .18s var(--ease);
 }
-.places button:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
-.places button:active { transform: scale(.96); }
-.places button[aria-pressed="true"] { background: currentColor; }
-.places button[aria-pressed="true"] span { color: var(--white); }
 .today[data-level="green"] .places button[aria-pressed="true"] span { color: var(--white); }
 .today[data-level="yellow"] .places button[aria-pressed="true"] span { color: var(--yellow); }
 .today[data-level="red"] .places button[aria-pressed="true"] span { color: var(--red); }
@@ -207,10 +191,10 @@ section, footer { position: relative; scroll-margin-top: 0; }
 .stages { display: flex; gap: 6px; margin-top: 64px; }
 .stage { min-width: 12%; }
 .stage .seg { height: 22vh; min-height: 140px; padding: 20px; font-size: var(--step-lead); font-weight: 600; letter-spacing: -0.015em; line-height: 1.1; color: var(--ink); }
-.stage:nth-child(1) { flex: 4; } .stage:nth-child(1) .seg { background: var(--blue); color: var(--white); }
-.stage:nth-child(2) { flex: 1.6; } .stage:nth-child(2) .seg { background: var(--yellow); }
-.stage:nth-child(3) { flex: 2.2; } .stage:nth-child(3) .seg { background: var(--red); }
-.stage:nth-child(4) { flex: 2.4; } .stage:nth-child(4) .seg { background: var(--white); }
+.stage:nth-child(1) { flex: 4; }
+.stage:nth-child(2) { flex: 1.6; }
+.stage:nth-child(3) { flex: 2.2; }
+.stage:nth-child(4) { flex: 2.4; }
 .stage p { font-size: var(--step-body); max-width: 24ch; margin-top: 16px; }
 
 /* 5. sources: one type size, columns do the work */
@@ -250,7 +234,6 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 .hero h1 .l2 { translate: calc(var(--p, 0) * 9vw) 0; }
 .hero-sign { translate: 0 calc(var(--p, 0) * -90px); rotate: calc(var(--p, 0) * 5deg); }
 .tower { translate: 0 calc(var(--t, 0) * 60px); }
-.level.swap { animation: swap .55s var(--ease); }
 @keyframes swap { from { opacity: 0; translate: 0 .18em; filter: blur(6px); } }
 
 /* lenis smooth scroll (from its own css) */
@@ -261,7 +244,6 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ask sd, anywhere on the page: a pill that opens a sheet with the conversation */
 .ask-today { margin-top: 32px; background: var(--ink); color: var(--white); }
-.ask-today:hover { background: var(--white); color: var(--ink); }
 .fab {
   position: fixed; right: var(--m); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 11;
   min-height: 56px; padding: 0 26px; box-shadow: 0 10px 30px -10px rgba(5, 10, 92, .55);
@@ -328,22 +310,17 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   transition: background-color .2s var(--ease), color .2s var(--ease), transform .18s var(--ease);
 }
 .tabs button:hover { background: rgba(255, 255, 255, .2); }
-.tabs button:active { transform: scale(.95); }
-.tabs button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
 .vd { width: 20px; height: 20px; border-radius: 50%; flex: none; background: rgba(255, 255, 255, .3); transition: background-color .3s var(--ease); }
-.vd[data-v="go"] { background: var(--blue); } .vd[data-v="care"] { background: var(--yellow); }
-.vd[data-v="skip"] { background: var(--red); } .vd[data-v="na"] { background: #8a8a8a; }
+.vd[data-v="na"] { background: #8a8a8a; }
 /* a symbol in every status dot, so go / care / skip and the pin levels are not told apart by color alone.
    "/ ''" marks the symbol decorative for screen readers; the plain line before it is the fallback for older browsers */
 .vd, .pin-dot { display: inline-grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; color: var(--ink); }
-.vd[data-v="go"] { color: var(--white); }
 .vd[data-v="go"]::after { content: "✓"; content: "✓" / ""; } .vd[data-v="care"]::after { content: "!"; content: "!" / ""; }
 .vd[data-v="skip"]::after { content: "✕"; content: "✕" / ""; } .vd[data-v="na"]::after { content: "–"; content: "–" / ""; }
 .pin-dot { font-size: 11px; }
 .pin[data-level="green"] .pin-dot::after { content: "✓"; content: "✓" / ""; } .pin[data-level="yellow"] .pin-dot::after { content: "!"; content: "!" / ""; }
 .pin[data-level="red"] .pin-dot::after { content: "▲"; content: "▲" / ""; }
 .pin[data-level="green"][aria-pressed="true"] .pin-dot, .pin.spot[data-level="green"] .pin-dot { color: var(--white); }
-.pin.spot[data-level="yellow"] .pin-dot { color: var(--yellow); }
 .plan { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); margin-top: 56px; align-items: start; }
 .plan-for { font-size: var(--step-body); font-weight: 600; margin-bottom: 16px; }
 .verdict {
@@ -361,7 +338,6 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 .best h3 { font-size: var(--step-body); font-weight: 600; letter-spacing: 0; }
 .best-time { font-size: var(--step-lead); font-weight: 600; line-height: 1.25; color: var(--yellow); max-width: 24ch; margin-top: 10px; min-height: 1.25em; }
 .best .btn { margin-top: 28px; background: var(--yellow); color: var(--ink); }
-.best .btn:hover { background: var(--white); }
 
 /* the map: the coast in the page's own colours, places as pills, beach closures as dots */
 .mapsec { background: var(--yellow); color: var(--ink); padding: 140px 0 0; }
@@ -370,7 +346,6 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 .map-intro { font-size: var(--step-lead); line-height: 1.35; max-width: 36ch; margin-top: 18px; }
 .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-weight: 600; }
 .legend i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 10px; vertical-align: -2px; border: 2px solid var(--ink); }
-.legend .lg-red { background: var(--red); } .legend .lg-yellow { background: var(--yellow); }
 .map-wrap { position: relative; margin-top: 56px; }
 #map { position: relative; height: clamp(480px, 82vh, 860px); background: var(--blue); }
 #map .maplibregl-canvas { opacity: 0; transition: opacity .9s var(--ease); }
@@ -384,7 +359,6 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 .map-card p { font-size: var(--step-body); line-height: 1.4; }
 .map-card .now-level { font-size: clamp(1.75rem, 3vw, 2.5rem); }
 .map-card .btn { margin-top: 6px; background: var(--yellow); color: var(--ink); }
-.map-card .btn:hover { background: var(--white); }
 .map-note { font-size: var(--step-small); color: #c9c9c9; }
 .mapsec.nomap #map { display: none; }
 .mapsec.nomap .map-note { display: block; margin-top: 4px; }
@@ -397,12 +371,8 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
 .pin:hover { transform: translateY(-3px) scale(1.06); }
 .pin[aria-pressed="true"] { background: var(--white); color: var(--ink); transform: scale(1.16); }
 .pin-dot { width: 18px; height: 18px; border-radius: 50%; flex: none; background: #8a8a8a; }
-.pin[data-level="green"] .pin-dot { background: var(--white); }
 .pin[data-level="green"][aria-pressed="true"] .pin-dot, .pin.spot[data-level="green"] .pin-dot { background: var(--blue); }
-.pin[data-level="yellow"] .pin-dot { background: var(--yellow); }
-.pin[data-level="red"] .pin-dot { background: var(--red); }
 .pin.spot { background: var(--yellow); color: var(--ink); animation: drop .6s cubic-bezier(.34, 1.56, .64, 1) both; }
-.pin.spot[data-level="yellow"] .pin-dot { background: var(--ink); }
 @keyframes drop { from { transform: translateY(-48px) scale(.6); opacity: 0; } }
 .beach-pop .maplibregl-popup-content { background: var(--ink); color: var(--white); border-radius: 18px; padding: 12px 16px; font: 500 15px/1.35 "Roundo", system-ui, sans-serif; box-shadow: none; }
 .beach-pop .maplibregl-popup-content strong { display: block; font-weight: 600; }
@@ -447,7 +417,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   tr { padding: 14px 0; }
   td { padding: 0; font-size: var(--step-lead); }
   td.what, td.often { font-size: var(--step-small); display: inline; }
-  td.what::after { content: " · "; }
+  td.what::after { content: " · "; content: " · " / ""; }
   td:last-child { text-align: left; font-size: var(--step-small); margin-top: 2px; }
   .coast { grid-template-columns: 1fr; }
   .coast img:last-of-type { display: none; }
@@ -478,13 +448,8 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .card .tab { margin-left: 0; }
   .ask-photo { display: none; }
   /* how it decides: words inside the coloured blocks, no empty boxes */
-  .stage { border-radius: 0; }
   .stage .seg, .stage:nth-child(n) .seg { min-height: 0; height: auto; padding: 18px 20px 0; background: none; color: inherit; }
   .stage p { margin: 8px 0 0; padding: 0 20px 20px; max-width: none; }
-  .stage:nth-child(1) { background: var(--blue); color: var(--white); }
-  .stage:nth-child(2) { background: var(--yellow); color: var(--ink); }
-  .stage:nth-child(3) { background: var(--red); color: var(--ink); }
-  .stage:nth-child(4) { background: var(--white); color: var(--ink); }
   /* the floating ask pill: smaller, in the corner, so it stops covering text */
   .fab { right: 16px; translate: none; min-height: 48px; padding: 0 20px; }
   main section:last-of-type, .today, .map-card { padding-bottom: 88px; }
@@ -778,7 +743,7 @@ body { background: var(--bg); }
 .ready a:hover { background: color-mix(in srgb, var(--blue) 10%, transparent); }
 .ready a:active { transform: scale(.98); }
 .ready strong { font-weight: 600; }
-.ready strong::after { content: " ↗"; color: var(--blue); }
+.ready strong::after { content: " ↗"; content: " ↗" / ""; color: var(--blue); }
 .ready span { font-size: var(--step-small); color: var(--soft); line-height: 1.4; }
 @media (max-width: 600px) {
   .watch { padding: 72px var(--m); }
@@ -809,7 +774,13 @@ body { background: var(--bg); }
 .wgrid:has(> article:not([hidden])) + .allclear { margin-top: 10px; }
 .wgrid:not(:has(> article:not([hidden]))) { margin-top: 0; }
 #srcBox { margin-top: 4px; }
-.maplist { display: none; list-style: none; padding: 0; margin: 20px 0 0; gap: 8px; }
+.maplist { display: none; list-style: none; padding: 0 var(--m); margin: 20px 0 0; gap: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.nomap-intro { display: none; }
+.mapsec.nomap .nomap-intro { display: block; }
+.mapsec.nomap .map-intro:not(.nomap-intro), .mapsec.nomap .legend, .mapsec.nomap .mapcredit, .mapsec.nomap .map-note { display: none; }
+.mapsec.nomap .map-wrap { margin-top: 24px; }
+.mapsec.nomap .map-card { margin-top: 24px; padding-bottom: 32px; }
 .mapsec.nomap .maplist { display: grid; }
 .maplist button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
 .maplist button:active { transform: scale(.98); }
@@ -817,7 +788,7 @@ body { background: var(--bg); }
 .maplist .pin-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
 .maplist [data-level="green"] .pin-dot { background: var(--safe); } .maplist [data-level="yellow"] .pin-dot { background: var(--care); } .maplist [data-level="red"] .pin-dot { background: var(--danger); }
 .maplist em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--soft); font-size: var(--step-small); }
-.mapcredit { font-size: .75rem; color: var(--muted); margin-top: 8px; }
+.mapcredit { font-size: .75rem; color: var(--muted); margin-top: 8px; padding: 0 var(--m); }
 .mapcredit a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -890,14 +861,15 @@ body { background: var(--bg); }
           <div class="acts" id="acts" role="group" aria-labelledby="acts-h"></div>
         </div>
         <div>
-          <h3 id="mode-h" data-i18n="modeH">Data</h3>
-          <div class="mode" id="mode" role="group" aria-labelledby="mode-h">
+          <div class="mode"><button type="button" id="bigText" aria-pressed="false"><span data-i18n="bigText">Large text</span></button></div>
+          <span class="demo-tag" id="demoTag" hidden data-i18n="demoTag">Demo data, not today's</span>
+        </div>
+        <details class="tuck" id="modeBox"><summary data-i18n="modeSum">Live or demo data</summary>
+          <div class="mode" id="mode" role="group" data-i18n-label="modeH" aria-label="Data">
             <button type="button" data-mode="live" aria-pressed="true"><span data-i18n="live">Live data</span></button>
             <button type="button" data-mode="demo" aria-pressed="false"><span data-i18n="demo">Demo scenario</span></button>
           </div>
-          <div class="mode" style="margin-top:10px"><button type="button" id="bigText" aria-pressed="false"><span data-i18n="bigText">Large text</span></button></div>
-          <span class="demo-tag" id="demoTag" hidden data-i18n="demoTag">Demo data, not today's</span>
-        </div>
+        </details>
         <details class="tuck" id="srcBox"><summary id="srcSum">Sources</summary><div class="sources" id="sources"></div></details>
         <p class="disc" id="disc">SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911.</p>
       </div>
@@ -935,6 +907,7 @@ body { background: var(--bg); }
       <div>
         <h2 id="map-h" class="rise" data-i18n="mapH">The whole coast, right now</h2>
         <p class="map-intro rise" style="--d:1" data-i18n="mapIntro">Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.</p>
+        <p class="map-intro nomap-intro" data-i18n="mapIntroList">Tap a place to switch the briefing.</p>
       </div>
       <ul class="legend rise" style="--d:2">
         <li><i class="lg-red"></i><span data-i18n="lgClosed">Beach water closed</span></li>
@@ -943,7 +916,7 @@ body { background: var(--bg); }
     </div>
     <div class="map-wrap">
       <div id="map" role="region" data-i18n-label="mapH" aria-label="Map"></div>
-      <ul class="maplist" id="mapList" aria-label="Places"></ul>
+      <ul class="maplist" id="mapList" data-i18n-label="placesLabel" aria-label="Places"></ul>
       <p class="mapcredit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors, OpenFreeMap</p>
       <div class="map-card" id="mapCard" aria-live="polite">
         <span class="now-place" id="mcPlace">Imperial Beach</span>
@@ -1052,7 +1025,7 @@ document.documentElement.classList.add("js");
 const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
-    bigText: "Large text", watchH: "What we're watching", watchIntro: "Only what needs your attention shows here. Everything else is checked and fine.", readyH: "Be ready",
+    bigText: "Large text", watchH: "What we're watching", watchIntro: "Only what needs your attention shows here. Everything else is checked and fine.",
     moreItems: n => `Show ${n} more`, lessItems: "Show less", srcSum: n => `Sources (${n})`, readySum: n => `Be ready: ${n} official links`, tableSum: "See the sources and when each was checked",
     allClear: names => `All clear: ${names}`, quiet: "Nothing unusual nearby right now.", seeAll: "See details", hideAll: "Hide details", watchErr: "The watch list couldn't load. Try again in a moment.",
     plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
@@ -1061,13 +1034,13 @@ const T = {
              exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
     mapH: "The whole coast, right now", mapIntro: "Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.",
     lgClosed: "Beach water closed", lgAdvisory: "Water advisory or warning", seeBrief: "See the full briefing", pin: "this spot",
-    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map needs a newer browser, so here are the places as a list.",
+    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map needs a newer browser, so here are the places as a list.", mapIntroList: "Tap a place to switch the briefing.", placesLabel: "Places",
     beachStatus: { closure: "Closed: polluted water", warning: "Warning: bacteria above state limits", advisory: "Advisory: avoid water contact" },
     mapCredit: "Map: OpenFreeMap, OpenMapTiles, data © OpenStreetMap contributors.",
     skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
     heroSub: "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
     signCap: "The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.",
-    todayIn: "Today in", nowIn: "Right now in", actsH: "What are you doing outside?", modeH: "Data", live: "Live data", demo: "Demo scenario",
+    todayIn: "Today in", nowIn: "Right now in", actsH: "What are you doing outside?", modeH: "Data", modeSum: "Live or demo data", live: "Live data", demo: "Demo scenario",
     demoTag: "Demo data, not today's", levels: { green: "All clear.", yellow: "Heads up.", red: "Take care." }, levelWord: { green: "All clear", yellow: "Caution", red: "Warning" },
     checking: "Checking…", acts: { beach: "Beach", surf: "Surf", dog: "Dog walks", exercise: "Running", kids: "Kids", sensitive: "Health sensitive" },
     sev: { extreme: "extreme", high: "high", moderate: "moderate", low: "low", info: "info" },
@@ -1101,7 +1074,7 @@ const T = {
     credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
   },
   es: {
-    bigText: "Letra grande", watchH: "Lo que vigilamos", watchIntro: "Aquí solo aparece lo que necesita su atención. Todo lo demás está revisado y bien.", readyH: "Esté preparado",
+    bigText: "Letra grande", watchH: "Lo que vigilamos", watchIntro: "Aquí solo aparece lo que necesita su atención. Todo lo demás está revisado y bien.",
     moreItems: n => `Ver ${n} más`, lessItems: "Ver menos", srcSum: n => `Fuentes (${n})`, readySum: n => `Esté preparado: ${n} enlaces oficiales`, tableSum: "Ver las fuentes y cuándo se revisó cada una",
     allClear: names => `Todo bien: ${names}`, quiet: "Nada fuera de lo normal cerca ahora.", seeAll: "Ver detalles", hideAll: "Ocultar detalles", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
     plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
@@ -1110,13 +1083,13 @@ const T = {
              exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
     mapH: "Toda la costa, ahora mismo", mapIntro: "Toca un lugar para cambiar el informe. Toca cualquier otro punto del condado de San Diego para revisar ese lugar exacto.",
     lgClosed: "Agua de playa cerrada", lgAdvisory: "Aviso o advertencia del agua", seeBrief: "Ver el informe completo", pin: "este punto",
-    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa necesita un navegador más nuevo, así que aquí están los lugares en una lista.",
+    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa necesita un navegador más nuevo, así que aquí están los lugares en una lista.", mapIntroList: "Toca un lugar para cambiar el informe.", placesLabel: "Lugares",
     beachStatus: { closure: "Cerrada: agua contaminada", warning: "Advertencia: bacterias sobre el límite", advisory: "Aviso: evita el contacto con el agua" },
     mapCredit: "Mapa: OpenFreeMap, OpenMapTiles, datos © colaboradores de OpenStreetMap.",
     skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
     heroSub: "San Diego publica sus alertas en una docena de sitios. SafeSD las lee todas y te dice qué hacer hoy, en inglés o en español.",
     signCap: "El letrero real en la frontera, Imperial Beach. Foto: Tony Webster, CC BY 2.0.",
-    todayIn: "Hoy en", nowIn: "Ahora mismo en", actsH: "¿Qué vas a hacer afuera?", modeH: "Datos", live: "En vivo", demo: "Escenario de prueba",
+    todayIn: "Hoy en", nowIn: "Ahora mismo en", actsH: "¿Qué vas a hacer afuera?", modeH: "Datos", modeSum: "Datos en vivo o de prueba", live: "En vivo", demo: "Escenario de prueba",
     demoTag: "Datos de prueba, no de hoy", levels: { green: "Todo bien.", yellow: "Atención.", red: "Cuidado." }, levelWord: { green: "Todo bien", yellow: "Precaución", red: "Advertencia" },
     checking: "Revisando…", acts: { beach: "Playa", surf: "Surf", dog: "Perro", exercise: "Correr", kids: "Niños", sensitive: "Salud sensible" },
     sev: { extreme: "extremo", high: "alto", moderate: "moderado", low: "bajo", info: "info" },
@@ -1244,6 +1217,7 @@ async function load() {
     $("disc").textContent = b.disclaimer;
     lastSources = b.sources;
     $("demoTag").hidden = !b.demo_mode;
+    if (b.demo_mode) $("modeBox").open = true;
     $("err").hidden = true;
   } catch (e) {
     if (my !== seq) return;
@@ -1289,7 +1263,7 @@ function answerHtml(a) {
   const by = a.answered_by === "ai" ? t().aiAnswer : a.answered_by === "rules" ? t().fromRules : "";
   const foot = [...(a.place_label && a.place_label !== placeLabel() ? [esc(a.place_label)] : []),
     ...a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`), ...(by ? [esc(by)] : [])];
-  return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p>${words(a.answer)}</p>${foot.length ? `<small>${foot.join(" · ")}</small>` : ""}`;
+  return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p><span class="sr-only">${esc(a.answer)}</span><span aria-hidden="true">${words(a.answer)}</span></p>${foot.length ? `<small>${foot.join(" · ")}</small>` : ""}`;
 }
 async function fillAnswer(box, question) {
   box.textContent = t().thinking;

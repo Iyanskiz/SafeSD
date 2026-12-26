@@ -16,7 +16,7 @@ Then open http://localhost:8000 for a quick web preview of the briefing, or http
 
 For the phone on the same wifi: `--host 0.0.0.0` and use your laptop's IP in the app.
 
-**Demo mode:** set `DEMO_MODE=true` in `.env`. Serves saved fixtures only, no internet needed. Imperial Beach shows the "bad day" (heat advisory + beach closed + AQI 132), Rancho Bernardo is green. Every briefing has `demo_mode: true` so the app can show a "Demo data" tag. You can also add `&demo=true` to `/briefing` or `/hazards` to get the demo scenario for just that request.
+**Demo mode:** set `DEMO_MODE=true` in `.env`. Serves saved fixtures only, no internet needed. Imperial Beach shows the "bad day" (heat advisory + beach closed + AQI 132), Rancho Bernardo is green. Every briefing has `demo_mode: true` so the app can show a "Demo data" tag. You can also add `&demo=true` to `/briefing`, `/hazards`, `/insights` or `/watch` to get the demo scenario for just that request.
 
 ## free ai (optional)
 
@@ -60,7 +60,7 @@ activities: `beach, surf, dog, exercise, kids, sensitive`. The schema is in `app
 
 ## AI layer
 
-Off by default. Set `ANTHROPIC_API_KEY` in `.env` to turn it on (`LLM_MODEL` defaults to `claude-haiku-5-5`, the cheapest one). Without a key nothing breaks, it all runs on templates.
+Off until a key is set (see "free ai" above: Groq, Gemini or Anthropic, picked by `LLM_PROVIDER=auto`). Without a key nothing breaks, it all runs on templates.
 
 * **Briefing text.** Only info/low/moderate lines go to the llm, to be reworded. High and extreme lines, and the headline on red days, always stay on the reviewed templates and are never even sent. The llm gets the place label and the template lines, no coordinates and no profile. Lines it rewrote come back with `text_source: "ai"` and the briefing has `ai_written: true`, so the app can label them. `?ai=false` skips it.
 * **Checked in code.** Every llm line is thrown out (template kept) if it has an unknown id, is too long, has a link or html, or has any number that wasn't in the line we sent. So it can reword "AQI 132" but can't turn it into "AQI 150".
@@ -77,10 +77,14 @@ Off by default. Set `ANTHROPIC_API_KEY` in `.env` to turn it on (`LLM_MODEL` def
 ## tests
 
 ```
+.venv/Scripts/pip install pytest
 .venv/Scripts/python -m pytest -q
 ```
+
+pytest isn't in requirements.txt, so the live server doesn't install it. CI installs it on its own.
 
 ## scripts
 
 * `scripts/probe_*.py` hit each real source and save fixtures (see docs/DATA_SOURCES.md)
-* `scripts/make_demo_fixtures.py` rebuilds the demo scenario in `tests/fixtures/demo/`
+* `scripts/check_llm.py` sends one test prompt to whichever AI key is set
+* `tests/fixtures/demo/` holds the made-up "bad day" demo scenario, edited by hand

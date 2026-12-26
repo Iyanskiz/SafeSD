@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Txt as Text } from "./Txt";
 import { useTranslation } from "react-i18next";
