@@ -97,7 +97,9 @@ def test_tide_pools_for_kids():
 def test_inland_has_no_ocean_and_spanish():
     out = run([forecast(70), aqi(30)], place=RAMONA, lang="es")
     assert out["beach"].verdict == "na" and out["surf"].say == "Aquí no hay mar."
-    assert out["dog"].say == "Adelante." and out["dog"].best.startswith("Hora de luz más fresca: las 9 a. m.")
+    assert out["dog"].say == "Adelante." and out["dog"].best is None
+    warm = run([forecast(88, temps=[78, 84, 88, 86]), aqi(30)], place=RAMONA, lang="es")
+    assert warm["dog"].best.startswith("Hora de luz más fresca: las 9 a. m.")
 
 
 def test_wind_mph():

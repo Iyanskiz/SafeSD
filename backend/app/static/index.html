@@ -447,7 +447,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   tr { padding: 14px 0; }
   td { padding: 0; font-size: var(--step-lead); }
   td.what, td.often { font-size: var(--step-small); display: inline; }
-  td.what::after { content: " · "; }
+  td.what::after { content: " · "; content: " · " / ""; }
   td:last-child { text-align: left; font-size: var(--step-small); margin-top: 2px; }
   .coast { grid-template-columns: 1fr; }
   .coast img:last-of-type { display: none; }
@@ -778,7 +778,7 @@ body { background: var(--bg); }
 .ready a:hover { background: color-mix(in srgb, var(--blue) 10%, transparent); }
 .ready a:active { transform: scale(.98); }
 .ready strong { font-weight: 600; }
-.ready strong::after { content: " ↗"; color: var(--blue); }
+.ready strong::after { content: " ↗"; content: " ↗" / ""; color: var(--blue); }
 .ready span { font-size: var(--step-small); color: var(--soft); line-height: 1.4; }
 @media (max-width: 600px) {
   .watch { padding: 72px var(--m); }
@@ -809,7 +809,13 @@ body { background: var(--bg); }
 .wgrid:has(> article:not([hidden])) + .allclear { margin-top: 10px; }
 .wgrid:not(:has(> article:not([hidden]))) { margin-top: 0; }
 #srcBox { margin-top: 4px; }
-.maplist { display: none; list-style: none; padding: 0; margin: 20px 0 0; gap: 8px; }
+.maplist { display: none; list-style: none; padding: 0 var(--m); margin: 20px 0 0; gap: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.nomap-intro { display: none; }
+.mapsec.nomap .nomap-intro { display: block; }
+.mapsec.nomap .map-intro:not(.nomap-intro), .mapsec.nomap .legend, .mapsec.nomap .mapcredit, .mapsec.nomap .map-note { display: none; }
+.mapsec.nomap .map-wrap { margin-top: 24px; }
+.mapsec.nomap .map-card { margin-top: 24px; padding-bottom: 32px; }
 .mapsec.nomap .maplist { display: grid; }
 .maplist button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
 .maplist button:active { transform: scale(.98); }
@@ -817,7 +823,7 @@ body { background: var(--bg); }
 .maplist .pin-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
 .maplist [data-level="green"] .pin-dot { background: var(--safe); } .maplist [data-level="yellow"] .pin-dot { background: var(--care); } .maplist [data-level="red"] .pin-dot { background: var(--danger); }
 .maplist em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--soft); font-size: var(--step-small); }
-.mapcredit { font-size: .75rem; color: var(--muted); margin-top: 8px; }
+.mapcredit { font-size: .75rem; color: var(--muted); margin-top: 8px; padding: 0 var(--m); }
 .mapcredit a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -935,6 +941,7 @@ body { background: var(--bg); }
       <div>
         <h2 id="map-h" class="rise" data-i18n="mapH">The whole coast, right now</h2>
         <p class="map-intro rise" style="--d:1" data-i18n="mapIntro">Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.</p>
+        <p class="map-intro nomap-intro" data-i18n="mapIntroList">Tap a place to switch the briefing.</p>
       </div>
       <ul class="legend rise" style="--d:2">
         <li><i class="lg-red"></i><span data-i18n="lgClosed">Beach water closed</span></li>
@@ -943,7 +950,7 @@ body { background: var(--bg); }
     </div>
     <div class="map-wrap">
       <div id="map" role="region" data-i18n-label="mapH" aria-label="Map"></div>
-      <ul class="maplist" id="mapList" aria-label="Places"></ul>
+      <ul class="maplist" id="mapList" data-i18n-label="placesLabel" aria-label="Places"></ul>
       <p class="mapcredit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors, OpenFreeMap</p>
       <div class="map-card" id="mapCard" aria-live="polite">
         <span class="now-place" id="mcPlace">Imperial Beach</span>
@@ -1061,7 +1068,7 @@ const T = {
              exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
     mapH: "The whole coast, right now", mapIntro: "Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.",
     lgClosed: "Beach water closed", lgAdvisory: "Water advisory or warning", seeBrief: "See the full briefing", pin: "this spot",
-    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map needs a newer browser, so here are the places as a list.",
+    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map needs a newer browser, so here are the places as a list.", mapIntroList: "Tap a place to switch the briefing.", placesLabel: "Places",
     beachStatus: { closure: "Closed: polluted water", warning: "Warning: bacteria above state limits", advisory: "Advisory: avoid water contact" },
     mapCredit: "Map: OpenFreeMap, OpenMapTiles, data © OpenStreetMap contributors.",
     skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
@@ -1110,7 +1117,7 @@ const T = {
              exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
     mapH: "Toda la costa, ahora mismo", mapIntro: "Toca un lugar para cambiar el informe. Toca cualquier otro punto del condado de San Diego para revisar ese lugar exacto.",
     lgClosed: "Agua de playa cerrada", lgAdvisory: "Aviso o advertencia del agua", seeBrief: "Ver el informe completo", pin: "este punto",
-    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa necesita un navegador más nuevo, así que aquí están los lugares en una lista.",
+    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa necesita un navegador más nuevo, así que aquí están los lugares en una lista.", mapIntroList: "Toca un lugar para cambiar el informe.", placesLabel: "Lugares",
     beachStatus: { closure: "Cerrada: agua contaminada", warning: "Advertencia: bacterias sobre el límite", advisory: "Aviso: evita el contacto con el agua" },
     mapCredit: "Mapa: OpenFreeMap, OpenMapTiles, datos © colaboradores de OpenStreetMap.",
     skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
@@ -1289,7 +1296,7 @@ function answerHtml(a) {
   const by = a.answered_by === "ai" ? t().aiAnswer : a.answered_by === "rules" ? t().fromRules : "";
   const foot = [...(a.place_label && a.place_label !== placeLabel() ? [esc(a.place_label)] : []),
     ...a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`), ...(by ? [esc(by)] : [])];
-  return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p>${words(a.answer)}</p>${foot.length ? `<small>${foot.join(" · ")}</small>` : ""}`;
+  return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p><span class="sr-only">${esc(a.answer)}</span><span aria-hidden="true">${words(a.answer)}</span></p>${foot.length ? `<small>${foot.join(" · ")}</small>` : ""}`;
 }
 async function fillAnswer(box, question) {
   box.textContent = t().thinking;

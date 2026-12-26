@@ -216,8 +216,11 @@ def _alerts(c: Card, d: Today, types: tuple[str, ...], high_verdict: str = "care
         c.bump("skip" if h.severity == "extreme" else high_verdict if engine.rank(h.severity) >= engine.rank("high") else "care")
 
 
+COOL_HINT_F = 80  # below this every hour is fine, so no "coolest hour" tip
+
+
 def _coolest(c: Card, d: Today):
-    if d.hours:
+    if d.hours and max(x["temp"] for x in d.hours) >= COOL_HINT_F:
         h = min(d.hours, key=lambda x: (x["temp"], x["t"]))
         c.best = P[c.lang]["best_cool"].format(time=_t(h["t"], c.lang), temp=h["temp"])
 

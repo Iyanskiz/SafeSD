@@ -5,7 +5,7 @@ from collections import defaultdict, deque
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.briefing import templates
 from app.briefing.ask import AskAnswer, answer, is_emergency, wants_other_places
@@ -31,6 +31,7 @@ class Turn(BaseModel):
 
 
 class AskRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)  # a question of only spaces is refused
     question: str = Field(min_length=2, max_length=300)
     place_id: str | None = None
     lat: float | None = None
