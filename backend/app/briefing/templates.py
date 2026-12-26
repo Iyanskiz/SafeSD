@@ -5,7 +5,7 @@ from datetime import datetime
 
 from app.models import Hazard, Place
 from app.rules import engine
-from app.timefmt import date_text, span_text, time_text, when_updated
+from app.timefmt import date_text, span_text, time_text
 
 TEMPLATES: dict[str, dict[str, str]] = {
     "HEAT_ALERT_STAY_COOL": {

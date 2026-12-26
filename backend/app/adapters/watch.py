@@ -6,6 +6,7 @@ import logging
 import statistics
 from datetime import datetime, timedelta
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
@@ -13,9 +14,11 @@ from app.adapters import threats
 from app.config import get_settings, is_demo
 from app.models import Place
 from app.rules import engine
-from app.sources import SourceUnavailable, cached, request
+from app.sources import SourceUnavailable, cached, current_now, request
+from app.timefmt import time_text
 
 log = logging.getLogger("safesd.watch")
+PT = ZoneInfo("America/Los_Angeles")
 
 Level = Literal["green", "yellow", "red", "info"]
 
@@ -114,7 +117,8 @@ async def surf_card(place: Place, lang: str) -> WatchCard | None:
     async def get():
         r = await request("GET", url)
         return r.text[:4000]
-    res = await cached("ndbc", f"ndbc:{station}", get, refresh=timedelta(minutes=30), max_age=timedelta(hours=3))
+    res = await cached("ndbc", f"ndbc:{station}", get, refresh=timedelta(minutes=30), max_age=timedelta(hours=3),
+                       fixture=f"ndbc_{station}.json")
     wvht = dpd = None
     for line in res.data.splitlines():
         if line.startswith("#") or not line.strip():
@@ -127,7 +131,7 @@ async def surf_card(place: Place, lang: str) -> WatchCard | None:
     if wvht is None:
         raise SourceUnavailable("ndbc: no wave height")
     level = "red" if wvht >= 8 else "yellow" if wvht >= 5 else "green"
-    words = tr(lang, "big" if wvht >= 8 else "moderate" if wvht >= 4 else "small", "grandes" if wvht >= 8 else "moderadas" if wvht >= 4 else "pequeñas")
+    words = tr(lang, "big" if wvht >= 8 else "moderate" if wvht >= 5 else "small", "grandes" if wvht >= 8 else "moderadas" if wvht >= 5 else "pequeñas")
     per = tr(lang, f" every {dpd:.0f} s", f" cada {dpd:.0f} s") if dpd else ""
     return WatchCard(id="surf", kind="surf", level=level, title=tr(lang, "Surf", "Oleaje"), value=f"{wvht:.0f} ft{per}",
                      detail=tr(lang, f"Waves are {words} at the {name} buoy. Swim near a lifeguard.",
@@ -144,21 +148,24 @@ async def uv_card(place: Place, lang: str) -> WatchCard:
             "latitude": place.lat, "longitude": place.lon, "daily": "uv_index_max", "hourly": "uv_index",
             "forecast_days": 1, "timezone": "America/Los_Angeles"})
         return r.json()
-    res = await cached("open_meteo_uv", f"uv:{place.lat},{place.lon}", get, refresh=timedelta(hours=2), max_age=timedelta(hours=12))
+    res = await cached("open_meteo_uv", f"uv:{place.lat},{place.lon}", get, refresh=timedelta(hours=2), max_age=timedelta(hours=12),
+                       fixture="openmeteo_uv.json")
     uv = ((res.data.get("daily") or {}).get("uv_index_max") or [None])[0]
     if uv is None:
         raise SourceUnavailable("uv: no value")
     hours = (res.data.get("hourly") or {})
-    strong = [t[11:16] for t, v in zip(hours.get("time", []), hours.get("uv_index", [])) if v is not None and v >= 6]
+    now_hm = current_now().astimezone(PT).strftime("%H:00")
+    strong = [t[11:16] for t, v in zip(hours.get("time", []), hours.get("uv_index", []))
+              if v is not None and v >= 6 and t[11:16] >= now_hm]  # only hours still ahead today
     level = "red" if uv >= 8 else "yellow" if uv >= 6 else "green"
     band = tr(lang, "very high" if uv >= 8 else "high" if uv >= 6 else "moderate" if uv >= 3 else "low",
               "muy alto" if uv >= 8 else "alto" if uv >= 6 else "moderado" if uv >= 3 else "bajo")
     if strong:
-        def ampm(hhmm: str) -> str:
-            h = int(hhmm[:2])
-            return f"{h % 12 or 12} {'PM' if h >= 12 else 'AM'}"
-        detail = tr(lang, f"Strongest from {ampm(strong[0])} to {ampm(strong[-1])}. Use sunscreen and shade.",
-                    f"Más fuerte de {ampm(strong[0])} a {ampm(strong[-1])}. Use protector solar y sombra.")
+        day = current_now().astimezone(PT).date().isoformat()
+        def at(hhmm: str) -> str:
+            return time_text(datetime.fromisoformat(f"{day}T{hhmm}").replace(tzinfo=PT), lang)
+        detail = tr(lang, f"Strongest from {at(strong[0])} to {at(strong[-1])}. Use sunscreen and shade.",
+                    f"Más fuerte de {at(strong[0])} a {at(strong[-1])}. Use protector solar y sombra.")
     else:
         detail = tr(lang, "Sunscreen still helps on long days outside.", "El protector solar ayuda si pasa mucho tiempo afuera.")
     return WatchCard(id="uv", kind="uv", level=level, title=tr(lang, "UV index", "Índice UV"), value=f"{uv:.0f}, {band}",

@@ -192,10 +192,6 @@ def reset_state() -> None:
     LLM_STATUS.update(last_success=None, last_error=None, last_error_at=None)
 
 
-def llm_enabled() -> bool:
-    return get_provider() is not None
-
-
 def _mark(ok: bool, err: str | None = None) -> None:
     if ok:
         LLM_STATUS["last_success"] = utcnow().isoformat()
@@ -233,6 +229,7 @@ BRIEFING_SYSTEM = """You write short, calm safety briefings for San Diego reside
 Use ONLY the JSON provided. Do not add facts, numbers, times, or places that are not in it.
 Rewrite each line so it reads naturally and plainly, at about an 8th grade reading level, with no exaggeration.
 Keep every number, time and place name exactly as given. Do not change how serious anything sounds.
+Keep the alert's own word (advisory, watch, warning, statement). Never say something is happening if the line only says it may happen.
 If a source is marked stale, keep saying so plainly.
 Do not give medical or evacuation instructions beyond what the lines already say.
 Each line under 25 words. Write in {language}.

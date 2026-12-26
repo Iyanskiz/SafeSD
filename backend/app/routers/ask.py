@@ -5,7 +5,7 @@ from collections import defaultdict, deque
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.briefing import templates
 from app.briefing.ask import AskAnswer, answer, is_emergency, wants_other_places
@@ -31,6 +31,7 @@ class Turn(BaseModel):
 
 
 class AskRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)  # a question of only spaces is refused
     question: str = Field(min_length=2, max_length=300)
     place_id: str | None = None
     lat: float | None = None
@@ -42,15 +43,19 @@ class AskRequest(BaseModel):
 
 
 def client_key(request: Request) -> str:
-    # behind vercel / a proxy the real address is the first x-forwarded-for entry
-    fwd = request.headers.get("x-forwarded-for", "")
-    return fwd.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    # vercel sets x-real-ip itself, so a client can't fake it; x-forwarded-for is the fallback behind other proxies
+    real = request.headers.get("x-real-ip", "").strip()
+    fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return real or fwd or (request.client.host if request.client else "unknown")
 
 
 def allow(key: str) -> bool:
     """simple sliding window, in memory. good enough for one demo server"""
     limit = get_settings().ask_per_hour
     now = time.monotonic()
+    if len(_hits) > 5000:  # forget addresses with no question in the last hour, so memory stays small
+        for k in [k for k, v in _hits.items() if not v or now - v[-1] > 3600]:
+            del _hits[k]
     q = _hits[key]
     while q and now - q[0] > 3600:
         q.popleft()

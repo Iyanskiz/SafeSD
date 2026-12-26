@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Txt as Text } from "../../components/Txt";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
