@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from "react-native";
 import { Txt as Text } from "../components/Txt";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -63,11 +63,13 @@ export default function Ask() {
         <Text style={s.intro}>{t("ask.intro")}</Text>
 
         <Text style={s.label}>{t("ask.asking", { place: activePlace?.label ?? "" })}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-          {chips.map((p) => (
-            <Chip key={p.id} label={p.label} selected={p.id === activePlace?.id} fg={colors.blue} bg={colors.white} onPress={() => update({ activePlaceId: p.id })} />
-          ))}
-        </ScrollView>
+        {chips.length > 1 && (  // with one saved place the label already names it, so no picker
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+            {chips.map((p) => (
+              <Chip key={p.id} label={p.label} selected={p.id === activePlace?.id} fg={colors.blue} bg={colors.white} onPress={() => update({ activePlaceId: p.id })} />
+            ))}
+          </ScrollView>
+        )}
 
         {msgs.length === 0 && (
           <View accessibilityRole="list">

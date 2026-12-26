@@ -55,5 +55,5 @@ PREVIEW = Path(__file__).parent / "static" / "index.html"
 
 @app.get("/", include_in_schema=False)
 async def preview():
-    # quick web preview of the briefing until the mobile app is ready
+    # the website: one static page that calls the same api as the phone app
     return FileResponse(PREVIEW)

@@ -17,7 +17,6 @@ Verdict = Literal["go", "care", "skip", "na"]
 ORDER = ["go", "care", "skip"]
 ACTIVITIES: list[str] = ["beach", "surf", "dog", "exercise", "kids", "sensitive"]
 
-PAVEMENT_OK_F = 80  # under this, a sunny walk on asphalt is fine for most dogs
 DOG_HOT_F = 85
 RUN_HOT_F = 90
 

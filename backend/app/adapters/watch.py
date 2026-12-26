@@ -15,6 +15,7 @@ from app.config import get_settings, is_demo
 from app.models import Place
 from app.rules import engine
 from app.sources import SourceUnavailable, cached, current_now, request
+from app.timefmt import time_text
 
 log = logging.getLogger("safesd.watch")
 PT = ZoneInfo("America/Los_Angeles")
@@ -160,11 +161,11 @@ async def uv_card(place: Place, lang: str) -> WatchCard:
     band = tr(lang, "very high" if uv >= 8 else "high" if uv >= 6 else "moderate" if uv >= 3 else "low",
               "muy alto" if uv >= 8 else "alto" if uv >= 6 else "moderado" if uv >= 3 else "bajo")
     if strong:
-        def ampm(hhmm: str) -> str:
-            h = int(hhmm[:2])
-            return f"{h % 12 or 12} {'PM' if h >= 12 else 'AM'}"
-        detail = tr(lang, f"Strongest from {ampm(strong[0])} to {ampm(strong[-1])}. Use sunscreen and shade.",
-                    f"Más fuerte de {ampm(strong[0])} a {ampm(strong[-1])}. Use protector solar y sombra.")
+        day = current_now().astimezone(PT).date().isoformat()
+        def at(hhmm: str) -> str:
+            return time_text(datetime.fromisoformat(f"{day}T{hhmm}").replace(tzinfo=PT), lang)
+        detail = tr(lang, f"Strongest from {at(strong[0])} to {at(strong[-1])}. Use sunscreen and shade.",
+                    f"Más fuerte de {at(strong[0])} a {at(strong[-1])}. Use protector solar y sombra.")
     else:
         detail = tr(lang, "Sunscreen still helps on long days outside.", "El protector solar ayuda si pasa mucho tiempo afuera.")
     return WatchCard(id="uv", kind="uv", level=level, title=tr(lang, "UV index", "Índice UV"), value=f"{uv:.0f}, {band}",

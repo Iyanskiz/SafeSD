@@ -192,10 +192,6 @@ def reset_state() -> None:
     LLM_STATUS.update(last_success=None, last_error=None, last_error_at=None)
 
 
-def llm_enabled() -> bool:
-    return get_provider() is not None
-
-
 def _mark(ok: bool, err: str | None = None) -> None:
     if ok:
         LLM_STATUS["last_success"] = utcnow().isoformat()

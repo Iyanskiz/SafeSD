@@ -70,12 +70,14 @@ export default function Home() {
           {t("home.todayIn")} {activePlace?.label}
         </Text>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} accessibilityLabel={t("tabs.places")}>
-          {chips.map((p) => (
-            <Chip key={p.id} label={p.label} selected={p.id === activePlace?.id} fg={fg} bg={colors.white} large
-              onPress={() => update({ activePlaceId: p.id })} />
-          ))}
-        </ScrollView>
+        {chips.length > 1 ? (  // with one saved place the heading already names it
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} accessibilityLabel={t("tabs.places")}>
+            {chips.map((p) => (
+              <Chip key={p.id} label={p.label} selected={p.id === activePlace?.id} fg={fg} bg={colors.white} large
+                onPress={() => update({ activePlaceId: p.id })} />
+            ))}
+          </ScrollView>
+        ) : <View style={{ height: 12 }} />}
 
         {(settings.demo || briefing?.demo_mode) && (
           <Text style={s.demoTag} accessibilityRole="text">{t("common.demoTag")}</Text>
