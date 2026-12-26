@@ -165,7 +165,7 @@ async def uv_card(place: Place, lang: str) -> WatchCard:
         def at(hhmm: str) -> str:
             return time_text(datetime.fromisoformat(f"{day}T{hhmm}").replace(tzinfo=PT), lang)
         detail = tr(lang, f"Strongest from {at(strong[0])} to {at(strong[-1])}. Use sunscreen and shade.",
-                    f"Más fuerte de {at(strong[0])} a {at(strong[-1])}. Use protector solar y sombra.")
+                    f"Más fuerte entre {at(strong[0])} y {at(strong[-1])}: use protector solar y sombra.")
     else:
         detail = tr(lang, "Sunscreen still helps on long days outside.", "El protector solar ayuda si pasa mucho tiempo afuera.")
     return WatchCard(id="uv", kind="uv", level=level, title=tr(lang, "UV index", "Índice UV"), value=f"{uv:.0f}, {band}",
