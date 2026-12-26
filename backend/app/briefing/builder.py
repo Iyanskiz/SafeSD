@@ -27,6 +27,10 @@ def pick_items(hazards: list[Hazard], profile: Profile) -> list[tuple[Hazard, st
     # an official heat alert beats our own forecast based heat line
     if any(h.kind == "nws_alert" and h.type == "heat" for h, _ in picked):
         picked = [(h, c) for h, c in picked if h.kind != "forecast_temp"]
+    # a warning already covers the watch for the same event
+    warned = {h.title.removesuffix(" Warning") for h, _ in picked if h.kind == "nws_alert" and h.title.endswith(" Warning")}
+    picked = [(h, c) for h, c in picked
+              if not (h.kind == "nws_alert" and h.title.endswith(" Watch") and h.title.removesuffix(" Watch") in warned)]
     # worst first, official alerts first within the same severity
     picked.sort(key=lambda x: (-engine.rank(x[0].severity), not x[0].is_official_alert))
     return picked[:MAX_ITEMS]
@@ -42,7 +46,8 @@ def build_briefing(place: Place, profile: Profile, hazards: list[Hazard], source
                           text=templates.render(code, h, place, lang, now)) for h, code in picked]
     if not items:
         items = [BriefingItem(hazard_id="all-clear", type="other", severity="info", advice_code="ALL_CLEAR",
-                              text=templates.render("ALL_CLEAR", None, place, lang, now))]
+                              text=" ".join([templates.render("ALL_CLEAR", None, place, lang, now)]
+                                            + [f for h in hazards if h.kind in ("forecast_temp", "aqi") and (f := templates.fact(h, lang))]))]
 
     overall = engine.overall([i.severity for i in items])
     tops = []

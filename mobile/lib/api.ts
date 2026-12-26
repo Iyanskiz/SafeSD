@@ -29,6 +29,19 @@ async function request<T>(path: string, init: RequestInit, timeout: number): Pro
   }
 }
 
+// insights and the watch list are asked for right after the briefing. starting them together and sharing the
+// answer for a short while means Today doesn't wait for three requests one after another
+const shared = new Map<string, { at: number; p: Promise<unknown> }>();
+const SHARE_MS = 30000;
+function sharedGet<T>(path: string): Promise<T> {
+  const hit = shared.get(path);
+  if (hit && Date.now() - hit.at < SHARE_MS) return hit.p as Promise<T>;
+  const p = request<T>(path, {}, TIMEOUT_MS);
+  shared.set(path, { at: Date.now(), p });
+  p.catch(() => shared.delete(path));
+  return p;
+}
+
 function qs(params: Record<string, string | undefined>): string {
   const q = Object.entries(params)
     .filter(([, v]) => v !== undefined && v !== "")
@@ -50,10 +63,10 @@ export const getHazards = (p: SavedPlace, demo: boolean) =>
   request<HazardsResponse>(`/hazards${qs({ ...where(p), demo: demo ? "true" : undefined })}`, {}, TIMEOUT_MS);
 
 export const getInsights = (p: SavedPlace, lang: Lang, demo: boolean) =>
-  request<Insights>(`/insights${qs({ ...where(p), lang, demo: demo ? "true" : undefined })}`, {}, TIMEOUT_MS);
+  sharedGet<Insights>(`/insights${qs({ ...where(p), lang, demo: demo ? "true" : undefined })}`);
 
 export const getWatch = (p: SavedPlace, lang: Lang, demo: boolean) =>
-  request<WatchResponse>(`/watch${qs({ ...where(p), lang, demo: demo ? "true" : undefined })}`, {}, TIMEOUT_MS);
+  sharedGet<WatchResponse>(`/watch${qs({ ...where(p), lang, demo: demo ? "true" : undefined })}`);
 
 export const getPresets = () => request<ApiPlace[]>("/places/presets", {}, TIMEOUT_MS);
 

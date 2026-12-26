@@ -279,6 +279,10 @@ TOPIC_NAMES = {
     "beach_hazard": {"en": "beach hazard", "es": "peligros de playa"}, "tide": {"en": "tide", "es": "marea"},
     "wind": {"en": "wind", "es": "viento"}, "fire_weather": {"en": "fire weather", "es": "riesgo de incendio"},
     "flood": {"en": "flood", "es": "inundación"}, "other": {"en": "other", "es": "otras"},
+    "fire": {"en": "wildfires", "es": "incendios"}, "earthquake": {"en": "earthquakes", "es": "sismos"},
+    "tsunami": {"en": "tsunami", "es": "tsunami"}, "uv": {"en": "UV", "es": "UV"},
+    "border": {"en": "border waits", "es": "espera en la frontera"}, "shelter": {"en": "shelters", "es": "refugios"},
+    "drought": {"en": "drought", "es": "sequía"},
 }
 
 

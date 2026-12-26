@@ -25,6 +25,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html.big { font-size: 118%; }
 @media (pointer: fine) { html { overscroll-behavior: none; } }
 body {
   margin: 0; font-family: "Roundo", ui-rounded, system-ui, sans-serif; font-size: var(--step-body);
@@ -790,6 +791,34 @@ body { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
   .wcard, .wcard .wdot::after, .watch.loading .wgrid:empty::before { animation: none; }
 }
+/* calm pass: one answer first, the rest a tap away */
+.items li.more-btn, .today[data-level] .items li.more-btn { background: none; border: 0; box-shadow: none; padding: 0; transform: none; }
+.linkbtn { appearance: none; background: none; border: 0; padding: 8px 0; font: inherit; font-weight: 600; font-size: var(--step-small); color: var(--brand-deep, #1f2fbf); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.today[data-ink] .linkbtn { color: inherit; }
+.tuck > summary { cursor: pointer; list-style: none; font-weight: 600; font-size: var(--step-small); padding: 10px 0; display: flex; align-items: center; gap: 8px; }
+.tuck > summary::-webkit-details-marker { display: none; }
+.tuck > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s var(--ease); }
+.tuck[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.ready-box { margin-top: 28px; border-top: 1px solid var(--line); }
+.ready-box > summary { font-size: var(--step-body); padding: 16px 0; }
+.allclear { margin-top: 12px; padding: 16px 20px; border-radius: 22px; background: color-mix(in srgb, var(--safe) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--safe) 22%, transparent); }
+.allclear p { display: flex; align-items: baseline; gap: 10px; font-weight: 600; line-height: 1.4; }
+.allclear .acnames { font-weight: 400; color: var(--soft); font-size: var(--step-small); margin-top: 4px; padding-left: 18px; }
+.allclear .acdot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--safe); transform: translateY(-1px); }
+.allclear .linkbtn { margin-left: 18px; }
+.wgrid:has(> article:not([hidden])) + .allclear { margin-top: 10px; }
+.wgrid:not(:has(> article:not([hidden]))) { margin-top: 0; }
+#srcBox { margin-top: 4px; }
+.maplist { display: none; list-style: none; padding: 0; margin: 20px 0 0; gap: 8px; }
+.mapsec.nomap .maplist { display: grid; }
+.maplist button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
+.maplist button:active { transform: scale(.98); }
+.maplist button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.maplist .pin-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.maplist [data-level="green"] .pin-dot { background: var(--safe); } .maplist [data-level="yellow"] .pin-dot { background: var(--care); } .maplist [data-level="red"] .pin-dot { background: var(--danger); }
+.maplist em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--soft); font-size: var(--step-small); }
+.mapcredit { font-size: .75rem; color: var(--muted); margin-top: 8px; }
+.mapcredit a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .rise { opacity: 1; transform: none; transition: none; }
@@ -866,9 +895,10 @@ body { background: var(--bg); }
             <button type="button" data-mode="live" aria-pressed="true"><span data-i18n="live">Live data</span></button>
             <button type="button" data-mode="demo" aria-pressed="false"><span data-i18n="demo">Demo scenario</span></button>
           </div>
+          <div class="mode" style="margin-top:10px"><button type="button" id="bigText" aria-pressed="false"><span data-i18n="bigText">Large text</span></button></div>
           <span class="demo-tag" id="demoTag" hidden data-i18n="demoTag">Demo data, not today's</span>
         </div>
-        <div class="sources" id="sources"></div>
+        <details class="tuck" id="srcBox"><summary id="srcSum">Sources</summary><div class="sources" id="sources"></div></details>
         <p class="disc" id="disc">SafeSD does not replace official alerts. Follow AlertSanDiego and evacuation orders. In an emergency call 911.</p>
       </div>
     </div>
@@ -878,8 +908,8 @@ body { background: var(--bg); }
     <h2 id="watch-h" class="rise" data-i18n="watchH">What we're watching</h2>
     <p class="watch-intro rise" style="--d:1" data-i18n="watchIntro">Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.</p>
     <div class="wgrid" id="wgrid" aria-live="polite"></div>
-    <h3 class="ready-h rise" data-i18n="readyH">Be ready</h3>
-    <ul class="ready" id="ready"></ul>
+    <div class="allclear" id="allclear" hidden></div>
+    <details class="tuck ready-box rise"><summary id="readySum">Be ready</summary><ul class="ready" id="ready"></ul></details>
   </section>
 
   <section class="plans" id="plans" data-ink="light" aria-labelledby="plans-h">
@@ -913,6 +943,8 @@ body { background: var(--bg); }
     </div>
     <div class="map-wrap">
       <div id="map" role="region" data-i18n-label="mapH" aria-label="Map"></div>
+      <ul class="maplist" id="mapList" aria-label="Places"></ul>
+      <p class="mapcredit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors, OpenFreeMap</p>
       <div class="map-card" id="mapCard" aria-live="polite">
         <span class="now-place" id="mcPlace">Imperial Beach</span>
         <span class="now-level" id="mcLevel" data-level="green">Checking…</span>
@@ -946,20 +978,22 @@ body { background: var(--bg); }
   <section class="how" id="how" data-ink="light" aria-labelledby="how-h">
     <h2 id="how-h" class="rise" data-i18n="howH">How it decides</h2>
     <ol class="stages" style="list-style:none;padding:0">
-      <li class="stage rise" style="--d:1"><div class="seg" data-i18n="s1d">Every 5 minutes</div><p data-i18n="s1">First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.</p></li>
+      <li class="stage rise" style="--d:1"><div class="seg" data-i18n="s1d">When you check</div><p data-i18n="s1">First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.</p></li>
       <li class="stage rise" style="--d:2"><div class="seg" data-i18n="s2d">Instantly</div><p data-i18n="s2">Then fixed rules set each level. No AI decides how serious anything is.</p></li>
       <li class="stage rise" style="--d:3"><div class="seg" data-i18n="s3d">Under 3 seconds</div><p data-i18n="s3">Next, AI puts the facts in plain words. Serious warnings keep their reviewed wording.</p></li>
-      <li class="stage rise" style="--d:4"><div class="seg" data-i18n="s4d">7 AM</div><p data-i18n="s4">Last, your briefing is ready before you head out.</p></li>
+      <li class="stage rise" style="--d:4"><div class="seg" data-i18n="s4d">Before you go</div><p data-i18n="s4">Last, you get one briefing. The phone app can remind you each morning.</p></li>
     </ol>
   </section>
 
   <section class="list" id="sources-list" data-ink="light" aria-labelledby="list-h">
     <h2 id="list-h" class="rise" data-i18n="listH">Where every word comes from</h2>
-    <p class="lede rise" style="--d:1" data-i18n="listLede">Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.</p>
-    <table class="rise" style="--d:2">
+    <p class="lede rise" style="--d:1" data-i18n="listLede">Public data sources, checked when you ask. If one goes quiet, the briefing says how old its data is instead of guessing.</p>
+    <details class="tuck rise" style="--d:2"><summary data-i18n="tableSum">See the sources and when each was checked</summary>
+    <table>
       <thead><tr><th scope="col" data-i18n="thSource">Source</th><th scope="col" data-i18n="thWhat">What it tells you</th><th scope="col" data-i18n="thOften">Refreshed</th><th scope="col" data-i18n="thLast">Last checked</th></tr></thead>
       <tbody id="srcRows"></tbody>
     </table>
+    </details>
     <figure class="coast rise" style="--d:1">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Tijuana_River_Estuary.jpg/1280px-Tijuana_River_Estuary.jpg"
            width="1280" height="853" loading="lazy" alt="The Tijuana River estuary wetlands meeting the Pacific, just south of Imperial Beach.">
@@ -1018,14 +1052,16 @@ document.documentElement.classList.add("js");
 const ACTS = ["beach", "surf", "dog", "exercise", "kids", "sensitive"];
 const T = {
   en: {
-    watchH: "What we're watching", watchIntro: "Fires, quakes, surf, sun, shelters and more, checked from public sources for this place.", readyH: "Be ready", watchErr: "The watch list couldn't load. Try again in a moment.",
+    bigText: "Large text", watchH: "What we're watching", watchIntro: "Only what needs your attention shows here. Everything else is checked and fine.", readyH: "Be ready",
+    moreItems: n => `Show ${n} more`, lessItems: "Show less", srcSum: n => `Sources (${n})`, readySum: n => `Be ready: ${n} official links`, tableSum: "See the sources and when each was checked",
+    allClear: names => `All clear: ${names}`, quiet: "Nothing unusual nearby right now.", seeAll: "See details", hideAll: "Hide details", watchErr: "The watch list couldn't load. Try again in a moment.",
     plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
     planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.", noBestSkip: "Not today.",
     planQ: { beach: "Is it a good day to swim here?", surf: "Is it a good day to surf here?", dog: "Is it safe to walk my dog today?",
              exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
     mapH: "The whole coast, right now", mapIntro: "Tap a place to switch the briefing. Tap anywhere else in San Diego County to check that exact spot.",
     lgClosed: "Beach water closed", lgAdvisory: "Water advisory or warning", seeBrief: "See the full briefing", pin: "this spot",
-    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map couldn't load. Pick a place in the briefing instead.",
+    outside: "SafeSD only covers San Diego County. Tap somewhere inside it.", mapFail: "The map needs a newer browser, so here are the places as a list.",
     beachStatus: { closure: "Closed: polluted water", warning: "Warning: bacteria above state limits", advisory: "Advisory: avoid water contact" },
     mapCredit: "Map: OpenFreeMap, OpenMapTiles, data © OpenStreetMap contributors.",
     skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
@@ -1042,18 +1078,18 @@ const T = {
     ownLabel: "Your own question", askBtn: "Ask SafeSD", ph: "Is the water safe at Mission Beach…", phShort: "Ask about today…",
     thinking: "Checking the data…", askErr: "Couldn't get an answer. Try again in a moment.", aiAnswer: "AI answer",
     askToday: "Ask about today", sheetH: "Ask about", send: "Ask", close: "Close", sugsLabel: "Suggested questions",
-    sheetPh: "Ask about the water, air, heat or tides…", fromRules: "from the rules", nowAsking: "Now asking about",
+    sheetPh: "Ask about water, air, heat, fires, quakes or the border…", fromRules: "from the rules", nowAsking: "Now asking about",
     aiOn: "AI writes the answers, using only today's data.", aiOff: "AI is off right now, so answers come straight from the rules and today's data.",
     cards: [["Swimming", "Is it safe to swim today?"], ["Dogs", "Can I walk my dog on the beach?"], ["Air", "How's the air for a run?"], ["Heat", "Will it be too hot this afternoon?"], ["Tides", "When is high tide today?"]],
     towerCap: "Tower 19, Mission Beach. Photo: RightCowLeftCoast, CC BY-SA 4.0.",
-    howH: "How it decides", s1d: "Every 5 minutes", s2d: "Instantly", s3d: "Under 3 seconds", s4d: "7 AM",
+    howH: "How it decides", s1d: "On each visit", s2d: "Instantly", s3d: "Under 3 seconds", s4d: "Before you go",
     s1: "First, it pulls official data: NWS alerts and forecast, County beach tests, NOAA tides, air quality.",
     s2: "Then fixed rules set each level. No AI decides how serious anything is.",
     s3: "Next, AI puts the facts in plain words. Serious warnings keep their reviewed wording.",
-    s4: "Last, your briefing is ready before you head out.",
-    listH: "Where every word comes from", listLede: "Five public sources, checked on a schedule. If one goes quiet, the briefing says how old its data is instead of guessing.",
+    s4: "Last, you get one briefing. The phone app can remind you each morning.",
+    listH: "Where every word comes from", listLede: "Public data sources, checked when you ask. If one goes quiet, the briefing says how old its data is instead of guessing.",
     thSource: "Source", thWhat: "What it tells you", thOften: "Refreshed", thLast: "Last checked", notYet: "on next request",
-    rows: [["nws_alerts", "NWS alerts", "Heat, flood, fire weather, surf, rip currents", "Every 5 min"],
+    rows: [["nws_alerts", "NWS alerts", "Heat, flood, fire weather, surf, rip currents", "Every 5 min or more"],
            ["nws_forecast", "NWS forecast", "Today's high and the hottest hours", "Hourly"],
            ["county_beach", "SD County DEH", "Beach closures and water advisories", "Every 3 h"],
            ["open_meteo_aq", "Air quality", "AQI for running, kids and asthma", "Hourly"],
@@ -1065,14 +1101,16 @@ const T = {
     credits: "Photos via Wikimedia Commons: Tony Webster (CC BY 2.0), Isai Ramos (CC0), RightCowLeftCoast (CC BY-SA 4.0), Osbomb (CC BY 2.0), Dirk Hansen (CC BY-SA 3.0).",
   },
   es: {
-    watchH: "Lo que vigilamos", watchIntro: "Incendios, sismos, oleaje, sol, refugios y más, revisados en fuentes públicas para este lugar.", readyH: "Esté preparado", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
+    bigText: "Letra grande", watchH: "Lo que vigilamos", watchIntro: "Aquí solo aparece lo que necesita su atención. Todo lo demás está revisado y bien.", readyH: "Esté preparado",
+    moreItems: n => `Ver ${n} más`, lessItems: "Ver menos", srcSum: n => `Fuentes (${n})`, readySum: n => `Esté preparado: ${n} enlaces oficiales`, tableSum: "Ver las fuentes y cuándo se revisó cada una",
+    allClear: names => `Todo bien: ${names}`, quiet: "Nada fuera de lo normal cerca ahora.", seeAll: "Ver detalles", hideAll: "Ocultar detalles", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
     plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
     planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.", noBestSkip: "Hoy no.",
     planQ: { beach: "¿Es buen día para nadar aquí?", surf: "¿Es buen día para surfear aquí?", dog: "¿Es seguro pasear a mi perro hoy?",
              exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
     mapH: "Toda la costa, ahora mismo", mapIntro: "Toca un lugar para cambiar el informe. Toca cualquier otro punto del condado de San Diego para revisar ese lugar exacto.",
     lgClosed: "Agua de playa cerrada", lgAdvisory: "Aviso o advertencia del agua", seeBrief: "Ver el informe completo", pin: "este punto",
-    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa no cargó. Elige un lugar en el informe.",
+    outside: "SafeSD solo cubre el condado de San Diego. Toca un punto dentro.", mapFail: "El mapa necesita un navegador más nuevo, así que aquí están los lugares en una lista.",
     beachStatus: { closure: "Cerrada: agua contaminada", warning: "Advertencia: bacterias sobre el límite", advisory: "Aviso: evita el contacto con el agua" },
     mapCredit: "Mapa: OpenFreeMap, OpenMapTiles, datos © colaboradores de OpenStreetMap.",
     skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
@@ -1089,18 +1127,18 @@ const T = {
     ownLabel: "Tu propia pregunta", askBtn: "Preguntar", ph: "¿Está limpia el agua en Mission Beach…", phShort: "Pregunta sobre hoy…",
     thinking: "Revisando los datos…", askErr: "No se pudo obtener una respuesta. Intenta de nuevo en un momento.", aiAnswer: "respuesta con IA",
     askToday: "Pregunta sobre hoy", sheetH: "Pregunta sobre", send: "Preguntar", close: "Cerrar", sugsLabel: "Preguntas sugeridas",
-    sheetPh: "Pregunta sobre el agua, el aire, el calor o las mareas…", fromRules: "según las reglas", nowAsking: "Ahora preguntas sobre",
+    sheetPh: "Pregunta sobre el agua, el aire, el calor, incendios, sismos o la frontera…", fromRules: "según las reglas", nowAsking: "Ahora preguntas sobre",
     aiOn: "La IA escribe las respuestas, solo con los datos de hoy.", aiOff: "La IA está apagada, así que las respuestas salen directo de las reglas y los datos de hoy.",
     cards: [["Nadar", "¿Es seguro nadar hoy?"], ["Perros", "¿Puedo pasear a mi perro en la playa?"], ["Aire", "¿Cómo está el aire para correr?"], ["Calor", "¿Hará demasiado calor en la tarde?"], ["Mareas", "¿A qué hora es la marea alta hoy?"]],
     towerCap: "Torre 19, Mission Beach. Foto: RightCowLeftCoast, CC BY-SA 4.0.",
-    howH: "Cómo decide", s1d: "Cada 5 minutos", s2d: "Al instante", s3d: "Menos de 3 segundos", s4d: "7 AM",
+    howH: "Cómo decide", s1d: "Cuando consultas", s2d: "Al instante", s3d: "Menos de 3 segundos", s4d: "Antes de salir",
     s1: "Primero, toma datos oficiales: alertas y pronóstico del NWS, pruebas de playa del Condado, mareas de NOAA, calidad del aire.",
     s2: "Luego, reglas fijas ponen cada nivel. Ninguna IA decide qué tan grave es algo.",
     s3: "Después, la IA lo pone en palabras simples. Las alertas graves mantienen su texto revisado.",
-    s4: "Al final, tu informe está listo antes de salir.",
-    listH: "De dónde sale cada palabra", listLede: "Cinco fuentes públicas, revisadas con horario. Si una deja de responder, el informe dice qué tan viejos son sus datos.",
+    s4: "Al final, recibes un solo informe. La app del teléfono puede recordártelo cada mañana.",
+    listH: "De dónde sale cada palabra", listLede: "Fuentes públicas, revisadas cuando consultas. Si una deja de responder, el informe dice qué tan viejos son sus datos.",
     thSource: "Fuente", thWhat: "Qué te dice", thOften: "Se actualiza", thLast: "Última revisión", notYet: "en la próxima consulta",
-    rows: [["nws_alerts", "Alertas del NWS", "Calor, inundación, incendios, oleaje, corrientes", "Cada 5 min"],
+    rows: [["nws_alerts", "Alertas del NWS", "Calor, inundación, incendios, oleaje, corrientes", "Cada 5 min o más"],
            ["nws_forecast", "Pronóstico del NWS", "La máxima de hoy y las horas de más calor", "Cada hora"],
            ["county_beach", "Condado de SD (DEH)", "Playas cerradas y avisos de agua", "Cada 3 h"],
            ["open_meteo_aq", "Calidad del aire", "AQI para correr, niños y asma", "Cada hora"],
@@ -1180,7 +1218,7 @@ async function load() {
   syncUrl(); $("out").classList.add("busy"); today.setAttribute("aria-busy", "true");
   const label = placeLabel();
   for (const id of ["placeName", "sheetPlace", "nowPlace", "mcPlace"]) $(id).textContent = label;
-  markPressed(); placeSpot(); loadInsights(my); loadWatch(my);
+  markPressed(); placeSpot(); if (cardsFor !== placeKey()) renderCards(); loadInsights(my); loadWatch(my);
   const q = new URLSearchParams({ ...placeQuery(), lang: state.lang, activities: [...state.acts].join(",") });
   if (state.mode === "demo") q.set("demo", "true");
   try {
@@ -1196,7 +1234,12 @@ async function load() {
     $("mapNote").textContent = "";
     if (spotMarker) spotMarker.getElement().querySelector(".pin").dataset.level = b.overall;
     const card = $("mapCard"); card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
-    $("items").innerHTML = b.items.map((i, n) => `<li data-sev="${esc(i.severity)}" style="--i:${n}">${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("");
+    const SHOW = 2, extra = Math.max(0, b.items.length - SHOW);
+    $("items").innerHTML = b.items.map((i, n) => `<li data-sev="${esc(i.severity)}" style="--i:${n}"${n >= SHOW ? ' class="more" hidden' : ""}>${esc(i.text)}<span class="meta">${esc(t().types[i.type] || i.type)} · ${esc(t().sev[i.severity] || i.severity)}${i.text_source === "ai" ? ` · ${esc(t().ai)}` : ""}</span></li>`).join("")
+      + (extra ? `<li class="more-btn"><button type="button" class="linkbtn" aria-expanded="false">${esc(t().moreItems(extra))}</button></li>` : "");
+    const mb = $("items").querySelector(".more-btn button");
+    if (mb) mb.onclick = () => { const open = mb.getAttribute("aria-expanded") !== "true"; mb.setAttribute("aria-expanded", open); $("items").querySelectorAll("li.more").forEach(li => li.hidden = !open); mb.textContent = open ? t().lessItems : t().moreItems(extra); };
+    $("srcSum").textContent = t().srcSum(b.sources.length);
     $("sources").innerHTML = b.sources.map(s => `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(t().checked)} ${esc(ago(s.fetched_at))}${s.is_stale ? ` · ${esc(t().stale)}` : ""}</div>`).join("");
     $("disc").textContent = b.disclaimer;
     lastSources = b.sources;
@@ -1213,8 +1256,9 @@ async function load() {
 
 // ask sd as index cards: one open at a time, answers fetched when opened
 const answers = new Map();
-let openCard = 0;
+let openCard = 0, cardsFor = "";
 function renderCards() {
+  cardsFor = placeKey();
   $("cards").innerHTML = t().cards.map(([topic, q], i) => `
     <div class="card" style="--i:${i}" data-open="${i === openCard}">
       <span class="tab">${esc(topic)}</span>
@@ -1243,7 +1287,8 @@ async function ask(question, history = []) {
 }
 function answerHtml(a) {
   const by = a.answered_by === "ai" ? t().aiAnswer : a.answered_by === "rules" ? t().fromRules : "";
-  const foot = [...a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`), ...(by ? [esc(by)] : [])];
+  const foot = [...(a.place_label && a.place_label !== placeLabel() ? [esc(a.place_label)] : []),
+    ...a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · ${esc(ago(s.fetched_at))}`), ...(by ? [esc(by)] : [])];
   return `${a.alerts.map(x => `<p class="warn">${esc(x)}</p>`).join("")}<p>${words(a.answer)}</p>${foot.length ? `<small>${foot.join(" · ")}</small>` : ""}`;
 }
 async function fillAnswer(box, question) {
@@ -1275,6 +1320,7 @@ let lastFocus = null, threadPlace = null;
 const pretty = id => String(id || "").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const placeLabel = () => state.at ? t().pin : (state.places.find(x => x.id === state.place) || {}).label || pretty(state.place);
 function openSheet() {
+  wantHealth();
   if (document.body.classList.contains("asking")) { $("sq").focus(); return; }
   lastFocus = document.activeElement;
   document.body.classList.add("asking"); $("fab").dataset.show = "false";
@@ -1365,11 +1411,19 @@ async function loadWatch(my) {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const w = await r.json();
     if (my !== seq) return;
-    $("wgrid").innerHTML = w.cards.map((c, n) => `<article class="wcard" data-level="${esc(c.level)}" data-kind="${esc(c.kind)}" style="--i:${n}">
+    const loud = w.cards.filter(c => c.level === "red" || c.level === "yellow"), calm = w.cards.filter(c => !loud.includes(c));
+    const card = (c, n, hide) => `<article${hide ? ' hidden data-calm="1"' : ""} class="wcard" data-level="${esc(c.level)}" data-kind="${esc(c.kind)}" style="--i:${n}">
       <div class="wtop"><span class="wdot" aria-hidden="true"></span><h3>${esc(c.title)}</h3></div>
       <p class="wvalue">${esc(c.value)}</p><p class="wdetail">${esc(c.detail)}</p>
       <a class="wsrc" href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)}${c.fetched_at ? ` · ${esc(ago(c.fetched_at))}` : ""}${c.is_stale ? ` · ${esc(t().stale)}` : ""}</a>
-    </article>`).join("");
+    </article>`;
+    $("wgrid").innerHTML = loud.map((c, n) => card(c, n, false)).join("") + calm.map((c, n) => card(c, loud.length + n, true)).join("");
+    const ac = $("allclear");
+    ac.hidden = !calm.length;
+    ac.innerHTML = calm.length ? `<p><span class="acdot" aria-hidden="true"></span>${esc(loud.length ? t().allClear(calm.map(c => c.title).join(", ")) : t().quiet)}</p>${loud.length ? "" : `<p class="acnames">${esc(calm.map(c => c.title).join(" · "))}</p>`}<button type="button" class="linkbtn" aria-expanded="false" aria-controls="wgrid">${esc(t().seeAll)}</button>` : "";
+    const ab = ac.querySelector("button");
+    if (ab) ab.onclick = () => { const open = ab.getAttribute("aria-expanded") !== "true"; ab.setAttribute("aria-expanded", open); $("wgrid").querySelectorAll("[data-calm]").forEach(e => e.hidden = !open); ab.textContent = open ? t().hideAll : t().seeAll; };
+    $("readySum").textContent = t().readySum(w.links.length);
     $("ready").innerHTML = w.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(l.title)}</strong><span>${esc(l.detail)}</span></a></li>`).join("");
   } catch (e) {
     if (my !== seq) return;
@@ -1422,7 +1476,14 @@ async function loadOverview() {
   const q = new URLSearchParams({ lang: state.lang });
   if (state.mode === "demo") q.set("demo", "true");
   try { overview = await (await fetch(`/overview?${q}`)).json(); } catch (e) { overview = null; }
-  drawOverview();
+  drawOverview(); drawList();
+}
+// no WebGL (older phones, some browsers): the same places as a tappable list instead of a blank map
+function drawList() {
+  if (!$("mapsec").classList.contains("nomap") || !overview) return;
+  const ul = $("mapList");
+  ul.innerHTML = overview.places.map(p => `<li><button type="button" data-id="${esc(p.id)}" data-level="${esc(p.overall || "")}" aria-pressed="${!state.at && p.id === state.place}"><i class="pin-dot" aria-hidden="true"></i><span>${esc(p.label)}</span><em>${esc(p.overall ? t().levels[p.overall] : "…")}</em></button></li>`).join("");
+  ul.querySelectorAll("button").forEach(b => b.onclick = () => pickPlace(b.dataset.id));
 }
 // repaint the map in the page's colours: white land, blue sea, ink labels
 function recolor() {
@@ -1446,6 +1507,7 @@ function pinEl(label, level, cls = "") {
 }
 function markPressed() {
   for (const id in pinMarkers) pinMarkers[id].getElement().querySelector(".pin").setAttribute("aria-pressed", String(!state.at && id === state.place));
+  document.querySelectorAll("#mapList button").forEach(b => b.setAttribute("aria-pressed", String(!state.at && b.dataset.id === state.place)));
 }
 function drawOverview() {
   if (!mapReady || !overview) return;
@@ -1495,13 +1557,13 @@ function hasWebGL() {
   try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
 }
 async function initMap() {
-  const noMap = () => { $("mapsec").classList.add("nomap"); $("mapNote").textContent = t().mapFail; };
+  const noMap = () => { $("mapsec").classList.add("nomap"); $("mapNote").textContent = t().mapFail; drawList(); };
   if (!hasWebGL()) return noMap();
   try { await loadMapLib(); } catch (e) { return noMap(); }
   map = new maplibregl.Map({
     container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [-117.12, 32.84], zoom: 7.6,
     minZoom: 7, maxZoom: 16, maxBounds: [[-118.6, 32.0], [-115.4, 34.0]], cooperativeGestures: true,
-    dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true },
+    dragRotate: false, pitchWithRotate: false, attributionControl: false,
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -1536,7 +1598,7 @@ if ("IntersectionObserver" in window) {
 let health = null, lastSources = [];
 const BY_NAME = { nws_alerts: "NWS", nws_forecast: "NWS", open_meteo_aq: "Open-Meteo", noaa_tides: "NOAA CO-OPS", county_beach: "SD County DEH" };
 function renderRows() {
-  const src = Object.assign({}, (health && health.sources) || {});
+  const src = Object.assign({}, state.mode === "demo" ? {} : (health && health.sources) || {});
   for (const k in BY_NAME) {
     const s = lastSources.find(x => x.name === BY_NAME[k]);
     if (s && !(src[k] && src[k].last_success)) src[k] = { last_success: s.fetched_at };
@@ -1621,8 +1683,20 @@ addEventListener("DOMContentLoaded", () => {
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px", threshold: 0 }) : null;
 document.querySelectorAll(".rise").forEach(el => io && !el.closest(".hero") ? io.observe(el) : el.classList.add("in"));
 
-document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); loadOverview(); });
-$("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); loadOverview(); });
+let overviewWanted = false, healthAsked = false;
+const wantHealth = () => { if (!healthAsked) { healthAsked = true; loadHealth(); } };
+const refreshOverview = () => { if (overviewWanted) loadOverview(); };
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; applyLang(); load(); refreshOverview(); });
+$("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; pressed($("mode"), "mode", state.mode); renderCards(); load(); refreshOverview(); });
+
+function setBig(on) {
+  document.documentElement.classList.toggle("big", on);
+  $("bigText").setAttribute("aria-pressed", String(on));
+  try { localStorage.setItem("safesd-big", on ? "1" : ""); } catch (e) { /* private mode: just this visit */ }
+  placeInd($("places")); placeInd($("tabs"));
+}
+$("bigText").onclick = () => setBig(!document.documentElement.classList.contains("big"));
+try { if (localStorage.getItem("safesd-big")) setBig(true); } catch (e) { /* no storage */ }
 
 (async function init() {
   pressed($("mode"), "mode", state.mode);
@@ -1633,7 +1707,13 @@ $("mode").querySelectorAll("button").forEach(b => b.onclick = () => { state.mode
     if (!state.places.some(p => p.id === state.place)) state.place = state.places[0].id;
     renderPlaces();
   } catch (e) { /* load() shows the error */ }
-  load(); loadHealth(); loadOverview();
+  load();
+  // below the fold: fetch when the reader gets close, not on first paint
+  const later = (el, fn) => "IntersectionObserver" in window
+    ? new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: "800px 0px" }).observe(el)
+    : fn();
+  later($("mapsec"), () => { overviewWanted = true; loadOverview(); });
+  later($("ask"), wantHealth); later($("sources-list"), wantHealth);
 })();
 </script>
 </body>

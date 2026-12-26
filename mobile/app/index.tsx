@@ -14,6 +14,7 @@ import { useSettings } from "../lib/settings";
 import { colors, font, levelTheme, radius } from "../lib/theme";
 import { warnBuzz } from "../lib/motion";
 import { WatchList } from "../components/WatchList";
+import { getInsights, getWatch } from "../lib/api";
 import { ACTIVITIES, type Activity } from "../lib/types";
 import { useBriefing } from "../lib/useBriefing";
 
@@ -28,6 +29,14 @@ export default function Home() {
     settings.activities,
     settings.demo,
   );
+
+  // start the plans and watch list with the briefing instead of after it (the api shares the answer)
+  React.useEffect(() => {
+    if (!settings.onboarded || !activePlace) return;
+    getInsights(activePlace, settings.language, settings.demo).catch(() => {});
+    getWatch(activePlace, settings.language, settings.demo).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.onboarded, activePlace?.id, activePlace?.lat, activePlace?.lon, settings.language, settings.demo]);
 
   // a buzz when today's level for this place turns amber or red (not on every refresh)
   const lastLevel = React.useRef<string | null>(null);

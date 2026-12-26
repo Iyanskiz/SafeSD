@@ -71,7 +71,14 @@
     "plansH": "Tus planes de hoy",
     "watchH": "Lo que vigilamos",
     "readyH": "Esté preparado",
-    "watchErr": "No se pudo cargar la lista."
+    "watchErr": "No se pudo cargar la lista.",
+    "moreItems": "Ver {{count}} más",
+    "lessItems": "Ver menos",
+    "allClear": "Todo bien: {{names}}",
+    "quiet": "Nada fuera de lo normal cerca ahora.",
+    "seeAll": "Ver detalles",
+    "hideAll": "Ocultar detalles",
+    "readySum": "Esté preparado: {{count}} enlaces oficiales"
   },
   "detail": {
     "title": "Detalles",
@@ -120,7 +127,7 @@
     "title": "Pregunta antes de ir",
     "intro": "Las respuestas salen de los mismos datos en vivo, con la fuente y la hora en que se revisaron.",
     "asking": "Preguntas sobre {{place}}",
-    "ph": "Pregunta sobre el agua, el aire, el calor o las mareas…",
+    "ph": "Pregunta sobre el agua, el aire, el calor, incendios, sismos o la frontera…",
     "send": "Preguntar",
     "suggested": "Preguntas sugeridas",
     "q1": "¿Es seguro nadar hoy?",
@@ -169,7 +176,8 @@
       "Tu ubicación exacta se queda en este teléfono. Al revisar un lugar, solo se envían coordenadas redondeadas a cerca de 1 km.",
       "Tus actividades, lugares e idioma se guardan en este teléfono y se envían con cada consulta, no se guardan en nuestro servidor.",
       "Sin cuentas, nombres ni correos. Nunca vendemos datos.",
-      "Solo los datos de peligros y el nombre del lugar van a la IA que redacta algunas líneas. Las alertas graves nunca pasan por la IA."
+      "Solo los datos de peligros y el nombre del lugar van a la IA que redacta algunas líneas. Las alertas graves nunca pasan por la IA.",
+      "Los datos vienen de NWS, NOAA, el Condado de SD (DEH), AirNow u Open-Meteo, USGS y otras fuentes públicas. El sitio web carga el mapa de OpenFreeMap y código de jsDelivr. El texto con IA usa Groq, Google Gemini o Anthropic."
     ],
     "thirdParties": "Servicios que usamos",
     "aboutLine": "SafeSD es una capa de informes sobre fuentes oficiales. No reemplaza las alertas oficiales.",

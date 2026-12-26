@@ -2,7 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -31,6 +31,22 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="SafeSD", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+
+# let vercel's edge cache answer repeat requests for a short while, so most visits never wait on the
+# agency sites. the data itself refreshes every few minutes, and every answer carries its fetch time
+CDN_CACHE = {
+    "/briefing": 120, "/hazards": 120, "/insights": 120, "/watch": 180, "/overview": 180,
+    "/health": 60, "/places/presets": 3600, "/": 300,
+}
+
+
+@app.middleware("http")
+async def edge_cache(request: Request, call_next):
+    response = await call_next(request)
+    ttl = CDN_CACHE.get(request.url.path)
+    if ttl and request.method == "GET" and response.status_code == 200 and "cache-control" not in response.headers:
+        response.headers["Cache-Control"] = f"public, max-age=0, s-maxage={ttl}, stale-while-revalidate={ttl * 5}"
+    return response
 for r in (ask.router, briefing.router, hazards.router, insights.router, places.router, health.router, watch.router):
     app.include_router(r)
 
