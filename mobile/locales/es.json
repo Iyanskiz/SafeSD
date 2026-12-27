@@ -59,7 +59,7 @@
   },
   "home": {
     "todayIn": "Hoy en",
-    "actsH": "¿Qué vas a hacer afuera?",
+    "plansEdit": "Cambie sus planes en Ajustes",
     "updated": "Actualizado {{time}}",
     "offline": "Sin conexión, datos de las {{time}}",
     "sources": "Fuentes",

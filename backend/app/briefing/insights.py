@@ -66,6 +66,7 @@ P = {
         "no_hours": "No more daylight hours in today's forecast.",
         "best_cool": "Coolest daylight hour left: {time} ({temp}°F).",
         "best_warm": "Warmest hour left: {time} ({temp}°F).",
+        "best_warm_cap": "Warmest hour under {cap}°F: {time} ({temp}°F).",
         "best_wind": "Lightest wind left: {time} ({wind} mph).",
         "best_pools": "Tide pools at {time}.",
         "wind_now": "Wind up to {wind} mph this afternoon.",
@@ -91,6 +92,7 @@ P = {
         "no_hours": "Ya no quedan horas de luz en el pronóstico de hoy.",
         "best_cool": "Hora de luz más fresca: {time} ({temp}°F).",
         "best_warm": "Hora más cálida: {time} ({temp}°F).",
+        "best_warm_cap": "Hora más cálida bajo {cap}°F: {time} ({temp}°F).",
         "best_wind": "Menos viento: {time} ({wind} mph).",
         "best_pools": "Pozas de marea a {time}.",
         "wind_now": "Viento de hasta {wind} mph esta tarde.",
@@ -240,7 +242,9 @@ def build(activity: str, d: Today, place: Place, lang: str) -> Insight:
         if d.hours:
             comfy = [x for x in d.hours if x["temp"] < TH.TEMP_MODERATE_F] or [min(d.hours, key=lambda x: (x["temp"], x["t"]))]
             h = max(comfy, key=lambda x: (x["temp"], x["t"]))
-            c.best = P[lang]["best_warm"].format(time=_t(h["t"], lang), temp=h["temp"])
+            capped = any(x["temp"] >= TH.TEMP_MODERATE_F for x in d.hours)  # hotter hours left out: say so
+            c.best = P[lang]["best_warm_cap" if capped else "best_warm"].format(
+                time=_t(h["t"], lang), temp=h["temp"], cap=TH.TEMP_MODERATE_F)
 
     elif activity == "surf":
         _water(c, d, {"closure": "skip", "warning": "skip", "advisory": "care"})

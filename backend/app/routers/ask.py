@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.briefing import templates
-from app.briefing.ask import AskAnswer, answer, is_emergency, wants_other_places
+from app.briefing.ask import AskAnswer, answer, is_comparison, is_emergency, wants_other_places
 from app.briefing.builder import build_briefing
 from app.adapters import watch as watch_list
 from app.briefing.llm import get_provider
@@ -72,8 +72,10 @@ def reset_limits() -> None:
 async def other_places(here: Place, lang: str, now) -> list[dict]:
     """how the preset places compare, so "which beach is better?" has an answer"""
     async def one(p: Place) -> dict:
-        b = build_briefing(p, Profile(language=lang), *await collect(p, now), now)
-        return {"place": p.label, "coastal": p.coastal, "level": b.overall, "headline": b.headline,
+        hz, src = await collect(p, now)
+        b = build_briefing(p, Profile(language=lang), hz, src, now)
+        high = next((h.value for h in hz if h.kind == "forecast_temp"), None)
+        return {"place": p.label, "coastal": p.coastal, "level": b.overall, "headline": b.headline, "high_f": high,
                 "confirmed": all(i.advice_code != "DATA_GAP" for i in b.items)}
     try:
         got = await asyncio.wait_for(asyncio.gather(*(one(p) for p in PRESETS if p.id != here.id), return_exceptions=True),
@@ -92,20 +94,24 @@ async def ask(body: AskRequest, request: Request):
     demo_request.set(body.demo)
     place = resolve_place(body.lat, body.lon, body.place_id, body.label)
     named = preset_named_in(body.question)
-    if named and named.id != place.id:  # they asked about another place by name: answer for that one
-        place = named
+    compare = None
+    if named and named.id != place.id:
+        if is_comparison(body.question):  # "hotter here than in Ramona?": stay here and compare with it
+            compare = named.label
+        else:  # they asked about another place by name: answer for that one
+            place = named
     now = current_now()
     hazards, sources = await collect(place, now)
     others, cards = [], []
     if not is_emergency(body.question):
         jobs = [watch_cards(place, body.lang, now)]
-        if get_provider() or wants_other_places(body.question):
+        if get_provider() or compare or wants_other_places(body.question):
             jobs.append(other_places(place, body.lang, now))
         got = await asyncio.gather(*jobs)
         cards = got[0]
         others = got[1] if len(got) > 1 else []
     return await answer(body.question, place, body.lang, hazards, sources, now,
-                        [t.model_dump() for t in body.history], others, cards)
+                        [t.model_dump() for t in body.history], others, cards, compare)
 
 
 async def watch_cards(place: Place, lang: str, now) -> list[dict]:

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { getInsights } from "../lib/api";
 import { useSettings } from "../lib/settings";
@@ -39,6 +40,9 @@ export function Plans({ place, version, fg }: { place: SavedPlace; version: stri
   return (
     <View style={s.wrap}>
       <Text style={[s.h, { color: fg }]} accessibilityRole="header">{t("home.plansH")}</Text>
+      <Pressable onPress={() => router.push("/settings")} accessibilityRole="link" hitSlop={8}>
+        <Text style={[s.edit, { color: fg }]}>{t("home.plansEdit")}</Text>
+      </Pressable>
       {shown.map((i, n) => (
         <Appear key={i.activity} index={n}>
         <View accessible style={s.row}>
@@ -59,7 +63,8 @@ export function Plans({ place, version, fg }: { place: SavedPlace; version: stri
 
 const s = StyleSheet.create({
   wrap: { marginTop: 36 },
-  h: { fontSize: 24, fontWeight: "600", marginBottom: 14, fontFamily: font.semibold },
+  h: { fontSize: 24, fontWeight: "600", marginBottom: 4, fontFamily: font.semibold },
+  edit: { fontSize: 15, textDecorationLine: "underline", marginBottom: 14, opacity: 0.8 },
   row: { padding: 16, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, marginBottom: 10, gap: 4, ...shadow },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 2 },
   dot: { width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },

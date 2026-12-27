@@ -130,3 +130,10 @@ def test_overview_api(demo, client):
     d = client.get("/overview").json()
     assert len(d["places"]) == 5 and all(p["overall"] in {"green", "yellow", "red"} for p in d["places"])
     assert all(b["status"] in {"closure", "warning", "advisory"} for b in d["beaches"])
+
+
+def test_warmest_hour_says_when_hotter_hours_are_left_out():
+    hot = run([forecast(92, temps=[80, 86, 88, 92]), aqi(30)])["beach"]
+    assert hot.best == "Warmest hour under 90°F: 11 AM (88°F)."
+    mild = run([forecast(75, temps=[65, 70, 75, 72]), aqi(30)])["beach"]
+    assert mild.best == "Warmest hour left: 11 AM (75°F)."

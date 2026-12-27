@@ -15,7 +15,6 @@ import { colors, font, levelTheme, radius } from "../lib/theme";
 import { warnBuzz } from "../lib/motion";
 import { WatchList } from "../components/WatchList";
 import { getInsights, getWatch } from "../lib/api";
-import { ACTIVITIES, type Activity } from "../lib/types";
 import { useBriefing } from "../lib/useBriefing";
 
 export default function Home() {
@@ -53,9 +52,6 @@ export default function Home() {
   // only the card at the top is coloured, the rest of the screen stays white so a red day isn't a whole red screen
   const { bg, fg } = briefing ? levelTheme[briefing.overall] : { bg: colors.blue, fg: colors.white };
   const ink = colors.ink;
-
-  const toggleActivity = (a: Activity) =>
-    update({ activities: settings.activities.includes(a) ? settings.activities.filter((x) => x !== a) : [...settings.activities, a] });
 
   return (
     <View style={[s.screen, { backgroundColor: colors.bg }]}>
@@ -116,15 +112,6 @@ export default function Home() {
             <SourceFooter briefing={briefing} fg={ink} lang={settings.language} offlineSince={offlineSince} />
           </>
         )}
-
-        <View style={s.section}>
-          <Text style={[s.h3, { color: ink }]} accessibilityRole="header">{t("home.actsH")}</Text>
-          <View style={s.wrap}>
-            {ACTIVITIES.map((a) => (
-              <Chip key={a} label={t(`acts.${a}`)} selected={settings.activities.includes(a)} fg={ink} bg={colors.white} onPress={() => toggleActivity(a)} />
-            ))}
-          </View>
-        </View>
 
         {/* same Live / Demo switch as the web page, so the interview can show the "bad day" at Imperial Beach */}
         <View style={s.section}>

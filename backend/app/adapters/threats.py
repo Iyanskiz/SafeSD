@@ -97,7 +97,7 @@ async def fire_hazards(place: Place, now: datetime) -> tuple[list[Hazard], Sourc
             is_stale=res.is_stale, is_official_alert=True,
             geometry={"type": "Point", "coordinates": [f["lon"], f["lat"]]},
             details={"name": f["name"], "dist_mi": f"{d:.0f}", "acres": f"{acres:,}", "contained": str(contained)}))
-    return out, source_ref("NIFC wildfires", WFIGS_PAGE, res)
+    return out, source_ref("NIFC", WFIGS_PAGE, res)
 
 
 async def fetch_quakes() -> SourceResult:
@@ -149,4 +149,4 @@ async def quake_hazards(place: Place, now: datetime) -> tuple[list[Hazard], Sour
             starts_at=when, source="USGS", source_url=q["url"], fetched_at=res.fetched_at, is_stale=res.is_stale,
             is_official_alert=True, geometry={"type": "Point", "coordinates": [q["lon"], q["lat"]]},
             details={"mag": f"{q['mag']:.1f}", "where": q["where"], "dist_mi": f"{q['dist_mi']:.0f}"}))
-    return out, source_ref("USGS earthquakes", USGS_PAGE, res)
+    return out, source_ref("USGS", USGS_PAGE, res)

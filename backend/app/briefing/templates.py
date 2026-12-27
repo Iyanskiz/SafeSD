@@ -242,8 +242,16 @@ ASK = {
     "no_open_beaches": {"en": "Every beach I could check has a water closure or a serious alert today: {names}.",
                         "es": "Todas las playas que pude revisar tienen un cierre de agua o una alerta grave hoy: {names}."},
     "nothing": {
-        "en": "No {topics} alerts for {place} right now.",
-        "es": "No hay alertas de {topics} para {place} ahora."},
+        "en": "I don't see any alerts about {topics} for {place} right now.",
+        "es": "No veo alertas sobre {topics} para {place} ahora."},
+    "cmp_hotter": {"en": "{there} is about {d}°F hotter than {here} today.", "es": "{there} está unos {d}°F más caliente que {here} hoy."},
+    "cmp_cooler": {"en": "{there} is about {d}°F cooler than {here} today.", "es": "{there} está unos {d}°F más fresco que {here} hoy."},
+    "cmp_same": {"en": "{there} and {here} have about the same high today.", "es": "{there} y {here} tienen casi la misma máxima hoy."},
+    "cmp_high": {"en": "high of {high}°F", "es": "máxima de {high}°F"},
+    "cmp_nohigh": {"en": "no forecast high yet", "es": "aún sin máxima pronosticada"},
+    "missing": {
+        "en": "I couldn't load {topics} data just now, so I can't say for {place}. Check the official source.",
+        "es": "No pude cargar los datos de {topics} ahora, así que no puedo decir para {place}. Revise la fuente oficial."},
     "not_coastal": {
         "en": "{place} isn't on the coast, so I don't have beach water or surf data for it. Add a beach as a place to check it.",
         "es": "{place} no está en la costa, así que no tengo datos de agua de playa ni oleaje. Agregue una playa como lugar para revisarla."},
@@ -272,13 +280,16 @@ WHY = {
                      "es": "El aire seco y el viento hacen que una chispa se extienda rápido."},
 }
 
+LEVEL_WORD = {"green": {"en": "all clear", "es": "todo bien"}, "yellow": {"en": "heads up", "es": "atención"},
+              "red": {"en": "take care", "es": "cuidado"}}
+
 TOPIC_NAMES = {
     "heat": {"en": "heat", "es": "calor"}, "air_quality": {"en": "air quality", "es": "calidad del aire"},
     "water_quality": {"en": "beach water", "es": "agua de playa"}, "surf": {"en": "surf", "es": "oleaje"},
-    "rip_current": {"en": "rip current", "es": "corrientes de resaca"},
-    "beach_hazard": {"en": "beach hazard", "es": "peligros de playa"}, "tide": {"en": "tide", "es": "marea"},
+    "rip_current": {"en": "rip currents", "es": "corrientes de resaca"},
+    "beach_hazard": {"en": "beach hazards", "es": "peligros de playa"}, "tide": {"en": "tides", "es": "marea"},
     "wind": {"en": "wind", "es": "viento"}, "fire_weather": {"en": "fire weather", "es": "riesgo de incendio"},
-    "flood": {"en": "flood", "es": "inundación"}, "other": {"en": "other", "es": "otras"},
+    "flood": {"en": "flooding", "es": "inundación"}, "other": {"en": "other things", "es": "otras"},
     "fire": {"en": "wildfires", "es": "incendios"}, "earthquake": {"en": "earthquakes", "es": "sismos"},
     "tsunami": {"en": "tsunami", "es": "tsunami"}, "uv": {"en": "UV", "es": "UV"},
     "border": {"en": "border waits", "es": "espera en la frontera"}, "shelter": {"en": "shelters", "es": "refugios"},

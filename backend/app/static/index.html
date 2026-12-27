@@ -123,18 +123,16 @@ section, footer { position: relative; scroll-margin-top: 0; }
 .items li { font-size: var(--step-body); line-height: 1.45; max-width: 46ch; }
 .items .meta { display: block; font-size: var(--step-small); margin-top: 4px; font-weight: 600; }
 .side { display: grid; gap: 28px; align-content: start; }
-.side h3 { font-size: var(--step-body); font-weight: 600; letter-spacing: 0; margin-bottom: 10px; }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.acts button, .mode button {
+.mode button {
   border: 0; border-radius: var(--radius); min-height: 44px; padding: 0 18px; font-size: var(--step-small); font-weight: 600;
   background: color-mix(in srgb, currentColor 12%, transparent); transition: background-color .18s, transform .18s var(--ease);
 }
-.acts button:hover, .mode button:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
-.acts button:active, .mode button:active { transform: scale(.95); }
-.acts button[aria-pressed="true"], .mode button[aria-pressed="true"] { background: currentColor; }
-.acts button[aria-pressed="true"] span, .mode button[aria-pressed="true"] span { color: var(--white); }
-.today[data-level="yellow"] .acts button[aria-pressed="true"] span, .today[data-level="yellow"] .mode button[aria-pressed="true"] span { color: var(--yellow); }
-.today[data-level="red"] .acts button[aria-pressed="true"] span, .today[data-level="red"] .mode button[aria-pressed="true"] span { color: var(--red); }
+.mode button:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
+.mode button:active { transform: scale(.95); }
+.mode button[aria-pressed="true"] { background: currentColor; }
+.mode button[aria-pressed="true"] span { color: var(--white); }
+.today[data-level="yellow"] .mode button[aria-pressed="true"] span { color: var(--yellow); }
+.today[data-level="red"] .mode button[aria-pressed="true"] span { color: var(--red); }
 .mode { display: flex; gap: 8px; flex-wrap: wrap; }
 .sources { font-size: var(--step-small); line-height: 1.7; }
 .sources a { font-weight: 600; }
@@ -475,8 +473,7 @@ body.asking .scrim { opacity: 1; pointer-events: auto; }
   .items li[data-sev="low"] .meta { background: #dfe3ff; }
   .ask-today { margin-top: 18px; width: 100%; justify-content: center; }
   .side { background: color-mix(in srgb, currentColor 8%, transparent); border-radius: 24px; padding: 18px; gap: 20px; }
-  .side h3 { font-size: 1rem; margin-bottom: 8px; }
-  .acts button, .mode button { min-height: 40px; padding: 0 14px; }
+  .mode button { min-height: 40px; padding: 0 14px; }
   .sources { line-height: 1.6; }
   /* plans: verdict and each reason as cards */
   .tabs { gap: 8px; margin-top: 28px; }
@@ -566,11 +563,11 @@ body { background: var(--bg); }
 .tabs.no-ind button[aria-pressed="true"] { background: var(--white); }
 
 /* activity and data toggles: quiet chips, ink when on */
-.acts button, .mode button { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
-.acts button:hover, .mode button:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
-.acts button[aria-pressed="true"], .mode button[aria-pressed="true"] { background: var(--ink); }
-.acts button[aria-pressed="true"] span, .mode button[aria-pressed="true"] span,
-.today[data-level] .acts button[aria-pressed="true"] span, .today[data-level] .mode button[aria-pressed="true"] span { color: var(--white); }
+.mode button { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.mode button:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.mode button[aria-pressed="true"] { background: var(--ink); }
+.mode button[aria-pressed="true"] span,
+.today[data-level] .mode button[aria-pressed="true"] span { color: var(--white); }
 
 /* briefing lines: white cards, a status pill with a dot, a small lift under the pointer */
 .items { gap: 10px; }
@@ -699,8 +696,8 @@ body { background: var(--bg); }
 /* thin progress line under the header */
 .bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .35; transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); }
 /* buttons and chips give a little under the finger */
-.btn, .acts button, .mode button, .sugs button { transition: transform .25s var(--spring), background-color .2s var(--ease), color .2s var(--ease); }
-.btn:active, .acts button:active, .mode button:active, .places button:active, .tabs button:active { transform: scale(.95); }
+.btn, .mode button, .sugs button { transition: transform .25s var(--spring), background-color .2s var(--ease), color .2s var(--ease); }
+.btn:active, .mode button:active, .places button:active, .tabs button:active { transform: scale(.95); }
 /* section headings slide up a touch further and settle */
 .js h2.rise { transform: translateY(34px); transition-duration: .9s; transition-timing-function: var(--spring); }
 .js h2.rise.in { transform: none; }
@@ -857,10 +854,6 @@ body { background: var(--bg); }
       </div>
       <div class="side">
         <div>
-          <h3 id="acts-h" data-i18n="actsH">What are you doing outside?</h3>
-          <div class="acts" id="acts" role="group" aria-labelledby="acts-h"></div>
-        </div>
-        <div>
           <div class="mode"><button type="button" id="bigText" aria-pressed="false"><span data-i18n="bigText">Large text</span></button></div>
           <span class="demo-tag" id="demoTag" hidden data-i18n="demoTag">Demo data, not today's</span>
         </div>
@@ -886,7 +879,7 @@ body { background: var(--bg); }
 
   <section class="plans" id="plans" data-ink="light" aria-labelledby="plans-h">
     <h2 id="plans-h" class="rise" data-i18n="plansH">Your plans, checked</h2>
-    <p class="plans-intro rise" style="--d:1" data-i18n="plansIntro">Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.</p>
+    <p class="plans-intro rise" style="--d:1" data-i18n="plansIntro">Pick what you're doing. Your briefing above follows your pick, and each plan gets its own answer and the best hour to go.</p>
     <div class="tabs rise" style="--d:2" id="tabs" role="group" data-i18n-label="plansH" aria-label="Your plans, checked"></div>
     <div class="plan" aria-live="polite">
       <div>
@@ -1028,7 +1021,7 @@ const T = {
     bigText: "Large text", watchH: "What we're watching", watchIntro: "Only what needs your attention shows here. Everything else is checked and fine.",
     moreItems: n => `Show ${n} more`, lessItems: "Show less", srcSum: n => `Sources (${n})`, readySum: n => `Be ready: ${n} official links`, tableSum: "See the sources and when each was checked",
     allClear: names => `All clear: ${names}`, quiet: "Nothing unusual nearby right now.", seeAll: "See details", hideAll: "Hide details", watchErr: "The watch list couldn't load. Try again in a moment.",
-    plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Each one gets its own answer from today's data, with the best hour to go.",
+    plansH: "Your plans, checked", plansIntro: "Pick what you're doing. Your briefing above follows your pick, and each plan gets its own answer and the best hour to go.",
     planFor: (a, p) => `${a} in ${p}`, bestH: "Best time today", askPlan: "Ask about this", noBest: "Any time today.", noBestSkip: "Not today.",
     planQ: { beach: "Is it a good day to swim here?", surf: "Is it a good day to surf here?", dog: "Is it safe to walk my dog today?",
              exercise: "Is it a good day for a run?", kids: "Is it a good day to take the kids out?", sensitive: "I have asthma. Should I be careful outside today?" },
@@ -1040,7 +1033,7 @@ const T = {
     skip: "Skip to today's briefing", barCta: "See Today", heroCta: "Check Your Beach",
     heroSub: "San Diego posts its warnings on a dozen different sites. SafeSD reads them all and tells you what to do today, in English or Spanish.",
     signCap: "The real sign at the border, Imperial Beach. Photo: Tony Webster, CC BY 2.0.",
-    todayIn: "Today in", nowIn: "Right now in", actsH: "What are you doing outside?", modeH: "Data", modeSum: "Live or demo data", live: "Live data", demo: "Demo scenario",
+    todayIn: "Today in", nowIn: "Right now in", modeH: "Data", modeSum: "Live or demo data", live: "Live data", demo: "Demo scenario",
     demoTag: "Demo data, not today's", levels: { green: "All clear.", yellow: "Heads up.", red: "Take care." }, levelWord: { green: "All clear", yellow: "Caution", red: "Warning" },
     checking: "Checking…", acts: { beach: "Beach", surf: "Surf", dog: "Dog walks", exercise: "Running", kids: "Kids", sensitive: "Health sensitive" },
     sev: { extreme: "extreme", high: "high", moderate: "moderate", low: "low", info: "info" },
@@ -1077,7 +1070,7 @@ const T = {
     bigText: "Letra grande", watchH: "Lo que vigilamos", watchIntro: "Aquí solo aparece lo que necesita su atención. Todo lo demás está revisado y bien.",
     moreItems: n => `Ver ${n} más`, lessItems: "Ver menos", srcSum: n => `Fuentes (${n})`, readySum: n => `Esté preparado: ${n} enlaces oficiales`, tableSum: "Ver las fuentes y cuándo se revisó cada una",
     allClear: names => `Todo bien: ${names}`, quiet: "Nada fuera de lo normal cerca ahora.", seeAll: "Ver detalles", hideAll: "Ocultar detalles", watchErr: "No se pudo cargar la lista. Intente de nuevo en un momento.",
-    plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Cada plan tiene su propia respuesta con los datos de hoy y la mejor hora para ir.",
+    plansH: "Tus planes, revisados", plansIntro: "Elige lo que vas a hacer. Tu informe de arriba sigue tu elección, y cada plan tiene su propia respuesta y la mejor hora para ir.",
     planFor: (a, p) => `${a} en ${p}`, bestH: "Mejor hora hoy", askPlan: "Pregunta sobre esto", noBest: "Cualquier hora hoy.", noBestSkip: "Hoy no.",
     planQ: { beach: "¿Es buen día para nadar aquí?", surf: "¿Es buen día para surfear aquí?", dog: "¿Es seguro pasear a mi perro hoy?",
              exercise: "¿Es buen día para correr?", kids: "¿Es buen día para salir con los niños?", sensitive: "Tengo asma. ¿Debo tener cuidado afuera hoy?" },
@@ -1089,7 +1082,7 @@ const T = {
     skip: "Ir al informe de hoy", barCta: "Ver hoy", heroCta: "Revisa tu playa",
     heroSub: "San Diego publica sus alertas en una docena de sitios. SafeSD las lee todas y te dice qué hacer hoy, en inglés o en español.",
     signCap: "El letrero real en la frontera, Imperial Beach. Foto: Tony Webster, CC BY 2.0.",
-    todayIn: "Hoy en", nowIn: "Ahora mismo en", actsH: "¿Qué vas a hacer afuera?", modeH: "Datos", modeSum: "Datos en vivo o de prueba", live: "En vivo", demo: "Escenario de prueba",
+    todayIn: "Hoy en", nowIn: "Ahora mismo en", modeH: "Datos", modeSum: "Datos en vivo o de prueba", live: "En vivo", demo: "Escenario de prueba",
     demoTag: "Datos de prueba, no de hoy", levels: { green: "Todo bien.", yellow: "Atención.", red: "Cuidado." }, levelWord: { green: "Todo bien", yellow: "Precaución", red: "Advertencia" },
     checking: "Revisando…", acts: { beach: "Playa", surf: "Surf", dog: "Perro", exercise: "Correr", kids: "Niños", sensitive: "Salud sensible" },
     sev: { extreme: "extremo", high: "alto", moderate: "moderado", low: "bajo", info: "info" },
@@ -1134,20 +1127,20 @@ const pickLang = () => {
 const state = {
   lang: pickLang(),
   place: url.searchParams.get("place") || "imperial_beach",
-  acts: new Set((url.searchParams.get("acts") || "").split(",").filter(a => ACTS.includes(a))),
   mode: url.searchParams.get("demo") === "true" ? "demo" : "live",
   places: [], level: "green",
   at: (m => m ? { lat: +m[1], lon: +m[2] } : null)((url.searchParams.get("at") || "").match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/)),
   plan: null,
 };
-state.plan = ACTS.includes(url.searchParams.get("plan")) ? url.searchParams.get("plan") : [...state.acts][0] || "beach";
+// one pick drives both the plans tabs and which advice the briefing shows (old ?acts= links still pick the first)
+state.plan = [url.searchParams.get("plan"), ...(url.searchParams.get("acts") || "").split(",")].find(a => ACTS.includes(a)) || "beach";
 const t = () => T[state.lang];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function syncUrl() {
   const u = new URL(location.href);
   u.searchParams.set("place", state.place); u.searchParams.set("lang", state.lang);
-  state.acts.size ? u.searchParams.set("acts", [...state.acts].join(",")) : u.searchParams.delete("acts");
+  u.searchParams.delete("acts");
   state.mode === "demo" ? u.searchParams.set("demo", "true") : u.searchParams.delete("demo");
   state.at ? u.searchParams.set("at", `${state.at.lat},${state.at.lon}`) : u.searchParams.delete("at");
   u.searchParams.set("plan", state.plan);
@@ -1169,22 +1162,12 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", t()[el.dataset.i18nLabel]));
   pressed(document.querySelector(".lang"), "lang", state.lang);
   $("q").placeholder = innerWidth < 600 ? t().phShort : t().ph; $("sq").placeholder = t().sheetPh;
-  renderActs(); renderCards(); renderRows(); renderSugs(); renderAiStatus(); renderPlans();
+  renderCards(); renderRows(); renderSugs(); renderAiStatus(); renderPlans();
 }
 function renderPlaces() {
   $("places").innerHTML = state.places.map(p => `<button type="button" data-place="${esc(p.id)}" aria-pressed="${!state.at && p.id === state.place}"><span>${esc(p.label)}</span></button>`).join("");
   $("places").querySelectorAll("button").forEach(b => b.onclick = () => pickPlace(b.dataset.place));
 }
-function renderActs() {
-  $("acts").innerHTML = ACTS.map(a => `<button type="button" data-act="${a}" aria-pressed="${state.acts.has(a)}"><span>${esc(t().acts[a])}</span></button>`).join("");
-  $("acts").querySelectorAll("button").forEach(b => b.onclick = () => {
-    const a = b.dataset.act; state.acts.has(a) ? state.acts.delete(a) : state.acts.add(a);
-    b.setAttribute("aria-pressed", String(state.acts.has(a)));
-    if (state.acts.has(a)) state.plan = a;  // turning one on shows its answer in the plans section
-    load();
-  });
-}
-
 let seq = 0;
 async function load() {
   const my = ++seq, today = $("today");
@@ -1192,7 +1175,7 @@ async function load() {
   const label = placeLabel();
   for (const id of ["placeName", "sheetPlace", "nowPlace", "mcPlace"]) $(id).textContent = label;
   markPressed(); placeSpot(); if (cardsFor !== placeKey()) renderCards(); loadInsights(my); loadWatch(my);
-  const q = new URLSearchParams({ ...placeQuery(), lang: state.lang, activities: [...state.acts].join(",") });
+  const q = new URLSearchParams({ ...placeQuery(), lang: state.lang, activities: state.plan });
   if (state.mode === "demo") q.set("demo", "true");
   try {
     const r = await fetch(`/briefing?${q}`);
@@ -1420,7 +1403,7 @@ async function loadInsights(my) {
 function renderPlans(animate) {
   const find = a => insights && insights.activities.find(x => x.activity === a);
   $("tabs").innerHTML = ACTS.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === state.plan}"><i class="vd" data-v="${(find(a) || {}).verdict || ""}"></i><span>${esc(t().acts[a])}</span></button>`).join("");
-  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { if (state.plan === b.dataset.a) return; state.plan = b.dataset.a; syncUrl(); renderPlans(true); });
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { if (state.plan === b.dataset.a) return; state.plan = b.dataset.a; renderPlans(true); load(); });
   const i = find(state.plan), v = $("verdict");
   $("planFor").textContent = t().planFor(t().acts[state.plan], placeLabel());
   const text = i ? i.say : insights === null ? "…" : t().checking;

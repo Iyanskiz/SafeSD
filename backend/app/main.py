@@ -33,10 +33,11 @@ app = FastAPI(title="SafeSD", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 # let vercel's edge cache answer repeat requests for a short while, so most visits never wait on the
-# agency sites. the data itself refreshes every few minutes, and every answer carries its fetch time
+# agency sites. (fresh seconds, seconds a stale copy may still be served while it refreshes). anything that
+# carries alerts stays short, so a brand new warning shows within about a minute and a half
 CDN_CACHE = {
-    "/briefing": 120, "/hazards": 120, "/insights": 120, "/watch": 180, "/overview": 180,
-    "/health": 60, "/places/presets": 3600, "/": 300,
+    "/briefing": (60, 30), "/hazards": (60, 30), "/insights": (60, 30), "/overview": (60, 30),
+    "/watch": (120, 60), "/health": (30, 0), "/places/presets": (3600, 18000), "/": (300, 1500),
 }
 
 
@@ -45,7 +46,8 @@ async def edge_cache(request: Request, call_next):
     response = await call_next(request)
     ttl = CDN_CACHE.get(request.url.path)
     if ttl and request.method == "GET" and response.status_code == 200 and "cache-control" not in response.headers:
-        response.headers["Cache-Control"] = f"public, max-age=0, s-maxage={ttl}, stale-while-revalidate={ttl * 5}"
+        fresh, stale = ttl
+        response.headers["Cache-Control"] = f"public, max-age=0, s-maxage={fresh}" + (f", stale-while-revalidate={stale}" if stale else "")
     return response
 for r in (ask.router, briefing.router, hazards.router, insights.router, places.router, health.router, watch.router):
     app.include_router(r)
