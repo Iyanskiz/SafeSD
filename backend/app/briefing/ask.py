@@ -55,9 +55,17 @@ ACTIVITY_WORDS: dict[tuple[str, ...], list[str]] = {
 }
 # only used when nothing more specific matched ("is today ok?")
 GENERAL_WORDS = ("today", "safe", "outside", "go out", "anything", "hoy", "seguro", "afuera", "salir", "algo")
+# someone in danger right now gets the fixed 911 answer, never the llm. checked on accent-free lowercase text.
+# questions *about* shelters, evacuation zones or nearby fires are not emergencies and get a real answer
 EMERGENCY_RE = re.compile(
-    r"\b(911|emergenc\w*|evacuat\w*|evacu\w*|trapped|drowning|ahogando|atrapad\w*|heart attack|"
-    r"can'?t breathe|no puedo respirar|on fire|se quema|help me|ayuda(me)?|fire near me|incendio cerca)\b", re.I)
+    r"\b(911"
+    r"|drown\w*|ahog\w*|trapped|atrapad\w*|heart attack|ataque al corazon|stroke|derrame|seizure|convulsion\w*|choking|atragant\w*"
+    r"|overdos\w*|sobredosis|bleeding|sangrando|unconscious|unresponsive|passed out|fainted|won'?t wake( up)?|inconsciente|se desmay\w*"
+    r"|can'?t breathe|cannot breathe|not breathing|isn'?t breathing|stopped breathing|no puedo respirar|no respira\w*"
+    r"|swept (out|away)|pulled (out|under)|carried out to sea|caught in a rip|stuck in a rip|being pulled|arrastr\w*|se lo llevo la corriente"
+    r"|on fire|se quema\w*|there'?s a fire|there is a fire|incendio en (mi|nuestra) casa|fire is (coming|here|close|spreading)|flames (are )?(near|close|coming)"
+    r"|smoke (is )?(filling|in) (the|my|our)|evacuate|evacuating|evacuation (order|warning)|orden de evacuacion|evacuar|evacuen"
+    r"|this is an emergency|it'?s an emergency|es una emergencia|send help|someone help|help me\W*$|ayudame\W*$|^ayuda\W*$)", re.I)
 
 
 # which insight answers "can i ...?"
@@ -111,6 +119,13 @@ def topics_for(question: str) -> list[str]:
     return [t for t in ALL_TOPICS if t in found]
 
 
+COMPARE_RE = re.compile(r"\b(than|compared?|comparing|versus|vs|mas \w+ que|que en|comparad\w*|comparar)\b")
+
+
+def is_comparison(question: str) -> bool:
+    return bool(COMPARE_RE.search(_fold(question)))
+
+
 def is_emergency(question: str) -> bool:
     return bool(EMERGENCY_RE.search(_fold(question)))
 
@@ -141,6 +156,11 @@ def _verdict(question: str, acts: list[insights.Insight]) -> insights.Insight | 
     words = set(re.findall(r"[a-z]+", _fold(question)))
     named = [a for a in acts if a.verdict != "na" and words & set(VERDICT_WORDS[a.activity])]
     return max(named, key=lambda a: insights.ORDER.index(a.verdict), default=None)
+
+
+def asked_topics(topics: list[str]) -> list[str]:
+    """the topics the question named. a general question gets every topic, which names none in particular"""
+    return [] if set(topics) == set(ALL_TOPICS) else topics
 
 
 def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: dict[str, str],
@@ -184,13 +204,23 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
         parts.insert(0, templates.ASK["today_only"][lang])
     if gap:
         parts.append(gap)  # never "nothing about that" when we couldn't look
+    # a watch topic with no card means its source didn't load (a card always comes back when it does),
+    # so say so instead of "none". surf and tsunami have no card inland on purpose
+    joiner = " o " if lang == "es" else " or "
+    missing = [t for t in asked_topics(topics) if watch is not None and t in WATCH_TOPICS
+               and not (t in ("surf", "tsunami") and not place.coastal)
+               and not any(c["kind"] == WATCH_TOPICS[t] for c in watch)]
+    if missing:
+        parts.append(templates.ASK["missing"][lang].format(
+            topics=joiner.join(templates.TOPIC_NAMES[t][lang] for t in missing[:3]), place=place.label))
     if not parts:
         names = [templates.TOPIC_NAMES[t][lang] for t in topics if t != "other"][:3]
-        joiner = " o " if lang == "es" else " or "
         parts = [templates.ASK["nothing"][lang].format(topics=joiner.join(names), place=place.label)]
 
     used_names = {h.source for h in relevant} | extra | {c["source"] for k in asked_watch for c in watch or [] if c["kind"] == k}
-    used = [s for s in sources if s.name in used_names] or sources
+    # name only the sources behind this answer. when nothing matched, a weather question still says it checked NWS
+    used = [s for s in sources if s.name in used_names] or (
+        [s for s in sources if s.name == "NWS"] if any(t not in WATCH_TOPICS for t in asked_topics(topics)) else [])
     stamp = ", ".join(f"{s.name} ({when_updated(s.fetched_at, lang)})" for s in used)
     if used:
         parts.append(templates.ASK["sources"][lang].format(sources=stamp))
@@ -201,7 +231,7 @@ def rules_answer(place: Place, topics: list[str], hazards: list[Hazard], lines: 
 
 async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], sources: list[SourceRef],
                  now: datetime, history: list[dict] | None = None, others: list[dict] | None = None,
-                 watch: list[dict] | None = None) -> AskAnswer:
+                 watch: list[dict] | None = None, compare: str | None = None) -> AskAnswer:
     s = get_settings()
     question = clean_question(question)
     base = dict(place_label=place.label, language=lang, demo_mode=is_demo(),
@@ -232,11 +262,18 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
     acts = insights.build_insights(place, hazards, now, lang, is_demo()).activities
 
     ctx = llm.hazard_context(place.label, hazards, sources, now.astimezone(TZ), lines, acts, others, watch)
+    if compare and isinstance(ctx, dict):
+        ctx["compare_with"] = compare  # answer for here and say how it compares with this place
     got = await llm.ask(question, ctx, lang, history)
     if got:
         text, used_names = got
         used = [x for x in sources if x.name in used_names] or sources
         return AskAnswer(answer=text, alerts=alerts, sources=used, topics=topics, answered_by="ai", **base)
+
+    there = next((o for o in others or [] if o["place"] == compare), None)
+    if there:
+        return AskAnswer(answer=compare_answer(place, hazards, there, lang), alerts=alerts,
+                         sources=[x for x in sources if x.name == "NWS"] or sources, topics=topics, answered_by="rules", **base)
 
     small_talk = HELLO_RE.search(_fold(question)) or THANKS_RE.search(_fold(question))
     asked = question
@@ -248,6 +285,23 @@ async def answer(question: str, place: Place, lang: str, hazards: list[Hazard], 
                               acts, others, watch)
     alerts = [a for a in alerts if a not in text]  # don't say the same line twice
     return AskAnswer(answer=text, alerts=alerts, sources=used, topics=topics, answered_by="rules", **base)
+
+
+def compare_answer(place: Place, hazards: list[Hazard], there: dict, lang: str) -> str:
+    """two places side by side: today's high and overall level for each, and the difference in heat"""
+    here_high = next((h.value for h in hazards if h.kind == "forecast_temp"), None)
+    here_level = engine.overall([h.severity for h in hazards]) if hazards else "green"
+    lw = templates.LEVEL_WORD
+    def side(name, high, level):
+        hi = templates.ASK["cmp_high"][lang].format(high=round(high)) if high is not None else templates.ASK["cmp_nohigh"][lang]
+        return f"{name}: {hi}, {lw[level][lang]}."
+    out = []
+    if here_high is not None and there.get("high_f") is not None:
+        d = round(there["high_f"] - here_high)
+        key = "cmp_same" if abs(d) < 2 else "cmp_hotter" if d > 0 else "cmp_cooler"
+        out.append(templates.ASK[key][lang].format(there=there["place"], here=place.label, d=abs(d)))
+    out += [side(place.label, here_high, here_level), side(there["place"], there.get("high_f"), there["level"])]
+    return " ".join(out)
 
 
 def _dedupe(sources: list[SourceRef]) -> list[SourceRef]:

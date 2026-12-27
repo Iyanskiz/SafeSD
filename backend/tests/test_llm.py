@@ -162,7 +162,7 @@ def test_ask_inland_beach_question(client):
 
 def test_ask_nothing_found(client):
     r = ask(client, "Any flooding?", place="rancho_bernardo").json()
-    assert "No flood alerts" in r["answer"]
+    assert "alerts about flooding" in r["answer"]
 
 
 @pytest.mark.parametrize("q", ["There's a fire near me, what do I do?", "my friend is drowning", "¿Tengo que evacuar?",
@@ -389,3 +389,53 @@ def test_preset_named_in_question():
     assert preset_named_in("¿Cómo está La Jolla hoy?").id == "la_jolla_shores"
     assert preset_named_in("is it safe to swim today?") is None
     assert preset_named_in("mission beach or la jolla?") is None  # two places: keep the picked one
+
+
+# ---- pre-pitch review fixes ----
+
+@pytest.mark.parametrize("q", ["My friend is not breathing", "He was swept out by a rip current", "mi hijo no respira",
+                               "se lo llevó la corriente", "he passed out on the sand", "my house is on fire", "help me!"])
+def test_real_emergencies_are_caught(q):
+    assert is_emergency(q)
+
+
+@pytest.mark.parametrize("q", ["Where is an evacuation shelter?", "What is the emergency shelter address?",
+                               "Is there a fire near me?", "help me find a beach", "what's my evacuation zone",
+                               "¿Hay incendios cerca?", "is the air bad to breathe"])
+def test_ordinary_questions_are_not_emergencies(q):
+    assert not is_emergency(q)
+
+
+def test_not_breathing_gets_911_even_without_ai(client):
+    assert llm.get_provider() is None
+    r = ask(client, "My friend is not breathing").json()
+    assert r["answered_by"] == "emergency" and "911" in r["answer"]
+
+
+def test_shelter_question_gets_a_real_answer(client):
+    r = ask(client, "Where is an evacuation shelter?").json()
+    assert r["answered_by"] != "emergency"
+
+
+def test_missing_data_is_not_read_as_none():
+    from app.briefing.ask import rules_answer
+    from app.places import PRESETS_BY_ID
+    text, _ = rules_answer(PRESETS_BY_ID["imperial_beach"], ["shelter"], [], {}, [], "en", "Is there an open shelter?", watch=[])
+    assert "couldn't load" in text and "No shelters" not in text and "alerts about" not in text
+
+
+def test_comparing_places_stays_here_and_compares(client):
+    r = ask(client, "Is it hotter here than in Ramona?", place="rancho_bernardo").json()
+    assert r["place_label"] == "Rancho Bernardo"
+    assert "Rancho Bernardo" in r["answer"] and "Ramona" in r["answer"]
+
+
+def test_named_place_without_comparing_still_switches(client):
+    r = ask(client, "Is Mission Beach safe to swim?", place="ramona").json()
+    assert r["place_label"] == "Mission Beach"
+
+
+def test_sources_are_not_listed_twice(client):
+    r = ask(client, "Any fires nearby?").json()
+    names = [s["name"] for s in r["sources"]]
+    assert len(names) == len(set(names)) and "NIFC wildfires" not in names
